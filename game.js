@@ -105,7 +105,7 @@ function stats(t){
  let a=types[t.type];return {power:Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1])),radius:a[5]+5*levels[2]+12*(t.level-1),cost:Math.round(a[2]*t.level*.8)}
 }
 function panel(){
- let box=$('cards'),p=selected;box.replaceChildren();
+ let box=$('cards'),p=selected;box.replaceChildren();towerPreview(p);
  function button(html,fn,highlight=false){
  let b=document.createElement('button');b.innerHTML=html;if(highlight)b.className='active';
  b.onclick=()=>{if(!paused&&!over){fn();hud();save()}};box.append(b)
@@ -114,7 +114,8 @@ function panel(){
  if(p&&p.type>=0){
  let a=types[p.type],s=stats(p),refund=Math.floor(.7*p.spent);
  $('heading').textContent=a[0]+' · Seviye '+p.level;
- note('Hasar '+s.power+' · Menzil '+s.radius+' · '+a[6]);
+ const future=p.level<3?stats({...p,level:p.level+1}):null;
+ note('Hasar '+s.power+(future?' (+'+(future.power-s.power)+')':'')+' · Menzil '+s.radius+(future?' (+'+(future.radius-s.radius)+')':'')+' · '+a[6]);
  if(p.level<3)button('Yükselt <b>● '+s.cost+'</b>',()=>{
  if(coins<s.cost)return note('Yükseltmek için '+(s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;p.spent+=s.cost;p.level++;effect('upgrade');panel()
@@ -261,6 +262,92 @@ function terrain(){
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
  c=ctx;c.lineCap='round'
 }
+// All ranks share the original sprite and pivot. The trim rotates in local coordinates.
+function paintTower(k,level,x,y,angle=0,focus=false){
+ const color=types[k][1],metal=['','#b1c8d0','#dfedfa','#ffd165'][level];
+ c.save();c.translate(x,y);
+ oval(0,4,33,32,'#10231e66');
+ oval(0,0,32,32,focus?'#fff09a':'#263b48');
+ oval(0,0,29,29,metal);
+ oval(0,0,26,26,'#344756');
+ if(level>1){
+  for(let i=0;i<4;i++){
+   c.rotate(Math.PI/2);
+   poly('#152730',-9,-30,9,-30,6,-23,-6,-23);
+   rect(-5,-29,10,3,color)
+  }
+ }
+ oval(0,0,23,23,color);
+ oval(0,0,20,20,'#233545');
+ c.save();c.rotate(angle);
+ tile(...icons[k],0,0,62);
+ if(level>1){
+  const dark='#233444',gold=level===3;
+  // Each family has a different coloured crest and matching edge pattern.
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   if(k===0){
+    poly(dark,11,0,20,0,20,14,12,21,9,17,13,12);
+    poly(metal,14,2,19,2,19,13,12,19,11,17,15,12);
+    rect(15,4,3,6,color)
+   }else if(k===1){
+    poly(dark,10,-13,18,-13,18,4,10,12,8,9,13,2);
+    poly(metal,12,-11,17,-11,17,3,11,9,10,8,14,2);
+    rect(13,-9,3,8,color)
+   }else if(k===2){
+    poly(dark,11,-4,21,2,21,14,14,14,14,6,9,2);
+    poly(metal,12,-2,20,3,20,12,16,12,16,5,11,1);
+    rect(16,5,3,5,color)
+   }else{
+    poly(dark,15,-14,21,-14,21,12,13,19,9,16,15,10);
+    poly(metal,16,-12,20,-12,20,11,13,17,12,16,17,10);
+    rect(17,-7,2,13,color)
+   }
+   if(gold){
+    const [u,v]=[[6,-12],[7,-18],[7,-13],[10,13]][k];
+    rect(u-3,v,6,5,dark);rect(u-2,v+1,4,2,metal)
+   }
+   c.restore()
+  }
+  const cy=[9,-3,6,11][k];
+  c.translate(0,cy);
+  if(gold){c.shadowColor=color;c.shadowBlur=7}
+  if(k===0||k===2){
+   oval(0,0,gold?8:6,gold?8:6,dark);
+   oval(0,0,gold?6:4,gold?6:4,metal);
+   oval(0,0,gold?4:3,gold?4:3,color);
+   oval(-1,-1,1.6,1.6,'#fff')
+  }else{
+   const r=gold?8:6;
+   poly(dark,0,-r,r,0,0,r,-r,0);
+   poly(metal,0,2-r,r-2,0,0,r-2,2-r,0);
+   poly(color,0,4-r,r-4,0,0,r-4,4-r,0)
+  }
+ }
+ c.restore();
+ if(focus){
+  c.lineWidth=2.5;c.strokeStyle='#fff3a0';c.beginPath();c.arc(0,0,34,0,2*Math.PI);c.stroke()
+ }
+ const w=level*8+6;
+ rect(-w/2,23,w,10,'#152633');
+ for(let i=0;i<level;i++)rect(8*i-w/2+4,25,6,6,metal);
+ c.restore()
+}
+function towerPreview(p){
+ const canvas=$('ranks');canvas.hidden=!p||p.type<0;
+ if(canvas.hidden)return;
+ const old=c;c=canvas.getContext('2d');
+ c.save();c.scale(2,2);rect(0,0,252,110,'#101c28');
+ for(let i=1;i<=3;i++){
+  const x=84*i-42;
+  if(i===p.level)rect(x-40,2,80,106,'#344452');
+  paintTower(p.type,i,x,44,0,i===p.level);
+  c.textAlign='center';c.font='bold 13px system-ui';
+  c.fillStyle=i===p.level?'#ffda80':'#c0d0dc';
+  c.fillText('Sv. '+i,x,98)
+ }
+ c.restore();c=old
+}
 function draw(){
  c.drawImage(back,0,0);
  if(selected?.type>=0){
@@ -268,13 +355,10 @@ function draw(){
  }
  for(let p of pads){
  let {x,y,type:k}=p;
- let border=p===selected||choice>=0&&k<0?'#ffcf62':'#eef6ea';
+ if(k>=0){paintTower(k,p.level,x,y,p.angle,p===selected);continue}
+ let border=p===selected||choice>=0?'#ffcf62':'#eef6ea';
  oval(x,y+4,32,32,'#10231e66');oval(x,y,31,31,border);oval(x,y,28,28,'#344756');
- if(k<0){tile(13,12,x,y,44+Math.sin(time*3)*3);continue}
- let col=types[k][1];
- tile(20,7,x,y,63);oval(x,y,23,23,col);
- tile(...icons[k],x,y,56+3*p.level,p.angle||0);
- for(let i=0;i<p.level;i++)tile(19,11,x+(i-(p.level-1)/2)*11,y+25,38)
+ tile(13,12,x,y,44+Math.sin(time*3)*3)
  }
  for(let e of enemies){
  let {x,y,k}=e,r=unitsDB[k][5],q=position(e.d+1),a=Math.atan2(q.y-y,q.x-x);

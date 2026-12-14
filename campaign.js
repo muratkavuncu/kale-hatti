@@ -152,7 +152,10 @@ function preview(i){
  const r=readRun(i);c=p;
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
-  oval(x,y,30,30,'#10222acc');tile(...(types[k]?icons[k]:[13,12]),x,y,types[k]?60:45)
+  if(types[k]&&[1,2,3].includes(r.pads[id].level)){
+   paintTower(k,r.pads[id].level,x,y,r.pads[id].angle);return
+  }
+  oval(x,y,30,30,'#10222acc');tile(13,12,x,y,45)
  });
  p.restore();c=ctx;({map,path,pads,length,back}=prior)
 }

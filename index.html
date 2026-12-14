@@ -18,7 +18,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 #intel{background:#0c1925;border-radius:8px;padding:8px;color:#ffda90;line-height:1.5}#intel:empty{display:none}
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#ffd47d}.vol input{width:108px;accent-color:#ffcc70;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @media(max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
-</style>
+#ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
 <link rel="stylesheet" href="menu.css">
 <main id="home">
 <header><h1>♜ KALE HATTI</h1>
@@ -39,7 +39,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <button id="speed">1×</button><button id="pause">Ⅱ Duraklat</button></header>
 <section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
 <div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
-<aside><h3 id="heading">KULELER</h3><div id="cards"></div><p id="hint"></p>
+<aside><h3 id="heading">KULELER</h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
 <small id="intel"></small><button id="spell">❄ Buzul</button><button id="go"></button></aside></section>
 <footer><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><button id="sound">Ses kapalı</button><button id="reset">↻ Baştan başla</button></footer>
 </main><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>
