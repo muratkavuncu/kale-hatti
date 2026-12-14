@@ -1,0 +1,61 @@
+[hidden]{display:none!important}
+body{background-color:#0a131d;background-image:linear-gradient(90deg,#7aaad207 1px,transparent 1px),linear-gradient(#7aaad207 1px,transparent 1px),radial-gradient(ellipse at top left,#263e48 0,transparent 68%);background-size:44px 44px,44px 44px,auto}
+#home{width:min(1180px,94vw);padding:30px 0}
+#home header{margin-bottom:26px}
+#home h1{font-size:clamp(23px,3vw,36px)}
+#progress{font-weight:600}
+#home section{grid-template-columns:1.05fr 1fr;gap:30px;align-items:start}
+#home article{align-self:start}
+#preview{cursor:default;box-shadow:0 6px 36px #0004;border:1px solid #516374}
+#home h2{margin:6px 0;font-size:36px;color:#fcf5df}
+#episode{color:#ffcf7b;letter-spacing:3px;font-weight:800}
+#details{font-size:15px}
+.brief{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0}
+#launch{background:#ffcc70;box-shadow:0 3px #a06726;color:#28200e;border:0;padding:16px 21px;font-size:17px}
+#launch:hover,#go:hover,#next:hover{background:#ffe8a8}
+#home nav{margin-bottom:14px;gap:6px}
+#home nav button{flex:auto;background:transparent;border-color:transparent;color:#bdcdda;white-space:nowrap}
+#home nav .active{color:#ffda8d;border-color:#79633c;background:#393325}
+#grid{display:grid;gap:9px}
+.stages{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stages button{position:relative;text-align:left;padding:8px 11px;background:#192937;border:1px solid #354756}
+.stages strong{font-size:19px;letter-spacing:1px}
+.stages small{margin:1px 0;white-space:nowrap;font-size:12px}
+.stages b{font-size:12px;letter-spacing:2px}
+.stages em{position:absolute;top:10px;right:10px;font-size:10px;color:#8be0b2}
+#grid button.active{border-color:#ffda8d;box-shadow:inset 4px 0 #ffcc70;background:#3e392d}
+.shop button,.guide>div{text-align:left;background:#192937;border:1px solid #354756;padding:17px;border-radius:12px}
+.shop button:disabled{opacity:.78}
+.shop b{float:right}.shop .gem,.guide .gem{margin-right:12px}
+.guide{grid-template-columns:1fr 1fr}
+.guide>div{padding:11px;font-weight:700}
+.guide small{line-height:1.4}
+#notice{margin-top:14px}
+.track{background:#344456;border-radius:6px;overflow:hidden;height:5px;min-width:110px;margin-top:6px}
+#progressBar{height:100%;background:#ffc176}
+#home footer{margin-top:24px;border-top:1px solid #ffffff20;padding-top:16px}
+#home a{color:#a9bdc9;text-decoration:none;font-size:13px;margin-left:auto}
+#home a:hover{text-decoration:underline}
+@media(max-width:1050px){#home section{grid-template-columns:1fr 1.15fr;gap:14px}.stages button{padding:8px}.stages small{font-size:11px}}
+@media(max-width:850px){#home{width:min(96vw,620px);padding:14px 0}#home section{grid-template-columns:1fr}#home header{margin-bottom:12px}#home header>div{font-size:12px}#home h2{font-size:23px}#episode,#details{font-size:12px}.brief{margin:10px 0 0}#launch{font-size:14px;padding:12px}#grid{gap:5px}.stages button{padding:6px}.stages strong{font-size:15px}.stages small{white-space:normal}.guide>div{font-size:14px;padding:8px}#home nav button{padding:8px 4px}#home nav{margin-bottom:8px}#preview{max-height:31vh;object-fit:cover}#home footer{margin-top:12px}}
+@media(max-width:420px){#home h1{font-size:18px}#home header{gap:6px}#home nav button{font-size:12px}.brief{gap:4px}#launch{padding:10px 7px;font-size:13px}.guide{grid-template-columns:1fr}.stages button{padding:5px}.stages small{font-size:10px}}
+
+@media(max-width:650px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #preview{max-height:none}
+ #cards .gem{margin-right:4px}
+ #cards button{min-height:44px}
+ #cards small{font-size:12px}
+ #game header{justify-content:center}
+ #game header button,#game select{min-height:40px}
+ #game aside{gap:6px}
+ .stages small{font-size:12px}
+ #game .stats{order:4}
+ #field{touch-action:manipulation}
+}
+@media(orientation:landscape) and (max-height:550px) and (min-width:650px){
+ #game section{grid-template-columns:minmax(0,1fr) 220px}
+ #cards button{padding:5px}
+ #cards small{display:none}
+ #game aside{gap:5px}
+}

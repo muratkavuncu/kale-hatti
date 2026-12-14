@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kale Hattı • Üs Savunması</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233543,#0c121b 75%);color:#f4f1de;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(1240px,97vw);padding:20px 0}header,footer,.stats,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}h1{font:900 26px Georgia;margin:0 auto 0 0;color:#ffe09a;letter-spacing:2px}small,p{color:#b3c4cc}small{display:block;font:13px system-ui;margin-top:4px}
+button,select,.stats{font:700 15px system-ui;border:1px solid #435667;background:#233344;color:inherit;border-radius:11px;padding:11px 14px;cursor:pointer}
+.stats{cursor:default;background:#101c28;gap:21px}b{color:#ffce65}i{color:#ff8382;font-style:normal}
+button:hover:not(:disabled),button.active{background:#394f61;border-color:#ffd17c}button:disabled{opacity:.5;cursor:default}
+section{display:grid;grid-template-columns:1fr 270px;gap:16px}article{position:relative;align-self:center}
+canvas{width:100%;display:block;border-radius:18px;box-shadow:0 0 0 2px #425364,0 16px 40px #04091277;cursor:pointer;touch-action:manipulation}
+aside{border:1px solid #354859;background:#14202d;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+h3{margin:0;font-size:13px;letter-spacing:2px;color:#a1b6c7}#cards{display:grid;gap:8px}#cards button{text-align:left;padding:11px}#cards b{float:right}.gem{float:left;margin-right:8px;width:40px;height:40px;border-radius:50%;background:#132432 url(Tilesheet/towerDefense_tilesheet@2.png) no-repeat;background-size:920px 520px;border-bottom:2px solid}
+p{font-size:14px;line-height:1.5;margin:4px 0}#go,#next{margin-top:auto;background:#ffcc70;color:#28200e;border-color:#ffe5b2;font-size:17px;box-shadow:0 3px #ac702c}
+footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;inset:0;border-radius:18px;background:#091120cc;display:grid;place-content:center;text-align:center}#veil[hidden]{display:none}h2{font: bold 32px Georgia;color:#ffe09a}
+@media(max-width:950px){section{grid-template-columns:1fr}aside{padding:10px}#cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}header{gap:6px}button,select,.stats{padding:8px;font-size:13px}h1{font-size:20px}.stats{gap:10px}main{padding:10px 0}#cards button{padding:7px}}
+#intel{background:#0c1925;border-radius:8px;padding:8px;color:#ffda90;line-height:1.5}#intel:empty{display:none}</style>
+<link rel="stylesheet" href="menu.css">
+<main id="home">
+<header><h1>♜ KALE HATTI</h1>
+<div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
+<button id="menuSound">Ses</button></header>
+<section><article>
+<canvas id="preview" width="960" height="600" aria-label="Seçili bölümün haritası"></canvas>
+<div class="brief"><div><small id="episode"></small><h2 id="menuName"></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
+</article>
+<div><nav><button id="tab0">Bölümler</button><button id="tab1">Yükseltmeler</button><button id="tab2">Birlik rehberi</button></nav>
+<div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
+</section>
+<footer><b id="wallet"></b><a href="License.txt">Görseller · Kenney / CC0 ↗</a></footer>
+</main>
+<main id="game" hidden>
+<header><button id="homeBtn">‹ Ana menü</button><select id="map" aria-label="Harita"></select>
+<div class="stats"><i id="life"></i><b id="gold"></b><span id="wave"></span></div>
+<button id="speed">1×</button><button id="pause">Ⅱ Duraklat</button></header>
+<section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
+<div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
+<aside><h3 id="heading">KULELER</h3><div id="cards"></div><p id="hint"></p>
+<small id="intel"></small><button id="spell">❄ Buzul</button><button id="go"></button></aside></section>
+<footer><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><button id="sound">Ses kapalı</button><button id="reset">↻ Baştan başla</button></footer>
+</main><script src="campaign.js"></script><script src="sound.js"></script><script src="game.js"></script></html>
