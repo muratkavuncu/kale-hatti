@@ -191,12 +191,12 @@ function tick(dt){
  for(let e of enemies)if(e.h>0&&dist(e,p)<=s.radius&&(!target||e.d>target.d))target=e;
  if(!target)continue;
  p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=types[p.type][4];shots.push({p,x:target.x,y:target.y,color:types[p.type][1],ttl:.15,area:p.type===2});
- effect('hit'+p.type);
+ effect('hit'+p.type,p.x);
  if(p.type===1&&target.k!==7)target.slow=1.8;
  for(let e of enemies)if(e.h>0&&(e===target||(p.type===2&&dist(target,e)<78))){
  const absorbed=Math.min(e.shield||0,s.power);
  if(absorbed)e.shield-=absorbed;
- e.h-=s.power-absorbed;if(e.h<=0){coins+=unitsDB[e.k][4];effect('down')}
+ e.h-=s.power-absorbed;if(e.h<=0){coins+=unitsDB[e.k][4];effect('down',e.x)}
  }
  }
  let count=enemies.length;enemies=enemies.filter(e=>e.h>0);if(count!==enemies.length)hud();

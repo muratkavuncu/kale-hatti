@@ -19,3 +19,11 @@
 
 	Follow on Twitter for updates:
 	@KenneyNL
+Sound sources (CC0) by Kenney
+https://kenney.nl/assets/interface-sounds
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/sci-fi-sounds
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Kale Hatti audio mixes include trimmed, filtered and pitch-adjusted samples,
+original chimes, and layered effects. Audio bank format: mono 24 kHz PCM16.
