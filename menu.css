@@ -326,11 +326,11 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 #grid.stages button:has(em) .routeMark{right:19%}
 @media(max-height:570px),(max-width:970px){#grid .routeMark{display:none}}
 @media(max-height:430px) and (min-width:800px){#grid.stages .routeMark{display:block;height:54%;width:29%;left:32%;top:23%;opacity:.65}}
-#grid.shop button:after,#game #go:disabled:after,#spell:after{
+#game #go:disabled:after,#spell:after{
  content:"";position:absolute;pointer-events:none;bottom:1px;left:5%;width:90%;height:3px;border-radius:4px;
  background:linear-gradient(to right,var(--ink,#ffca68) var(--fill,0%),#0003 var(--fill,0%))
 }
-#grid.shop button:after{height:4px;mask:repeating-linear-gradient(90deg,black 0 19%,transparent 19% 20%);--ink:#7de6bb}
+
 #grid.guide button.active .emblem,#cards button.active .emblem{filter:drop-shadow(0 0 5px #ffca62aa)}
 #progressBar{background:linear-gradient(90deg,#db903a,#ffe697);box-shadow:0 0 9px #ffbf61}
 #game #cards button:has(.gem){box-shadow:inset 3px 0 var(--tier),inset 0 1px #ffffff18}
@@ -376,3 +376,61 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
  .routeMark{transition:opacity .2s}
 }
 @media(prefers-reduced-motion:reduce){button,#progressBar{transition:none}}
+
+/* Permanent upgrades */
+#grid.shop{grid-template-columns:minmax(0,1fr)}
+#home #grid.shop button{
+ --hue:#ffca61;--wash:#93551c45;
+ display:grid;grid-template-columns:clamp(40px,6vw,70px) minmax(0,1fr) clamp(66px,7vw,94px);
+ gap:clamp(9px,1.3vw,20px);align-items:center;padding:5px clamp(10px,1.4vw,22px);
+ background:radial-gradient(ellipse at 0% 50%,var(--wash),transparent 63%),linear-gradient(130deg,#1c3141,#122130);
+ border-color:#42596b;box-shadow:inset 3px 0 var(--hue),inset 0 1px #ffffff12,0 2px 5px #06101a77;
+ opacity:1;color:#f1f6f9;font-size:clamp(16px,1.55vw,22px);line-height:1.1
+}
+#home #grid.shop button:nth-child(2){--hue:#ff9565;--wash:#b442273d}
+#home #grid.shop button:nth-child(3){--hue:#6ce5b9;--wash:#18936845}
+#home #grid.shop button:nth-child(4){--hue:#79d9ff;--wash:#248cca43}
+.perkBadge{width:100%;max-height:10vh;color:var(--hue);filter:drop-shadow(0 3px 3px #00101a99)}
+.perkInfo{display:block;min-width:0;white-space:nowrap}
+.perkLevel{font-size:.7em;font-weight:800;color:var(--hue);margin-left:.7em}
+.perkStat{display:block;color:#b6cbd8;font-weight:500;font-size:clamp(12px,1.1vw,16px);margin:.58em 0 .8em}
+.perkStat span{color:#fff;font-weight:700}
+.perkStat em{font-style:normal;color:var(--hue);font-weight:800}
+.perkTrack{display:flex;gap:4px;height:clamp(5px,1vh,9px)}
+.perkTrack i{flex:1;background:#091723;border-radius:2px;box-shadow:inset 0 1px 2px #060f18,0 1px #ffffff1a}
+.perkTrack i.filled{background:var(--hue);box-shadow:inset 0 1px #ffffff66,0 0 7px var(--wash)}
+.perkPrice{display:grid;place-items:center;font-size:.88em;line-height:1;white-space:nowrap;border-radius:9px;height:clamp(28px,6vh,46px);font-weight:850;background:#102131;color:#eac484;border:1px solid #465865}
+.ready .perkPrice{background:linear-gradient(#ffe49c,#ffbe51);border-color:#ffe79c;color:#41270e;box-shadow:0 3px #995a26,0 2px 14px #ffbf4733}
+.mastered .perkPrice{color:#92f6cc;border-color:#458275;background:#153734}
+#home #grid.shop .mastered{border-color:#498974}
+@media(max-height:570px),(max-width:970px){
+ #home #grid.shop button{grid-template-columns:clamp(31px,10vh,48px) minmax(0,1fr) 55px;gap:8px;padding:2px 9px;font-size:14px}
+ .perkStat{font-size:12px;margin:4px 0 6px}
+ .perkTrack{height:5px;gap:3px}
+ .perkPrice{font-size:13px}
+}
+@media(max-height:380px),(max-width:740px){
+ #home #grid.shop button{gap:5px;padding:1px 6px;grid-template-columns:32px minmax(0,1fr) 47px;font-size:13px}
+ .perkStat{font-size:11px;margin:3px 0 4px}
+ .perkPrice{height:23px;font-size:11px;border-radius:6px}
+ .perkTrack{height:4px}
+}
+@media(max-height:310px){
+ #home #grid.shop button{grid-template-columns:24px minmax(0,1fr) 44px;font-size:12px}
+ .perkStat{display:inline;margin:0 0 0 6px;font-size:0}
+ .perkStat span,.perkStat em{font-size:11px}
+
+ .perkTrack{margin-top:3px;height:3px}
+ .perkLevel{margin-left:4px}
+ .perkPrice{height:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes perkRise{0%{transform:scale(.74);filter:brightness(1.9)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+ @keyframes fillSlot{from{transform:scaleX(.03);background:#fff}to{transform:scaleX(1);background:var(--hue)}}
+ @keyframes goldPulse{50%{box-shadow:0 3px #995a26,0 0 17px #ffc65f66}}
+ .shop .ready .perkPrice{animation:goldPulse 2.7s ease-in-out infinite}
+ .shop .bought .perkBadge{animation:perkRise .44s ease-out}
+ .shop .bought .filled:last-of-type,.shop .bought .filled:has(+i:not(.filled)){transform-origin:left;animation:fillSlot .45s ease-out}
+ .shop .bought .perkStat span{animation:gain .65s ease-out}
+}
+@media(min-height:301px){#home #notice.shopBalance{display:none}}
