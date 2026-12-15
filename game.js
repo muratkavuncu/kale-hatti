@@ -142,18 +142,27 @@ function prepare(id){
  length=path.slice(1).reduce((n,b,i)=>n+dist(b,path[i]),0);
  }
 function start(){
+ const limit=syncStageOptions();
+ if(!maps[+$('map').value]||+$('map').value>limit)$('map').value=limit;
  lastStats=null;tracks=[];remains.length=0;sparks=[];demo=false;prepare(+$('map').value);
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
  enemies=[];shots=[];queue=[];gates=[];selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
 }
+const sessionStars=[];
 function best(id=map){
- try{const n=Number(localStorage.getItem('kale-v1-'+id));return [1,2,3].includes(n)?n:0}catch{return 0}
+ let n=0;
+ try{n=Number(localStorage.getItem('kale-v1-'+id))}catch{}
+ return Math.max(sessionStars[id]||0,[1,2,3].includes(n)?n:0)
 }
 function finish(win){
  over=true;active=false;let stars=win?1+(hp>=8)+(hp===15):0;
  const gained=Math.max(0,stars-best());
- try{if(!demo)localStorage.setItem('kale-v1-'+map,Math.max(best(),stars))}catch{}
+ if(win&&!demo){
+  sessionStars[map]=Math.max(best(),stars);
+  try{localStorage.setItem('kale-v1-'+map,sessionStars[map])}catch{}
+  syncStageOptions()
+ }
  $('title').textContent=win?'Geçit korundu!':'Üs düştü';
  if(!win)$('score').textContent='Dalga '+wave+' / 10';
  if(win){
@@ -234,7 +243,11 @@ field.onclick=e=>{
  if(selected?.type===-1&&choice>=0){let i=choice;choice=-1;panel();$('cards').children[i].click();return}
  choice=-1;panel()
 };
-$('map').onchange=()=>{save();openMap()};
+$('map').onchange=()=>{
+ const id=+$('map').value;
+ if(!maps[id]||id>lastUnlocked()){$('map').value=map;return}
+ save();openMap()
+};
 $('reset').onclick=()=>{
  if(!demo&&!over&&(wave||pads.some(p=>p.type>=0))&&!confirm('Bu haritadaki ilerleme silinsin mi? Kazandığın yıldızlar korunacak.'))return;
  if(demo){openMap();return}

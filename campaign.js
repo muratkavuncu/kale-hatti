@@ -188,18 +188,31 @@ let picked=0,page=0,home=true;
 function readRun(i){
  try{return JSON.parse(localStorage.getItem('kh-save-v1-'+i))}catch{return null}
 }
+function lastUnlocked(){
+ const first=maps.findIndex((_,i)=>!best(i));
+ return first<0?maps.length-1:first
+}
+function syncStageOptions(){
+ const limit=lastUnlocked();
+ for(const [i,option] of Array.from($('map').options||[]).entries()){
+  option.disabled=i>limit;
+  option.textContent=(i>limit?'🔒 ':'')+(i+1)+' · '+maps[i][0]
+ }
+ return limit
+}
 function goHome(){
  if(!home){save();paused=true}
  home=true;page=0;
  let lastId=0;
  try{lastId=Number(localStorage.getItem('kh-last'))}catch{}
- picked=maps[lastId]?lastId:0;
- if(best(picked)&&!readRun(picked)&&maps.some((_,i)=>!best(i)))picked=maps.findIndex((_,i)=>!best(i));
+ const limit=syncStageOptions();
+ picked=maps[lastId]&&lastId<=limit?lastId:limit;
+ if(best(picked)&&!readRun(picked)&&!best(limit))picked=limit;
  $('game').hidden=true;$('home').hidden=false;
  renderMenu()
 }
 function enter(i){
- if(!maps[i])return;
+ if(!maps[i]||i>lastUnlocked())return;
  home=false;$('home').hidden=true;$('game').hidden=false;
  $('map').value=i;openMap();effect('start');animateUI(field,[{opacity:.55,filter:'brightness(1.3)'},{opacity:1,filter:'none'}],380)
 }
@@ -232,7 +245,14 @@ function renderMenu(){
   if(action)el.onclick=action;
   grid.append(el);return el
  }
+ const limit=lastUnlocked();
  if(page===0)maps.forEach(([name],i)=>{
+  if(i>limit){
+   const lock='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="9" width="18" height="14" rx="3" fill="currentColor"/><path d="M12 14v4" stroke="#162532" stroke-width="3" stroke-linecap="round"/></svg>';
+   const card=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small>'+lock,()=>{},'stageLocked');
+   card.disabled=true;card.setAttribute('aria-label',(i+1)+' '+name+' · Kilitli');
+   return
+  }
   let n=best(i),r=readRun(i);
   let el=item(routeMark(i)+'<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu();animateUI($('preview'),[{opacity:.62,filter:'brightness(1.4)'},{opacity:1,filter:'none'}]);glint($('menuName'))},picked===i?'active':'');
   el.style.setProperty?.('--tone',scenes[i][3]);el.style.setProperty?.('--tint',scenes[i][3]+'21');el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.setAttribute('aria-label',(i+1)+' '+name+' · '+n+' yıldız')
