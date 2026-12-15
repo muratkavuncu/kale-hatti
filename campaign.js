@@ -88,7 +88,7 @@ function buy(i){
  levels[i]++;
  try{localStorage.setItem('kh-perks',JSON.stringify(levels))}
  catch{levels[i]--;$('notice').textContent='Yükseltme kaydedilemedi.';return}
- effect('upgrade');renderMenu();receipt('−'+price+' yıldız · Kalan '+(starsTotal()-starsUsed()))
+ effect('upgrade');renderMenu();shower($('grid').children[i]);glint($('wallet'));receipt('−'+price+' yıldız · Kalan '+(starsTotal()-starsUsed()))
 }
 let picked=0,page=0,home=true;
 function readRun(i){
@@ -107,10 +107,15 @@ function goHome(){
 function enter(i){
  if(!maps[i])return;
  home=false;$('home').hidden=true;$('game').hidden=false;
- $('map').value=i;openMap();effect('start')
+ $('map').value=i;openMap();effect('start');animateUI(field,[{opacity:.55,filter:'brightness(1.3)'},{opacity:1,filter:'none'}],380)
 }
 function menuIcon(col,row){
  return '<span class="gem" style="background-position:-'+col*40+'px -'+row*40+'px"></span>'
+}
+function routeMark(i){
+ const b=forks[i],line='M'+maps[i][1].map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
+ const [x,y]=maps[i][1].at(-1);
+ return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 1080 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
 }
 function renderMenu(){
  let total=starsTotal(),left=total-starsUsed(),cleared=maps.filter((_,i)=>best(i)).length;
@@ -133,14 +138,14 @@ function renderMenu(){
  }
  if(page===0)maps.forEach(([name],i)=>{
   let n=best(i),r=readRun(i);
-  let el=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu();if(!reduced)$('preview').animate?.([{opacity:.65},{opacity:1}],{duration:200})},picked===i?'active':'');
-  el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.setAttribute('aria-label',(i+1)+' '+name+' · '+n+' yıldız')
+  let el=item(routeMark(i)+'<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu();animateUI($('preview'),[{opacity:.62,filter:'brightness(1.4)'},{opacity:1,filter:'none'}]);glint($('menuName'))},picked===i?'active':'');
+  el.style.setProperty?.('--tone',scenes[i][3]);el.style.setProperty?.('--tint',scenes[i][3]+'21');el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.setAttribute('aria-label',(i+1)+' '+name+' · '+n+' yıldız')
  });
  if(page===1)perks.forEach(([name,desc,col,row],i)=>{
   let n=levels[i];
-  item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':'−'+(n+1)+' yıldız')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i)).disabled=n===5||n+1>left
+  const card=item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':'−'+(n+1)+' yıldız')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i));card.disabled=n===5||n+1>left;card.style.setProperty?.('--fill',n*20+'%')
  });
- if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{if(matchMedia('(max-height:570px)').matches)$('notice').textContent=name+' · '+desc;effect('tap');for(const b of grid.children)b.className=b.textContent.startsWith(name)?'active':''}));
+ if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{if(matchMedia('(max-height:570px)').matches)$('notice').textContent=name+' · '+desc;effect('tap');for(const b of grid.children)b.className=b.textContent.startsWith(name)?'active':'';glint(grid.children[i]);glint($('notice'))}));
  preview(picked)
 }
 function preview(i){
@@ -163,7 +168,7 @@ function setupMenu(){
  $('homeBtn').onclick=goHome;
  $('launch').onclick=()=>enter(picked);
  $('menuSound').onclick=toggleAudio;
- for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{page=i;effect('tap');renderMenu()};
+ for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{page=i;effect('tap');renderMenu();cascade($('grid'))};
  goHome()
 }
 

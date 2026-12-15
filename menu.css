@@ -304,3 +304,75 @@ button:not(:disabled):active{filter:brightness(1.28);box-shadow:inset 0 0 0 2px 
 
 #home #grid:not(.guide)+#notice:empty,#game #hint:empty,#game #options #storage:empty{display:none}
 @media(min-height:571px){#home #notice:empty{display:none}}
+
+/* Brass and sea glass. All feedback sits inside the existing touch boxes. */
+body{background-color:#08111b;background-image:linear-gradient(90deg,#8bcaef07 1px,transparent 1px),linear-gradient(#8bcaef07 1px,transparent 1px),radial-gradient(ellipse at 12% 0%,#24474b,transparent 59%),radial-gradient(ellipse at 92% 90%,#192c44,transparent 60%);background-size:36px 36px,36px 36px,auto,auto}
+#home h1{color:#ffdc88;text-shadow:0 2px #583b17,0 0 22px #ffc76230}
+button,select,.stats,#game aside,#options{box-shadow:inset 0 1px #ffffff16,0 2px 4px #020b1466}
+button{position:relative}
+button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offset:1px}
+#game aside,#options{background:linear-gradient(155deg,#22394a,#0e1b29 64%);border-color:#426174}
+#home nav{background:#091823aa;border-radius:12px;box-shadow:inset 0 1px 4px #03121b}
+#home nav .active{background:linear-gradient(#524734,#332d23);box-shadow:inset 0 -2px #ffc963;color:#ffe097}
+#grid button,#cards button{background:linear-gradient(120deg,#203847,#152432);border-color:#395568}
+#grid.stages button{background:linear-gradient(125deg,var(--tint),transparent 70%),linear-gradient(#1d3140,#142433)}
+#grid .routeMark{position:absolute;width:40%;height:48%;top:10%;right:7%;opacity:.47;pointer-events:none}
+#grid .routeMark path{fill:none;stroke:var(--tone);stroke-width:54;stroke-linejoin:round;stroke-linecap:round}
+#grid .routeMark circle{fill:#ffda83}
+#grid button.active .routeMark{opacity:1}
+#grid button.active .routeMark path{stroke:#ffdc86}
+#grid button.active,#game #cards .active{background:linear-gradient(120deg,#614929,#2d2c29);border-color:#ffce69!important;box-shadow:inset 3px 0 #ffcc69,inset 0 0 12px #feb94929,0 0 11px #ffbc4320}
+#grid .active small{color:#fff3cd}
+#grid.stages button:has(em) .routeMark{right:19%}
+@media(max-height:570px),(max-width:970px){#grid .routeMark{display:none}}
+@media(max-height:430px) and (min-width:800px){#grid.stages .routeMark{display:block;height:54%;width:29%;left:32%;top:23%;opacity:.65}}
+#grid.shop button:after,#game #go:disabled:after,#spell:after{
+ content:"";position:absolute;pointer-events:none;bottom:1px;left:5%;width:90%;height:3px;border-radius:4px;
+ background:linear-gradient(to right,var(--ink,#ffca68) var(--fill,0%),#0003 var(--fill,0%))
+}
+#grid.shop button:after{height:4px;mask:repeating-linear-gradient(90deg,black 0 19%,transparent 19% 20%);--ink:#7de6bb}
+#grid.guide button.active .emblem,#cards button.active .emblem{filter:drop-shadow(0 0 5px #ffca62aa)}
+#progressBar{background:linear-gradient(90deg,#db903a,#ffe697);box-shadow:0 0 9px #ffbf61}
+#game #cards button:has(.gem){box-shadow:inset 3px 0 var(--tier),inset 0 1px #ffffff18}
+#cards button:nth-child(1){--tier:#ffb947}
+#cards button:nth-child(2){--tier:#6adfff}
+#cards button:nth-child(3){--tier:#ff7352}
+#cards button:nth-child(4){--tier:#c894ff}
+#game #cards button:has(.gem).active{box-shadow:inset 3px 0 var(--tier),inset 0 0 0 1px var(--tier)}
+#game #cards button:has(.gem) .gem{filter:drop-shadow(0 1px 4px #040c15)}
+#game .stats{background:linear-gradient(105deg,#261f2a,#10212f 54%,#123344);border-color:#39576a}
+#wave{color:#a1edff}
+#game #speed[aria-pressed=true],#options #dismiss{color:#a5ffe2;border-color:#57b49f;background:#123c3a}
+#options #reset{color:#ffb5a5}
+#options::backdrop{backdrop-filter:blur(4px)}
+#spell{--ink:#80ebff}
+#game #spell.charging{background:#142f44;color:#bcdeee;opacity:1}
+#game #spell:not(:disabled):after,#game #go:disabled:not(.running):after{display:none}
+#game #go.running{--ink:#ffc76a}
+#game #go:not(:disabled),#home #launch,#next{background-color:#ffd072;box-shadow:inset 0 2px #fff0ae,0 3px #a06726,0 5px 16px #ffac2729}
+#veil{background:radial-gradient(ellipse at center,#0d2236f5,#051322d6);box-shadow:inset 0 0 0 1px #92cdde55}
+#veil.victory{background:radial-gradient(ellipse at 50% 40%,#564425ea,#0b1c2af5 69%);box-shadow:inset 0 0 0 2px #edc26c88}
+#veil.defeat{background:radial-gradient(ellipse at center,#442329ef,#0d1322ed)}
+#veil.defeat h2{color:#ffac95}
+#title{text-shadow:0 3px 9px #0009}
+.uiSpark{pointer-events:none;position:fixed;z-index:30;border-radius:2px;background:currentColor;box-shadow:0 0 5px currentColor;width:5px;height:8px}
+@media(hover:hover){
+ #grid button:enabled:hover,#cards button:enabled:hover,#home nav button:hover{border-color:#f7d381;filter:brightness(1.2)}
+ #options button:hover,#game header button:hover{filter:brightness(1.18)}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes traceRoute{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ #grid .active .routeMark path{stroke-dasharray:1;animation:traceRoute .55s ease-out both}
+ @keyframes timedEntry{from{opacity:.4;filter:brightness(1.6)}to{opacity:1;filter:brightness(1)}}
+ @keyframes breathe{50%{box-shadow:inset 0 0 17px #50dcff4d,0 0 10px #50dcff42}}
+ #game #spell:enabled{animation:breathe 2.2s ease-in-out infinite}
+ #options[open],#veil:not([hidden]) #title,#ranks:not([hidden]){animation:timedEntry .34s ease-out}
+ @keyframes salute{0%{rotate:-12deg;scale:.86}60%{rotate:5deg;scale:1.08}100%{rotate:0deg;scale:1}}
+ #grid.guide button.active .gem,#cards button.active .gem{animation:salute .35s ease-out}
+ #veil.victory .earned{animation-duration:.48s}
+ #game #settings:hover{color:#ffda83}
+ #spell:enabled,#go:enabled,#launch,#next{transition:filter .15s,box-shadow .15s}
+ #game #settings:active{color:white}
+ .routeMark{transition:opacity .2s}
+}
+@media(prefers-reduced-motion:reduce){button,#progressBar{transition:none}}
