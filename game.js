@@ -113,7 +113,7 @@ function prepare(id){
  length=path.slice(1).reduce((n,b,i)=>n+dist(b,path[i]),0);
  }
 function start(){
- lastStats=null;sparks=[];demo=false;prepare(+$('map').value);
+ lastStats=null;tracks=[];sparks=[];demo=false;prepare(+$('map').value);
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
  enemies=[];shots=[];queue=[];gates=[];selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
@@ -343,8 +343,48 @@ function fireTowers(dt){
  }
  return earned
 }
+let tracks=[];
+function leaveTrack(e,prev){
+ const k=e.k,flight=k===1||k===7,foot=k===0||k===4;
+ const pitch=flight?7:foot?13:10,step=Math.floor(e.d/pitch);
+ if(step===Math.floor(prev/pitch))return;
+ const origin=e.lane?forks[map].offset:0;
+ if(e.d-origin>36&&(step%12===0||e.d-origin<36+pitch))movementSound(k,e.x);
+ if(reduced)return;
+ const d=step*pitch,p=routePoint(d,e.lane),q=routePoint(d+1,e.lane);
+ tracks.push({x:p.x,y:p.y,k,step,a:Math.atan2(q.y-p.y,q.x-p.x),at:time,life:flight?.58:foot?.97:1.28});
+ if(tracks.length>180)tracks.shift()
+}
+function drawTracks(){
+ for(const t of tracks){
+  const u=(time-t.at)/t.life;
+  if(u>=1)continue;
+  const k=t.k;
+  c.save();c.translate(t.x,t.y);c.rotate(t.a);c.globalAlpha=(1-u)*.69;
+  if(k===0||k===4){
+   const y=t.step%2?6:-6;
+   oval(0,y,4,2.6,'#372219');oval(-5,y,1.6,2,'#372219');
+   if(k===4)oval(-5,y,4+6*u,3+3*u,'#ffde9380')
+  }else if(k===1||k===7){
+   for(const side of [-1,1]){
+    const y=side*(10+u*5);
+    oval(-3,y,8,2+2*u,k===1?'#fff2ca':'#dbadff');
+    if(k===7)oval(-3,y,6,1,'#ffffff')
+   }
+  }else{
+   const w=k===3?18:14;
+   for(const side of [-1,1]){
+    rect(-4,side*w-4,7,8,'#2d231fc9');
+    rect(-3,side*w-3,2,6,'#120e19a6');
+    if(k===5||k===6)rect(-3,side*(w-6)-1,5,2,k===5?'#579aff':'#49f9c0')
+   }
+   if(k===3)oval(-5,0,9+8*u,7+6*u,'#e5bf8488')
+  }
+  c.restore()
+ }
+}
 function tick(dt){
- time+=dt;if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
+ time+=dt;while(tracks.length&&time-tracks[0].at>1.3)tracks.shift();if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
  if(!active){
   if((shots.length||resources.some(r=>r.focus))&&fireTowers(dt))save();
   return
@@ -367,8 +407,10 @@ function tick(dt){
  e.age=(e.age||0)+(freeze?0:dt);
  if(!freeze&&e.k===6&&e.h>0)e.h=Math.min(e.max,e.h+e.max*.03*dt);
  const boost=e.k===4&&e.age%3<.7?1.7:1;
+ const prev=e.d;
  e.slow-=dt;if(!freeze)e.d+=dt*e.v*boost*(e.slow>0&&e.k!==7?.48:1);
  Object.assign(e,routePoint(e.d,e.lane));
+ if(e.d>prev)leaveTrack(e,prev);
  if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);effect('breach');if(!hp)return finish(false)}
  }
  const earned=fireTowers(dt);
@@ -975,6 +1017,51 @@ function drawResources(previewOnly=false){
   c.restore()
  }
 }
+// All routes end on the right edge. The entry deck sits under the units.
+function garageDeck(){
+ const {x,y}=path.at(-1);
+ c.save();c.translate(x,y);
+ rect(-43,-44,92,94,'#08142169');
+ rect(-43,-39,87,78,'#172532');
+ rect(-40,-35,84,70,'#687784');
+ rect(-40,-30,84,60,'#3d5060');
+ for(let i=-36;i<0;i+=9)rect(i,-30,2,60,'#273d4c');
+ rect(-26,-30,64,60,'#1c2c39');rect(-15,-30,52,60,'#0b1523');
+ for(const side of [-1,1]){
+  rect(-43,side*27-2,22,4,'#ffd474');
+  rect(-39,side*37-8,81,16,'#0d1a27');
+  rect(-36,side*37-5,74,10,'#6d8799');
+  rect(-33,side*37-4,68,3,'#b1c9d2')
+ }
+ for(let i=-52;i<=-40;i+=12)poly('#ffefb3',i,-11,i+6,-11,i+14,0,i+6,11,i,11,i+8,0);
+ c.restore()
+}
+function garageDoor(open,warning){
+ const {x,y}=path.at(-1),edge=-28+open*22;
+ c.save();c.translate(x,y);
+ rect(edge-5,-30,36,60,'#00091577');
+ for(let j=0;j<6;j++){
+  const dx=edge+j*6;
+  rect(dx,-30,6,60,'#2a4051');rect(dx,-29,4,58,'#668397');rect(dx,-29,1,58,'#b2ced9')
+ }
+ rect(edge,-31,5,62,'#162738');
+ for(let i=-30;i<28;i+=12)poly('#ffbc44',edge,i+4,edge+5,i,edge+5,i+6,edge,i+10);
+ rect(7,-45,39,90,'#112637');rect(10,-42,35,84,'#607c90');
+ rect(13,-39,32,78,'#29465e');rect(16,-36,29,72,'#416786');
+ for(const side of [-1,1]){
+  for(let j=0;j<4;j++)rect(21,side*25+j*4-7,19,2,'#132e41');
+  const lamp=warning?'#ff623f':'#6ef7ff';
+  rect(-34,side*37-7,18,14,'#142638');rect(-31,side*37-4,12,8,lamp);
+  rect(-30,side*37-3,10,3,'#ffffffaf');
+  rect(8,side*34-6,5,12,lamp)
+ }
+ rect(19,-4,21,12,'#152f47');
+ for(let i=0;i<3;i++)rect(19+i*8,-10,5,6,'#152f47');
+ rect(21,-3,17,9,'#7feaff');
+ for(let i=0;i<3;i++)rect(21+i*7,-8,3,6,'#7feaff');
+ rect(27,1,5,6,'#152f47');
+ c.restore()
+}
 function terrain(){
  if(atlas&&terrainCache.has(map)){const cached=terrainCache.get(map);back=cached.back;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
  back=document.createElement('canvas');back.width=960;back.height=600;c=back.getContext('2d');
@@ -996,12 +1083,7 @@ function terrain(){
   }
  }
  habitats(rand,bank);
- let {x,y}=path.at(-1);
- oval(x,y+4,40,40,'#16293288');tile(19,7,x,y,94);
- outlined('#0c385b',x-25,y-21,x,y-30,x+25,y-21,x+22,y+10,x,y+30,x-22,y+10);
- poly('#4fe1ec',x-18,y-16,x,y-23,x+18,y-16,x+15,y+7,x,y+22,x-15,y+7);
- rect(x-10,y-9,20,18,'#164067');rect(x-4,y,8,10,'#a8ffff');
- for(let j=-1;j<=1;j++)rect(x+8*j-2,y-13,4,6,'#164067');
+ garageDeck();
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
  if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(map,{back,nodes:resources.map(r=>({...r}))})}
  c=ctx;c.lineCap='round'
@@ -1220,7 +1302,16 @@ function draw(){
  oval(x,y+4,32,32,'#10231e66');oval(x,y,31,31,border);oval(x,y,28,28,'#344756');
  tile(13,12,x,y,44+Math.sin(time*3)*3)
  }
- for(let e of enemies)drawUnit(e);
+ const distance=length-enemies.reduce((d,e)=>Math.max(d,e.d),-Infinity);
+ const opening=reduced?0:Math.max(0,Math.min(1,(120-distance)/65));
+ drawTracks();
+
+ for(const e of enemies){
+  if(e.d<length-70){drawUnit(e);continue}
+  c.save();c.beginPath();c.rect(0,0,path.at(-1).x-28+opening*22,600);c.clip();
+  c.globalAlpha=Math.min(1,Math.max(0,(length-e.d)/18));drawUnit(e);c.restore()
+ }
+ garageDoor(opening,distance<120);
  for(const s of shots)paintShot(s);
  feedback();
  if(freeze){c.strokeStyle='#93f6ff';c.lineWidth=10;c.strokeRect(0,0,960,600);badge(480,36,'❄ '+Math.ceil(freeze),'#bcffff')}

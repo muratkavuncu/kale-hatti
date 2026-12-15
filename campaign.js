@@ -132,7 +132,6 @@ function perkBadge(i,n){
  <path d="M40 7 68 17 71 36Q70 60 40 73 10 60 9 36L12 17Z" fill="url(#well${i})" stroke="#091728" stroke-width="2"/>
  <path d="M13 37 16 19 40 10 64 19 67 37 40 27Z" fill="#fff" opacity=".09"/>
  ${perkArt(i)}
- <path class="perkFlare" d="m62 7 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" fill="#fffde3"/>
  ${n===5?'<path d="m24 62 10 4 6-7 6 7 10-4-4 10-12 6-12-6Z" fill="#ffcf57" stroke="#794019" stroke-width="1.5"/><path d="m40 63 4 6-4 5-4-5Z" fill="#fff5a2"/>':''}
  </svg>`
 }
@@ -143,7 +142,7 @@ function perkContent(i){
   '<span class="perkInfo"><strong>'+name+'</strong><span class="perkLevel">'+n+'/5</span>'+
   '<span class="perkStat">'+stat+' <span>'+value(n)+'</span>'+(max?'':' <em>→ '+value(n+1)+'</em>')+'</span>'+
   '<span class="perkTrack">'+slots+'</span></span>'+
-  '<span class="perkPrice">'+(max?'✓ MAX':'−'+(n+1)+' ★')+'</span>'
+  '<span class="perkPrice">'+(max?'✓ MAX':(n+1)+' ★')+'</span>'
 }
 function syncPerk(card,i,left){
  const n=levels[i],max=n===5;
@@ -161,6 +160,11 @@ function loadLevels(){
 let levels=loadLevels();
 const starsUsed=()=>levels.reduce((sum,n)=>sum+n*(n+1)/2,0);
 const starsTotal=()=>maps.reduce((n,_,i)=>n+best(i),0);
+function showBalance(left){
+ const balance=$('notice');
+ balance.className='shopBalance';
+ balance.innerHTML='<span>'+starsUsed()+' ★ harcandı</span><strong>Kullanılabilir <b>'+left+' ★</b></strong>'
+}
 function buy(i){
  let price=levels[i]+1;
  if(price>5||price>starsTotal()-starsUsed())return;
@@ -174,9 +178,9 @@ function buy(i){
  perks.forEach((_,j)=>syncPerk(cards[j],j,left));
  card.className+=' bought';
  $('wallet').textContent=left+' ★ kullanılabilir · '+starsUsed()+' ★ harcandı';
- updateBrief();$('notice').className='shopBalance';$('notice').textContent=$('wallet').textContent;
+ updateBrief();showBalance(left);
  shower(card.querySelector?.('.perkBadge')||card,price===5?22:10);
- glint($('wallet'));receipt('−'+price+' yıldız · Kalan '+left)
+ glint($('notice'));receipt(price+' yıldız harcandı · Kalan '+left)
 }
 let picked=0,page=0,home=true;
 function readRun(i){
@@ -216,8 +220,9 @@ function renderMenu(){
  $('menuName').textContent=maps[picked][0];
  $('episode').textContent='BÖLÜM '+String(picked+1).padStart(2,'0')+'   /   20';
  updateBrief();
- $('notice').className=page===1?'shopBalance':'';
- $('notice').textContent=page===1?$('wallet').textContent:'';
+ $('wallet').hidden=page===1;
+ if(page===1)showBalance(left);
+ else{$('notice').className='';$('notice').textContent=''}
  for(let i=0;i<3;i++)$('tab'+i).className=i===page?'active':'';
  const grid=$('grid');grid.className=['stages','shop','guide'][page];grid.replaceChildren();
  function item(label,action,cls=''){
@@ -240,7 +245,7 @@ function preview(i){
  const prior={map,path,pads,length,back,resources};
  prepare(i);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=readRun(i);c=p;loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
+ const r=readRun(i);c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){

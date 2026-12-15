@@ -433,27 +433,34 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
  .shop .bought .filled:last-of-type,.shop .bought .filled:has(+i:not(.filled)){transform-origin:left;animation:fillSlot .45s ease-out}
  .shop .bought .perkStat span{animation:gain .65s ease-out}
 }
-@media(min-height:301px){#home #notice.shopBalance{display:none}}
+
+#home nav{order:-2}
+#home #notice.shopBalance{
+ order:-1;display:flex;align-items:center;justify-content:space-between;
+ height:auto;min-height:0;margin:0 0 clamp(3px,1vh,9px);padding:0 8px;
+ line-height:1.5;color:#9fb3c1;font-size:clamp(11px,1.8vh,15px)
+}
+.shopBalance strong{color:#f7e7c5}
+.shopBalance b{font-size:1.15em;color:#ffcf61;margin-left:5px}
+@media(max-height:355px){#home #notice.shopBalance{line-height:1.2}}
+
 
 /* Faceted perk shields */
 .perkBadge{max-height:11vh;filter:drop-shadow(0 2px 2px #020b18aa) drop-shadow(0 0 5px var(--wash))}
 .perkBadge .coinFlip{transform-origin:47px 41px}
 .perkBadge .radarSweep,.perkBadge .iceBloom,.perkBadge .boltJump{transform-origin:40px 39px}
-.perkBadge .perkFlare{transform-origin:62px 17px}
 @media(prefers-reduced-motion:no-preference){
  @keyframes mintCoin{0%{transform:translateY(5px) scaleX(.8)}38%{transform:translateY(-8px) scaleX(.12)}75%{transform:translateY(2px) scaleX(1.08)}100%{transform:none}}
  @keyframes boltCharge{0%{transform:translate(4px,-7px);opacity:.35}50%{transform:translate(-2px,3px) scale(1.1);filter:brightness(1.8)}100%{transform:none}}
  @keyframes sweepDial{to{transform:rotate(360deg)}}
  @keyframes thaw{0%{transform:scale(.45) rotate(-60deg)}68%{transform:scale(1.1) rotate(8deg)}100%{transform:none}}
- @keyframes glimmer{0%,70%,100%{transform:scale(.48);opacity:.47}85%{transform:scale(1.08) rotate(90deg);opacity:1}}
- .shop .ready .perkFlare,.shop .mastered .perkFlare{animation:glimmer 3.6s ease-in-out infinite}
- .shop button:nth-child(2) .perkFlare{animation-delay:-1s}
- .shop button:nth-child(3) .perkFlare{animation-delay:-2s}
- .shop button:nth-child(4) .perkFlare{animation-delay:-3s}
  .shop .ready .radarSweep{animation:sweepDial 6s linear infinite}
  .shop .bought .coinFlip{animation:mintCoin .56s ease-out}
  .shop .bought .boltJump{animation:boltCharge .4s ease-out}
  .shop .bought .radarSweep{animation:sweepDial .69s ease-out}
  .shop .bought .iceBloom{animation:thaw .64s ease-out}
- .shop .bought .perkFlare{animation:glimmer .7s ease-out}
 }
+
+#home h1{width:clamp(148px,27vw,316px);min-width:0;flex-shrink:1}
+#home h1 svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px #02121b99)}
+@media(max-height:430px){#home h1{width:min(27vw,213px)}}

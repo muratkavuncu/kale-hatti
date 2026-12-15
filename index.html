@@ -21,7 +21,29 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
 <link rel="stylesheet" href="menu.css">
 <output id="receipt" aria-live="polite"></output><div id="turn"><span>⟳</span><strong>Telefonunu yatay çevir</strong></div><main id="home">
-<header><h1>♜ KALE HATTI</h1>
+<header><h1 aria-label="Kale Hattı"><svg viewBox="0 0 384 58" role="img" aria-label="Kale Hattı">
+<defs>
+ <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff5c1"/><stop offset=".54" stop-color="#ffda79"/><stop offset="1" stop-color="#eb9b37"/></linearGradient>
+ <path id="archA" fill-rule="evenodd" d="M0 40V36L3 34 11 0H27L35 34 38 36V40H22V36L24 34 23 29H15L14 34 16 36V40ZM16 21H22L19 7Z"/>
+ <path id="gateT" d="M0 0H34V13H29L26 8H22V33L26 36V40H8V36L12 33V8H8L5 13H0Z"/>
+ <g id="titleLetters">
+  <path d="M0 0H16V4L13 6V17L23 6 21 4V0H37V4L32 7 22 18 34 34 38 36V40H20V36L22 34 15 24 13 27V34L16 36V40H0V36L3 34V6L0 4Z"/>
+  <use href="#archA" x="39"/>
+  <path transform="translate(80)" d="M0 0H17V4L13 7V32H23L26 25H31V40H0V36L3 34V6L0 4Z"/>
+  <path transform="translate(115)" d="M0 0H32V12H27L24 8H13V16H25V23H13V32H24L27 27H32V40H0V36L3 34V6L0 4Z"/>
+  <path transform="translate(163)" d="M0 0H16V4L13 6V16H25V6L22 4V0H38V4L35 6V34L38 36V40H22V36L25 34V24H13V34L16 36V40H0V36L3 34V6L0 4Z"/>
+  <use href="#archA" x="204"/><use href="#gateT" x="243"/><use href="#gateT" x="280"/>
+  <path transform="translate(318)" d="M0 0H17V4L14 6V34L17 36V40H0V36L3 34V6L0 4Z"/>
+ </g>
+</defs>
+<g transform="translate(46 8)">
+ <use href="#titleLetters" y="3" fill="#8e491b" stroke="#06131b" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+ <use href="#titleLetters" fill="url(#brass)"/>
+</g>
+<path fill="#ee7551" d="M20 2H39L34 6 39 10H20Z"/>
+<path fill="url(#brass)" fill-rule="evenodd" d="M19 2H21V16H24V22H31V16H39V28L35 32 37 46 40 49V52H1V49L4 46 6 32 2 28V16H10V22H16V16H19ZM15 52H26V40Q20 30 15 40Z"/>
+<path stroke="#9b571c" stroke-width="2" d="M6 30H35"/>
+</svg></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
 <label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" aria-label="Tam ekran" hidden>⛶</button></header>
 <section><article>

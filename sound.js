@@ -111,3 +111,56 @@ function setupAudio(){
   window.addEventListener('touchend',wakeAudio,true)
  }
 }
+
+// Short, cached movement sounds, shared by each group of the same unit.
+const movement=[
+ [ .46,.19,1.35], [ .72,.12,2.4], [ .62,.15,1.9], [ .78,.19,2],
+ [ .38,.16,1.35], [ .55,.13,1.8], [ .59,.13,2.2], [ .63,.12,2.1]
+];
+function movementBuffer(k){
+ const key='move'+k;
+ if(buffers[key])return buffers[key];
+ const duration=movement[k][0],rate=24000;
+ const buf=audio.createBuffer(1,Math.round(rate*duration),rate),pcm=buf.getChannelData(0);
+ let seed=871+k,bass=0,air=0;
+ const sin=x=>Math.sin(2*Math.PI*x);
+ for(let i=0;i<pcm.length;i++){
+  const t=i/rate,u=t/duration,noise=(seed=seed*16807%2147483647)/1073741824-1;
+  bass+=.063*(noise-bass);air+=.31*(noise-air);
+  let v;
+  if(k===0||k===4){
+   const step=t%(k===0?.235:.126);
+   v=(sin((k===0?132:207)*step-260*step*step)*.69+air*.65)*Math.exp(-step*32)*Math.min(1,step*340);
+   v+=noise*.19*Math.exp(-step*14)
+  }else if(k===1||k===7){
+   const f=k===1?190:350,phase=f*t+(k===1?-68:140)*t*t;
+   v=(sin(phase)*.34+sin(phase*2.04)*.13+air*.46+bass*.7)*(1+.14*sin(27*t));
+   if(k===7)v+=.13*sin(650*t+1.5*sin(4*t))
+  }else{
+   const rpm=[0,0,11,7,0,9,14][k],beat=t%(1/rpm),hz=[0,0,81,59,0,104,121][k];
+   v=(.36*sin(hz*t)+.19*sin(hz*2*t)+bass*.55)*(.74+.26*sin(rpm*t));
+   v+=air*.65*Math.exp(-beat*42);
+   if(k===3)v+=.24*sin(118*t+sin(3*t));
+   if(k===5)v+=.25*sin(310*t+24*t*t)*Math.exp(-t*4);
+   if(k===6)v+=.2*sin((t<.22?526:695)*t)*Math.exp(-(t%.22)*22)
+  }
+  const env=Math.min(1,t/.012,(duration-t)/.065);
+  pcm[i]=Math.tanh(v)*env*((k===1||k===7)?Math.sin(Math.PI*u):1)
+ }
+ return buffers[key]=buf
+}
+function movementSound(k,x){
+ if(muted||!audio||!volume)return;
+ initMix();
+ const now=audio.currentTime,key='move'+k,[,gain,spacing]=movement[k];
+ if(now-(lastCue.motion??-10)<.52||now-(lastCue[key]??-10)<spacing)return;
+ lastCue.motion=lastCue[key]=now;
+ const source=audio.createBufferSource(),level=audio.createGain();
+ source.buffer=movementBuffer(k);source.playbackRate.value=1+(Math.random()-.5)*.06;
+ source.connect(level);level.gain.value=gain;
+ if(audio.createStereoPanner){
+  const pan=audio.createStereoPanner();pan.pan.value=Math.max(-.45,Math.min(.45,(x-480)/1000));
+  level.connect(pan).connect(master)
+ }else level.connect(master);
+ source.start(now)
+}
