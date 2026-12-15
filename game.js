@@ -66,7 +66,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,flights:shots.map(v=>({...v,target:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,resources:resources.map(r=>r.h),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -86,7 +86,10 @@ function restore(){
   gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);
   for(const e of enemies)delete e.flash;
-  if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&valid(v.target,enemies.length-1)&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0).map(v=>({...v,target:enemies[v.target]}));
+  loadResources(r.resources);
+  for(const p of pads)if(p.type<0||!valid(p.mine,2)||!resources[p.mine].h||dist(p,resources[p.mine])>stats(p).radius)delete p.mine;
+  const resolveTarget=i=>i<0?resources[-1-i]:enemies[i];
+  if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&Number.isInteger(v.target)&&resolveTarget(v.target)?.h>0&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0).map(v=>({...v,target:resolveTarget(v.target)}));
   paused=active;
  }catch{}
 }
@@ -163,7 +166,7 @@ function panel(){
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel()
  });else {button('Maksimum',()=>{});box.children[0].disabled=true}
- button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;selected=null;panel()});
+ button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);delete p.mine;p.type=-1;selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
@@ -179,6 +182,8 @@ function panel(){
 field.onclick=e=>{
  if(paused||over)return;
  effect('tap');let r=field.getBoundingClientRect(),q={x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height};
+ const resource=resources.find(r=>r.h>0&&dist(r,q)<=41);
+ if(resource)return orderResource(resource);
  const nearest=pads.reduce((a,b)=>dist(a,q)<dist(b,q)?a:b);
  selected=dist(nearest,q)<Math.max(39,19*960/r.width)?nearest:null;
  if(selected?.type===-1&&choice>=0){let i=choice;choice=-1;panel();$('cards').children[i].click();return}
@@ -241,11 +246,21 @@ function launchVolley(p,target,power){
  }
 }
 function advanceShots(dt){
+ let earned=false;
  for(const s of shots){
   const e=s.target;
   if(s.age<=0&&s.age+dt>0&&e.h>0)effect('hit'+s.kind,s.fromX,s.level);
   s.age+=dt;
   if(e.h<=0||s.age<s.duration)continue;
+  if(e.id!=null){
+   e.flash=time;e.h=Math.max(0,e.h-s.damage);
+   if(!e.h){
+    coins+=e.reward;earned=true;
+    for(const p of pads)if(p.mine===e.id)delete p.mine;
+    pulse(e.x,e.y,'#ffdf69','+'+e.reward,48);effect('sell');hud()
+   }
+   continue
+  }
   if(s.kind===1&&e.k!==7)e.slow=1.8;
   if(s.kind===2)pulse(e.x,e.y,'#ff8538','',78);
   if(s.kind===3)pulse(e.x,e.y,'#df9eff','',24);
@@ -260,7 +275,7 @@ function advanceShots(dt){
    }
   }
  }
- shots=shots.filter(s=>s.age<s.duration&&s.target.h>0)
+ shots=shots.filter(s=>s.age<s.duration&&s.target.h>0);return earned
 }
 function paintShot(s){
  if(s.age<0)return;
@@ -315,13 +330,27 @@ function paintShot(s){
  c.restore();
  if(u<.29&&!reduced)oval(s.fromX+dx/d*28,s.fromY+dy/d*28,7,7,'#fff3bb')
 }
+function fireTowers(dt){
+ const earned=advanceShots(dt);
+ for(let p of pads){
+ if(p.type<0||(p.delay-=dt)>0)continue;
+ let s=stats(p),target=resources[p.mine];
+ if(!target)for(let e of enemies)if(e.h>0&&(!target||e.d>target.d)&&dist(e,p)<=s.radius&&shots.reduce((n,v)=>n+(v.target===e?v.damage:0),0)<e.h+(e.shield||0))target=e;
+ if(!target)continue;
+ p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=types[p.type][4];launchVolley(p,target,s.power)
+ }
+ return earned
+}
 function tick(dt){
  time+=dt;if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
- if(!active)return;
+ if(!active){
+  if((shots.length||pads.some(p=>p.mine!=null))&&fireTowers(dt))save();
+  return
+ }
  let old=Math.ceil(cool);cool=Math.max(0,cool-dt);freeze=Math.max(0,freeze-dt);if(old!==Math.ceil(cool))hud();
  timer-=dt;
  if(queue.length&&timer<=0){
- let k=queue.shift(),unit=unitsDB[k],max=Math.round((34+12*wave+2*wave*wave)*unit[1]*(1+.035*map));
+ let k=queue.shift(),unit=unitsDB[k],max=Math.round((34+12*wave+2*wave*wave)*unit[1]*(1+.035*map)*(wave>2?1.04:1));
  const lane=gates.shift()||0,d=lane?forks[map].offset:0;
  if(k===3){const mark=routePoint(d+115,lane);effect('boss');pulse(mark.x,mark.y,'#ffe16b','Komutan',45)}
  enemies.push({...routePoint(d,lane),d,lane,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
@@ -340,15 +369,9 @@ function tick(dt){
  Object.assign(e,routePoint(e.d,e.lane));
  if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);effect('breach');if(!hp)return finish(false)}
  }
- advanceShots(dt);
- for(let p of pads){
- if(p.type<0||(p.delay-=dt)>0)continue;
- let s=stats(p),target;
- for(let e of enemies)if(e.h>0&&(!target||e.d>target.d)&&dist(e,p)<=s.radius&&shots.reduce((n,v)=>n+(v.target===e?v.damage:0),0)<e.h+(e.shield||0))target=e;
- if(!target)continue;
- p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=types[p.type][4];launchVolley(p,target,s.power)
- }
+ const earned=fireTowers(dt);
  let count=enemies.length;enemies=enemies.filter(e=>e.h>0);if(count!==enemies.length)hud();
+ if(earned)save();
  if(!queue.length&&!enemies.length){
  if(wave===10)return finish(true);
  active=false;coins+=35;freeze=0;effect('clear');hud();save()
@@ -543,7 +566,7 @@ function habitats(rand,bank){
   for(let i=0;i<3+rand()*6;i++){
    const u=x+(rand()-.5)*104,v=y+(rand()-.5)*80;
    const r=radius*(i===0?1:.23+.65*rand());
-   if(bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
+   if(resources.some(q=>Math.hypot(q.x-u,q.y-v)<39+r)||bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
    if(objects.some(o=>Math.hypot(u-o.x,v-o.y)<(r+o.r)*.76))continue;
    objects.push({x:u,y:v,r,tree:tree&&rand()>.17})
   }
@@ -584,11 +607,79 @@ function landmark(x,y,r,rand){
  }
  c.restore()
 }
+let resources=[];
+function placeResources(bank){
+ const candidates=[];
+ for(let y=56;y<=544;y+=16)for(let x=48;x<=912;x+=16){
+  const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
+  if(d<90||d>137||roadDistance(x,y,maps[map][1])<76||
+     (forks[map]&&roadDistance(x,y,forks[map].line)<76))continue;
+  candidates.push({x,y,wet:bank(x,y)>0})
+ }
+ resources=[];
+ for(const [id,reward] of [15,25,35].entries()){
+  const anchor={x:160+320*((id+map)%3),y:120+((map*137+id*189)%360)};
+  const score=q=>Math.min(300,...resources.map(r=>dist(q,r)))-.28*dist(q,anchor)-(q.wet?150:0);
+  const best=candidates.reduce((a,b)=>score(a)>score(b)?a:b);
+  const max=reward*4;
+  resources.push({...best,id,reward,max,h:max})
+ }
+}
+function loadResources(health){
+ for(const r of resources){
+  const h=health?.[r.id];
+  if(Number.isInteger(h)&&h>=0&&h<=r.max)r.h=h
+ }
+}
+function orderResource(r){
+ const current=pads.find(p=>p.mine===r.id);
+ if(current){delete current.mine;save();return}
+ const available=pads.filter(p=>p.type>=0&&dist(p,r)<=stats(p).radius);
+ const tower=available.includes(selected)?selected:available.sort((a,b)=>dist(a,r)-dist(b,r))[0];
+ if(!tower){
+  receipt('Menzilde kule yok');
+  for(const p of pads)if(p.type<0&&dist(p,r)<=138)pulse(p.x,p.y,'#ffdf75','',45);
+  return
+ }
+ tower.mine=r.id;choice=-1;selected=tower;panel();save()
+}
+function drawResources(){
+ for(const r of resources){
+  const {x,y,id,h,max}=r,kind=scenes[map][4];
+  let seed=724+map*77+id,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  c.save();c.translate(x,y);
+  if(r.wet){oval(0,2,40,33,'#f0e9bf88');oval(0,0,37,30,'#b6a270');oval(0,0,32,26,'#777649')}
+  if(!h){
+   if(id===0){oval(0,3,11,9,'#482e1e');oval(0,0,10,7,'#cc955f');oval(0,0,6,4,'#a77246')}
+   else for(let i=-1;i<=1;i++)rock(i*11,i===0?-4:4,6,rand,kind);
+   c.restore();continue
+  }
+  const busy=pads.some(p=>p.mine===id);
+  if(busy)ring(0,0,35,'#ffda64',3);
+  if(id===0)crown(0,0,27,rand,kind);
+  if(id===1){rock(0,-3,30,rand,kind);rock(-18,13,12,rand,kind)}
+  if(id===2){
+   oval(1,9,34,19,'#15251366');
+   poly('#594132',-33,13,-9,-24,4,-28,32,12,12,22,-17,20);
+   poly('#ad7547',-33,13,-9,-24,4,-28,1,-5,-12,13);
+   poly('#796239',-12,13,1,-5,4,-28,32,12,11,17);
+   poly('#93a54d',-24,-2,-9,-24,4,-28,20,-6,5,-10,-1,-5,-8,-10);
+   rock(20,13,10,rand,kind)
+  }
+  if(time-r.flash<.09)oval(0,0,25,23,'#fff6ba66');
+  if(h<max||busy){
+   rect(-25,-42,50,8,'#1b211e');rect(-23,-40,46*h/max,4,'#ffdc69')
+  }
+  oval(17,18,13,13,'#47311b');oval(17,17,10,10,'#ffbd28');
+  ring(17,17,9,'#fff196',2);rect(15,12,4,10,'#ac650c');
+  c.restore()
+ }
+}
 function terrain(){
- if(atlas&&terrainCache.has(map)){back=terrainCache.get(map);c=ctx;return}
+ if(atlas&&terrainCache.has(map)){const cached=terrainCache.get(map);back=cached.back;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
  back=document.createElement('canvas');back.width=960;back.height=600;c=back.getContext('2d');
  let seed=345+map,rand=()=>((seed=seed*16807%2147483647)/2147483647);
- const bank=landscape(rand);
+ const bank=landscape(rand);placeResources(bank);
  for(let i=0;i<220;i++){
  let p=position(rand()*length);oval(p.x+rand()*45-22,p.y+rand()*45-22,1+rand()*4,2,rand()>.5?'#99462824':'#fff1be47')
  }
@@ -612,7 +703,7 @@ function terrain(){
  rect(x-10,y-9,20,18,'#164067');rect(x-4,y,8,10,'#a8ffff');
  for(let j=-1;j<=1;j++)rect(x+8*j-2,y-13,4,6,'#164067');
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
- if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(map,back)}
+ if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(map,{back,nodes:resources.map(r=>({...r}))})}
  c=ctx;c.lineCap='round'
 }
 // All ranks share the original sprite and pivot. The trim rotates in local coordinates.
@@ -817,7 +908,7 @@ function towerPreview(p){
  c.restore();c=old
 }
 function draw(){
- c.drawImage(back,0,0);
+ c.drawImage(back,0,0);drawResources();
  entrySigns(active?gates[0]:((wave+1)%2));
  if(selected?.type>=0){
  let {x,y}=selected,r=stats(selected).radius;oval(x,y,r,r,'#a2efff24');c.strokeStyle='#cefaff';c.lineWidth=2;c.stroke()

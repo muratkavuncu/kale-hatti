@@ -146,10 +146,10 @@ function renderMenu(){
 function preview(i){
  // Use the actual battlefield at reduced resolution, without mutating the saved run.
  const canvas=$('preview'),p=canvas.getContext('2d');
- const prior={map,path,pads,length,back};
+ const prior={map,path,pads,length,back,resources};
  prepare(i);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=readRun(i);c=p;entrySigns();
+ const r=readRun(i);c=p;loadResources(r?.resources);drawResources();entrySigns();
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
@@ -157,7 +157,7 @@ function preview(i){
   }
   oval(x,y,30,30,'#10222acc');tile(13,12,x,y,45)
  });
- p.restore();c=ctx;({map,path,pads,length,back}=prior)
+ p.restore();c=ctx;({map,path,pads,length,back,resources}=prior)
 }
 function setupMenu(){
  $('homeBtn').onclick=goHome;
