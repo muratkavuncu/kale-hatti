@@ -494,3 +494,43 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
  #home h1{position:relative}
  #home h1:after{content:"";position:absolute;pointer-events:none;inset:0;clip-path:inset(0 0 0 16%);mask:url(logo.svg) center/contain no-repeat;background:linear-gradient(110deg,transparent 41%,#fff9daae 49%,transparent 57%) 120% 0/280% 100%;animation:shine 1.65s ease-out both}
 }
+
+/* Shared raised edge, press and selection feedback. */
+#home button,#game button{border-radius:10px;isolation:isolate}
+button:before{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(155deg,#ffffff0e,transparent 46%);
+ box-shadow:inset 0 1px #ffffff20,inset 0 -2px #00131e42;
+}
+#home nav button:not(.active),#home header button:not([aria-pressed=true]),#game header button:not([aria-pressed=true]),#options button:not([aria-pressed=true]):not(#dismiss):not(#reset){
+ background:linear-gradient(165deg,#2b455a,#192b3b);border-color:#48647a;color:#d9e9f4
+}
+#home nav .active,#grid.stages button.active,#grid.guide button.active,#game #cards button.active{
+ background:linear-gradient(140deg,#604928,#302a23);
+ border-color:#f8c968;color:#ffdf91;
+ box-shadow:inset 0 -2px #ffc354,0 0 10px #f6b64422
+}
+#home nav button{display:flex;justify-content:center;align-items:center;gap:5px;padding-inline:3px}
+#home nav svg{width:1.14em;height:1.14em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#options #reset{background:linear-gradient(160deg,#713137,#47242f);border-color:#ac5f65;color:#ffdbd4}
+#options #dismiss,#game #speed[aria-pressed=true],#menuSound[aria-pressed=true],#sound[aria-pressed=true]{
+ background:linear-gradient(155deg,#235e56,#113a39);border-color:#49ad94;color:#bbffe5
+}
+#home button:enabled:active:before,#game button:enabled:active:before{
+ box-shadow:inset 0 3px 7px #03131d66,inset 0 0 0 1px #fff8cb99;
+ background:#ffffff0a
+}
+@media(max-width:790px),(max-height:315px){#home nav svg{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes tabLight{from{background-position:130% 0}to{background-position:-40% 0}}
+ @keyframes tabIcon{0%{scale:.8;rotate:-9deg}55%{scale:1.12}100%{scale:1;rotate:0deg}}
+ #home nav button.active:before,#grid.stages button.active:before,#grid.guide button.active:before,#cards button.active:before{
+  background:linear-gradient(115deg,transparent 36%,#fff0a840 49%,transparent 62%) -40% 0/240% 100%;
+  animation:tabLight .55s ease-out
+ }
+ #home nav button.active svg{animation:tabIcon .3s ease-out}
+ button:before{transition:box-shadow .12s}
+}
+@media(hover:hover){
+ #home button:enabled:hover:before,#game button:enabled:hover:before{box-shadow:inset 0 1px #ffffff52,inset 0 0 0 1px #ffffff26,inset 0 -2px #00131e42}
+}
