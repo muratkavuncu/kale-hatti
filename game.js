@@ -344,7 +344,7 @@ function paintShot(s){
  c.save();c.translate(x,y-lift);c.rotate(a+side*Math.atan2(69*Math.cos(Math.PI*u)-gap,d-start));
  c.scale(1+.09*(level-1),1+.09*(level-1));
  const tier=level-1;
- if(tier){
+ if(tier&&k!==0){
   const hue=['#ffbf40','#84f3ff','#ff873f','#da94ff'][k];
   if(!reduced){
    c.shadowColor=hue;c.shadowBlur=tier*3;
@@ -355,14 +355,15 @@ function paintShot(s){
    }
    c.shadowBlur=0
   }
-  if(k===0)poly(hue,-6,-3,-13-tier*3,0,-6,3);
   if(k===1)for(let side of [-1,1])poly(hue,1,side*4,-9,side*(6+2*tier),-7,side*2);
   if(k===2)for(let side of [-1,1])poly(hue,-3,side*9,-11-tier*5,side*7,-8,side*2);
  }
  if(k===0){
-  // Three discrete, high-contrast dots with short tails.
-  oval(-2,0,9,5,'#432721');rect(-10,-3,10,6,'#ff8d16');
-  oval(1,0,5,3.5,'#ffe04f');oval(3,0,2.5,2.5,'#fffff4')
+  const tail=-7-tier;
+  poly('#603820',tail-1,-2.4,3,-2.4,7,0,3,2.4,tail-1,2.4);
+  rect(tail,-1.35,3-tail,2.7,'#ffae26');
+  poly('#fff3a0',-3,-1.35,3,-1.35,5.5,0,3,1.35,-3,1.35);
+  if(tier)rect(tail+1,-1.35,1.5,2.7,'#fff6d5')
  }else if(k===1){
   outlined('#43daff',15,0,-4,8,-13,0,-4,-8);
   poly('#efffff',11,0,-6,0,-4,-5);
@@ -379,7 +380,6 @@ function paintShot(s){
   prismRocket(tier)
  }
  if(level===3){
-  if(k===0)rect(-6,-3,2,6,'#fff5b6');
   if(k===1)poly('#ffffff',9,0,-4,-3,-8,0,-4,3);
   if(k===2){ring(0,0,10,'#ffc035',2);oval(-2,-2,4,4,'#ffffd1')}
  }
