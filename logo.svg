@@ -1,19 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 80" role="img" aria-label="Kale Hattı">
 <defs>
  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#b5d4e1"/></linearGradient>
- <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffedab"/><stop offset="1" stop-color="#ffad41"/></linearGradient>
- <path id="gate" fill-rule="evenodd" d="M0 52V10L10 0H37L47 10V52H32V38H15V52ZM15 26H32V15L29 12H18L15 15Z"/>
- <path id="rampart" d="M0 0H46V14H30V52H16V14H0Z"/>
+ <linearGradient id="sun" x2="0" y2="1">
+  <stop stop-color="#fff6c6"/><stop offset=".44" stop-color="#ffdf83"/>
+  <stop offset=".46" stop-color="#ffc052"/><stop offset="1" stop-color="#ff982d"/>
+ </linearGradient>
+ <linearGradient id="frost" x2="0" y2="1">
+  <stop stop-color="#ffffff"/><stop offset=".44" stop-color="#e5fffa"/>
+  <stop offset=".46" stop-color="#a1f5e6"/><stop offset="1" stop-color="#52c7bf"/>
+ </linearGradient>
+ <path id="gate" fill-rule="evenodd" d="M0 56V50L3 47 11 5 8 0H40L37 5 45 47 48 50V56H28V50L30 48 29 42H19L18 48 20 50V56ZM20 30H28L25 12H23Z"/>
+ <path id="rampart" d="M0 0H44V18H38L34 12H30V47L34 51V56H10V51L14 47V12H10L6 18H0Z"/>
  <g id="keep">
-  <path d="M0 0H15V19H20L32 0H49L31 25 49 52H31L20 33H15V52H0Z"/>
-  <use href="#gate" x="52"/>
-  <path d="M105 0H120V38H147L141 52H105Z"/>
-  <path d="M152 0H197L192 13H167V20H190V32H167V39H197L192 52H152Z"/>
+  <path d="M0 0H21V6L18 9V22L29 8 27 5V0H48V6L43 9 31 25 45 48 49 51V56H26V50L28 48 20 34 18 37V47L21 50V56H0V50L3 47V9L0 6Z"/>
+  <use href="#gate" x="51"/>
+  <path d="M102 0H125V6L121 9V44H132L136 36H143V56H102V50L105 47V9L102 6Z"/>
+  <path d="M148 0H190V16H184L180 11H166V22H181V33H166V45H180L185 39H191V56H148V50L151 47V9L148 6Z"/>
  </g>
  <g id="line">
-  <path d="M0 0H15V19H32V0H47V52H32V33H15V52H0Z"/>
-  <use href="#gate" x="53"/><use href="#rampart" x="104"/><use href="#rampart" x="155"/>
-  <path d="M206 0H222V52H206Z"/>
+  <path d="M0 0H21V6L18 9V22H30V9L27 6V0H48V6L45 9V47L48 50V56H27V50L30 47V34H18V47L21 50V56H0V50L3 47V9L0 6Z"/>
+  <use href="#gate" x="51"/><use href="#rampart" x="101"/><use href="#rampart" x="150"/>
+  <path d="M199 0H222V6L218 9V47L222 50V56H199V50L203 47V9L199 6Z"/>
  </g>
 </defs>
 <path fill="#071a29" d="M3 4h74v41L64 64 40 79 16 64 3 45Z"/>
@@ -25,10 +32,13 @@
 <path fill="#37e6ce" d="M18 33h8v11h-8zm36 0h8v11h-8z"/>
 <path fill="#ffc563" d="M40 35l8 8v6l-8-7-8 7v-6Z"/>
 <path fill="#ffe19b" d="m40 49 6 6-6 6-6-6Zm-12 0 4 4-4 4-4-4Zm24 0 4 4-4 4-4-4Z"/>
-<g transform="translate(94 10) skewX(-7)" stroke-linejoin="round">
- <g stroke="#061523" stroke-width="7" paint-order="stroke">
-  <use href="#keep" y="5" fill="#98501d"/><use href="#line" x="209" y="5" fill="#476786"/>
+<g transform="translate(90 9)" stroke-linejoin="round">
+ <g stroke="#041421" stroke-width="7">
+  <use href="#keep" y="5"/><use href="#line" x="211" y="5"/>
+  <use href="#keep"/><use href="#line" x="211"/>
  </g>
- <use href="#keep" fill="url(#amber)"/><use href="#line" x="209" fill="url(#stone)"/>
- <path fill="#57ead0" d="M154 58h37l-5 6h-38zm46 0h11l-5 6h-11zm20 0h44l-5 6h-44z"/>
+ <use href="#keep" y="5" fill="#9d461b"/><use href="#line" x="211" y="5" fill="#186b78"/>
+ <use href="#keep" fill="url(#sun)" stroke="#fff0ad" stroke-width="1"/>
+ <use href="#line" x="211" fill="url(#frost)" stroke="#eefff7" stroke-width="1"/>
+ <path d="m201 19 6 9-6 9-6-9Z" fill="#ffdf8d"/>
 </g></svg>

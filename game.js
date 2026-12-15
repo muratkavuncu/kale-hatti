@@ -181,11 +181,23 @@ function hud(){
 function stats(t){
  let a=types[t.type];return {power:Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1])),radius:a[5]+5*levels[2]+12*(t.level-1),cost:Math.round(a[2]*t.level*.8)}
 }
+const towerActions={
+ upgrade:['Yükselt','M3 11 12 3 21 11 M3 20 12 12 21 20'],
+ sell:['Sat','M4 8v12h16V8H4 M5 8V5l12-2v5 M20 12h-6v4h6'],
+ cancel:['Vazgeç','M5 5 19 19 M19 5 5 19'],
+ maxed:['Maksimum','M3 13 9 19 21 5']
+};
 function panel(){
  let box=$('cards'),p=selected;box.replaceChildren();towerPreview(p);
  function button(html,fn,highlight=false){
  let b=document.createElement('button');b.innerHTML=html;if(highlight)b.className='active';
- b.onclick=()=>{if(!paused&&!over){if(html==='Vazgeç'||html.includes('emblem'))effect('tap');fn();hud();save()}};box.append(b)
+ b.onclick=()=>{if(!paused&&!over){if(b.className==='action cancel'||html.includes('emblem'))effect('tap');fn();hud();save()}};box.append(b);return b
+ }
+ function action(kind,amount,fn){
+  const [label,path]=towerActions[kind];
+  const icon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  const b=button('<span class="actLabel">'+icon+label+'</span>'+(amount?'<b>'+amount+' altın</b>':''),fn);
+  b.className='action '+kind;b.disabled=kind==='maxed'
  }
  function note(s){$('hint').className=s.includes('gerekiyor')?'warn':'';$('hint').textContent=s;if($('hint').className){glint($('hint'),'#ff8466');glint($('gold'),'#ff8466')}}
  if(p&&p.type>=0){
@@ -193,22 +205,22 @@ function panel(){
  $('heading').textContent=a[0]+' · Seviye '+p.level;
  const future=p.level<3?stats({...p,level:p.level+1}):null;
  note('Hasar '+s.power+(future?' (+'+(future.power-s.power)+')':'')+' · Menzil '+s.radius+(future?' (+'+(future.radius-s.radius)+')':''));
- if(p.level<3)button('Yükselt <b>−'+s.cost+' altın</b>',()=>{
+ if(p.level<3)action('upgrade',s.cost,()=>{
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
- coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
- });else {button('Maksimum',()=>{});box.children[0].disabled=true}
- button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;rankUpAt.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
+ coins-=s.cost;receipt(s.cost+' altın harcandı · Kalan '+coins);p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
+ });else {action('maxed',null,()=>{})}
+ action('sell','+'+refund,()=>{effect('sell');collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;rankUpAt.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
  types.forEach(([name,color,cost,,,,desc],i)=>button('<b>● '+cost+'</b>'+emblem(i)+name+'<small>'+desc+'</small>',()=>{
  if(coins<cost)return note((cost-coins)+' altın daha gerekiyor.');
- if(p){coins-=cost;receipt('−'+cost+' altın · Kalan '+coins);Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});selected=null;choice=-1;pulse(p.x,p.y,types[i][1],'',50);effect('build')}
+ if(p){coins-=cost;receipt(cost+' altın harcandı · Kalan '+coins);Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});selected=null;choice=-1;pulse(p.x,p.y,types[i][1],'',50);effect('build')}
  else choice=choice===i?-1:i;
  panel()
  },choice===i))
  }
- if(p||choice>=0)button('Vazgeç',()=>{choice=-1;selected=null;panel()});cascade(box)
+ if(p||choice>=0)action('cancel',null,()=>{choice=-1;selected=null;panel()});cascade(box)
 }
 field.onclick=e=>{
  if(paused||over)return;
