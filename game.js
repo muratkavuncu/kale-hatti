@@ -66,7 +66,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -86,8 +86,10 @@ function restore(){
   gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);
   for(const e of enemies)delete e.flash;
-  loadResources(r.resources,r.paid);
-  for(const p of pads)if(r.resources?.length===3||p.type<0||!valid(p.mine,resources.length-1)||!resources[p.mine].h||dist(p,resources[p.mine])>stats(p).radius)delete p.mine;
+  loadResources(r.resources,r.paid,r.siteVersion);
+  const focus=r.siteVersion===2?r.focus:pads.find(p=>p.type>=0&&p.mine!=null)?.mine;
+  if(r.resources?.length!==3&&valid(focus,resources.length-1)&&resources[focus].h&&pads.some(p=>p.type>=0))resources[focus].focus=true;
+  for(const p of pads)delete p.mine;
   const resolveTarget=i=>i<0?(r.resources?.length===3?null:resources[-1-i]):enemies[i];
   if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&Number.isInteger(v.target)&&resolveTarget(v.target)?.h>0&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0).map(v=>({...v,target:resolveTarget(v.target)}));
   paused=active;
@@ -166,7 +168,7 @@ function panel(){
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel()
  });else {button('Maksimum',()=>{});box.children[0].disabled=true}
- button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);delete p.mine;p.type=-1;selected=null;panel()});
+ button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;if(!pads.some(t=>t.type>=0))clearFocus();selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
@@ -256,7 +258,7 @@ function advanceShots(dt){
    e.flash=time;e.h=Math.max(0,e.h-s.damage);
    if(!e.h){
     const gain=e.reward-(e.paid||0);coins+=gain;earned=true;
-    for(const p of pads)if(p.mine===e.id)delete p.mine;
+    delete e.focus;
     pulse(e.x,e.y,'#ffdf69','+'+gain,48);effect('sell');hud()
    }
    continue
@@ -331,10 +333,10 @@ function paintShot(s){
  if(u<.29&&!reduced)oval(s.fromX+dx/d*28,s.fromY+dy/d*28,7,7,'#fff3bb')
 }
 function fireTowers(dt){
- const earned=advanceShots(dt);
+ const earned=advanceShots(dt),focus=resources.find(r=>r.focus);
  for(let p of pads){
  if(p.type<0||(p.delay-=dt)>0)continue;
- let s=stats(p),target=resources[p.mine];
+ let s=stats(p),target=focus;
  if(!target)for(let e of enemies)if(e.h>0&&(!target||e.d>target.d)&&dist(e,p)<=s.radius&&shots.reduce((n,v)=>n+(v.target===e?v.damage:0),0)<e.h+(e.shield||0))target=e;
  if(!target)continue;
  p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=types[p.type][4];launchVolley(p,target,s.power)
@@ -344,7 +346,7 @@ function fireTowers(dt){
 function tick(dt){
  time+=dt;if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
  if(!active){
-  if((shots.length||pads.some(p=>p.mine!=null))&&fireTowers(dt))save();
+  if((shots.length||resources.some(r=>r.focus))&&fireTowers(dt))save();
   return
  }
  let old=Math.ceil(cool);cool=Math.max(0,cool-dt);freeze=Math.max(0,freeze-dt);if(old!==Math.ceil(cool))hud();
@@ -854,15 +856,15 @@ function placeResources(bank){
  let remaining=75;
  for(const r of resources){
   r.reward=r===resources.at(-1)?remaining:Math.round(r.weight*75/total);
-  remaining-=r.reward;r.h=r.max=r.reward*4
+  remaining-=r.reward;r.h=r.max=r.reward*12
  }
 }
-function loadResources(health,paid){
+function loadResources(health,paid,version){
  if(health?.length===3){
   // Preserve collected gold and partial damage from the old three-site layout.
   const old=[60,100,140];
   let credit=old.reduce((n,m,i)=>n+(health[i]===0?m/4:0),0);
-  let damage=old.reduce((n,m,i)=>n+m-(health[i]??m),0);
+  let damage=3*old.reduce((n,m,i)=>n+m-(health[i]??m),0);
   for(const r of resources){
    r.paid=Math.min(r.reward,credit);credit-=r.paid
   }
@@ -870,22 +872,23 @@ function loadResources(health,paid){
   return
  }
  for(const r of resources){
-  const h=health?.[r.id];
+  const h=health?.[r.id]*(version===2?1:3);
   if(Number.isInteger(paid?.[r.id]))r.paid=Math.min(r.reward,Math.max(0,paid[r.id]));
   if(Number.isInteger(h)&&h>=0&&h<=r.max)r.h=h
  }
 }
+function clearFocus(){
+ for(const r of resources)delete r.focus
+}
 function orderResource(r){
- const current=pads.find(p=>p.mine===r.id);
- if(current){delete current.mine;save();return}
- const available=pads.filter(p=>p.type>=0&&dist(p,r)<=stats(p).radius);
- const tower=available.includes(selected)?selected:available.sort((a,b)=>dist(a,r)-dist(b,r))[0];
- if(!tower){
-  receipt('Menzilde kule yok');
-  for(const p of pads)if(p.type<0&&dist(p,r)<=138)pulse(p.x,p.y,'#ffdf75','',45);
-  return
+ const cancel=r.focus;
+ clearFocus();
+ if(cancel){save();return}
+ if(!pads.some(p=>p.type>=0)){
+  receipt('Önce kule kur');return
  }
- tower.mine=r.id;choice=-1;selected=tower;panel();save()
+ r.focus=true;choice=-1;selected=null;
+ pulse(r.x,r.y,'#ffda69','',42);panel();save()
 }
 function drawSite(r,rand,kind){
  const f=r.form;
@@ -946,8 +949,8 @@ function drawResources(previewOnly=false){
   }
   drawSite(r,rand,kind);
   if(previewOnly){c.restore();continue}
-  const busy=pads.some(p=>p.mine===id);
-  const reachable=selected?.type>=0&&dist(selected,r)<=stats(selected).radius;
+  const busy=r.focus;
+  const reachable=selected?.type>=0;
   if(busy||reachable){
    for(let j=0;j<4;j++){
     c.rotate(Math.PI/2);

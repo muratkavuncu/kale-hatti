@@ -149,7 +149,7 @@ function preview(i){
  const prior={map,path,pads,length,back,resources};
  prepare(i);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=readRun(i);c=p;loadResources(r?.resources);drawResources(true);entrySigns();
+ const r=readRun(i);c=p;loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
