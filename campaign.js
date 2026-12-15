@@ -1,23 +1,23 @@
 'use strict';
 // Alternating horizontal and vertical waypoints. The first coordinate is the entry height.
 const routes=[
- ['Bakır Sırtı',380,180,110,720,310,410,505],
+ ['Bakır Sırtı',380,180,110,570,310,365,505],
  ['İkiz Tepeler',120,190,495,390,225,615,505,795,155],
  ['Sarp Liman',495,350,290,115,90,680,465],
- ['Kum Saati',100,690,285,250,500,789,295],
+ ['Kum Saati',100,565,285,250,500,760,285],
  ['Sisli Bataklık',300,155,88,455,488,715,210],
- ['Taş Köprü',495,230,105,800,307,452,493],
+ ['Taş Köprü',495,230,105,595,307,408,493],
  ['Kartal Yuvası',95,130,400,340,145,560,510,785,235],
- ['Kuru Dere',245,365,90,780,490,175,340],
- ['Göl Kıyısı',130,300,490,785,295,500,93],
+ ['Kuru Dere',245,235,90,525,485,735,310],
+ ['Göl Kıyısı',130,300,490,595,295,452,93],
  ['Demir Kapı',460,140,215,385,510,640,93,810,345],
- ['Yitik Geçit',86,820,510,180,293,605,185],
+ ['Yitik Geçit',86,530,257,150,503,730,320],
  ['Şafak Ovası',500,315,310,135,100,572,457,795,212],
  ['Fırtına Burnu',255,158,513,396,92,615,490,810,180],
- ['Kül Vadisi',90,230,305,440,505,805,88,606,305],
- ['Kutup Hattı',465,820,115,125,285,630,381],
+ ['Kül Vadisi',90,230,305,440,505,630,90],
+ ['Kutup Hattı',465,555,290,150,105,725,340],
  ['Son Siper',125,145,505,400,105,660,510,815,270],
- ['Merkez Üs',505,130,95,820,300,365,505]
+ ['Merkez Üs',505,130,95,536,300,316,505]
 ];
 // Return the closest point distance to an orthogonal road.
 function roadDistance(x,y,points){
@@ -37,6 +37,8 @@ function expandMaps(maps){
   let candidates=[];
   for(let u=54;u<916;u+=18)for(let v=48;v<560;v+=18){
    const d=roadDistance(u,v,points);
+   const forkY=({8:330,11:410,19:340})[maps.length];
+   if(forkY&&roadDistance(u,v,[[-25,forkY],[points[1][0],forkY]])<65)continue;
    if(d>=75&&d<115&&Math.hypot(u-914,v-y)>100){
     let score=points.slice(1,-1).reduce((n,[a,b])=>n+Math.max(0,200-Math.hypot(a-u,b-v)),0);
     candidates.push({u,v,weight:score*.36-d})
@@ -245,7 +247,7 @@ function preview(i){
  const prior={map,path,pads,length,back,resources};
  prepare(i);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=readRun(i);c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
+ const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){

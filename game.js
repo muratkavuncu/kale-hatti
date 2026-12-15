@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),field=$('field'),ctx=field.getContext('2
 const maps=[
 ['Çam Geçidi',[[-25,146],[260,146],[260,455],[515,455],[515,135],[760,135],[760,422],[914,422]],[[110,225],[185,73],[340,210],[177,370],[358,376],[446,525],[436,260],[605,212],[665,63],[838,256],[676,375],[838,505]],'#679951','#366840'],
 ['Kızıl Vadi',[[-25,450],[178,450],[178,125],[430,125],[430,450],[685,450],[685,160],[915,160]],[[85,369],[255,370],[97,196],[270,201],[350,62],[352,314],[509,207],[535,370],[600,518],[764,355],[602,222],[810,86]],'#bb814a','#814933'],
-['Ay Ormanı',[[-25,112],[820,112],[820,302],[140,302],[140,498],[915,498]],[[123,193],[275,221],[410,187],[560,215],[718,192],[898,219],[65,350],[221,400],[363,380],[510,413],[654,380],[795,405]],'#498282','#28485d']
+['Ay Ormanı',[[-25,112],[608,112],[608,302],[140,302],[140,498],[915,498]],[[123,193],[275,221],[410,187],[520,215],[693,157],[697,282],[65,350],[221,400],[363,380],[510,413],[654,380],[795,405]],'#498282','#28485d']
 ];
 expandMaps(maps);
 const icons=[[19,10],[19,8],[20,10],[21,8]];
@@ -73,9 +73,38 @@ function save(){
  saveTime=0;
  $('storage').textContent=storageOK?'':'Tarayıcıda kayıt yapılamıyor';
 }
+// Migrate the previous road layout once, retaining purchases and progress after the fork.
+function adaptRoad(run){
+ const oldLength={2:2686,3:2224,6:2424,8:2413,10:2854,11:2266,13:2968,16:2386,17:2945,19:2669}[map];
+ if(!oldLength||!Array.isArray(run?.pads)||run.pads.length!==pads.length||
+    !run.pads.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y))||
+    run.pads.every((p,i)=>!dist(p,pads[i])))return run;
+ const next=pads.map(({x,y})=>({x,y,type:-1}));
+ const built=run.pads.filter(p=>p.type>=0);
+ while(built.length){
+  let best=Infinity,from,to;
+  for(const p of built)for(const q of next){
+   if(q.type<0&&dist(p,q)<best){best=dist(p,q);from=p;to=q}
+  }
+  if(!from)return null;
+  if(Array.isArray(run.flights))for(const shot of run.flights){
+   if(shot?.fromX===from.x&&shot.fromY===from.y){shot.fromX=to.x;shot.fromY=to.y}
+  }
+  Object.assign(to,{...from,x:to.x,y:to.y});
+  built.splice(built.indexOf(from),1)
+ }
+ run.pads=next;
+ const join=forks[map]?.join||0;
+ if(Array.isArray(run.enemies))for(const e of run.enemies){
+  if(!Number.isFinite(e?.d))continue;
+  if(e.d>join)e.d=join+(e.d-join)*(length-join)/(oldLength-join);
+  Object.assign(e,routePoint(e.d,e.lane))
+ }
+ return run
+}
 function restore(){
  try{
-  const r=JSON.parse(localStorage.getItem(slot()));
+  const r=adaptRoad(JSON.parse(localStorage.getItem(slot())));
   if(!r||r.map!==map||r.pads.length!==pads.length)return;
   const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
   if(!valid(r.hp,15)||!r.hp||!valid(r.wave,10)||!valid(r.coins,100000)||!valid(r.speed,3)||!r.speed||
@@ -184,7 +213,7 @@ function panel(){
 field.onclick=e=>{
  if(paused||over)return;
  effect('tap');let r=field.getBoundingClientRect(),q={x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height};
- const resource=resources.find(r=>r.h>0&&dist(r,q)<=41);
+ const resource=resources.find(r=>r.h>0&&dist(r,q)<=36);
  if(resource)return orderResource(resource);
  const nearest=pads.reduce((a,b)=>dist(a,q)<dist(b,q)?a:b);
  selected=dist(nearest,q)<Math.max(39,19*960/r.width)?nearest:null;
@@ -259,7 +288,7 @@ function advanceShots(dt){
    if(!e.h){
     const gain=e.reward-(e.paid||0);coins+=gain;earned=true;
     delete e.focus;collectGold(e);
-    pulse(e.x,e.y,'#ffdf69','+'+gain,48);effect('sell');hud()
+    pulse(e.x,e.y,'#ffdf69','+'+gain,48,true);effect('sell');hud()
    }
    continue
   }
@@ -576,61 +605,6 @@ function waterfront(kind,shore){
  }
  return {supports,crossings}
 }
-function habitatDetails(kind,shore,n){
- let seed=23017+map*1481;
- const rand=()=>((seed=seed*16807%2147483647)/2147483647);
- const dry=['dunes','mesa','ore','canyon'].includes(kind);
- const machine=kind==='factory'||kind==='core';
- const frozen=kind==='ice'||kind==='peaks';
- for(let i=0;i<185;i++){
-  const x=rand()*960,y=rand()*600,b=shore(x,y),r=5+rand()*15;
-  c.save();c.translate(x,y);
-  if(b>0){
-   if(kind==='marsh'||kind==='lake'&&b<.07){
-    for(let j=0;j<4;j++){
-     const u=rand()*22,v=rand()*17;
-     oval(u,v+1,5,3.8,'#163f3d');oval(u,v,5,3,'#779348');line(u,v,u+4,v-2,'#415b40',1)
-    }
-   }else{
-    for(let j=0;j<3;j++){
-     const u=rand()*14,v=rand()*9;
-     line(u,v,u+r*.42,v-1,'#abedf44d',1.6);
-     line(u+r*.42,v-1,u+r*.78,v+1,'#abedf44d',1.6)
-    }
-   }
-  }else if(machine){
-   const color=kind==='core'?'#73f9ff55':'#161d2360';
-   const w=14+rand()*54;
-   line(0,0,w,0,color,2);line(w,0,w+12,12,color,2);
-   rect(w+9,9,6,6,color);rect(0,-2,6,4,color)
-  }else if(dry){
-   c.rotate(.4*n(x/90,y/90)-.25);
-   for(let j=0;j<3;j++){
-    const v=j*5;
-    line(-r,v,0,v-3,'#64331229',2);line(0,v-3,r*.64,v,'#ffe2a141',2)
-   }
-  }else if(frozen||kind==='sky'){
-   oval(0,0,r*1.7,r*.53,'#ebffff24');oval(r,-3,r*.9,r*.37,'#ffffff29');
-   if(kind==='ice'){line(-r,3,0,-3,'#407a912b',1.5);line(0,-3,r,0,'#407a912b',1.5)}
-  }else if(kind==='trench'){
-   c.rotate(n(x/96,y/96)*4);
-   oval(0,0,r,r*.8,'#38291545');oval(-1,-2,r*.76,r*.6,'#292b1e49');
-   line(-r*.6,r*.6,0,r*.77,'#ffdb9e54',2)
-  }else if(kind==='lava'||kind==='crystal'){
-   for(let j=0;j<6;j++)oval(rand()*23,rand()*17,1+rand()*2,1.6,kind==='lava'?'#fc824090':'#edbdff7c')
-  }else{
-   oval(0,0,r*1.3,r*.78,'#0b2b1b24');
-   for(let j=0;j<7;j++){
-    const u=rand()*r*2-r,v=rand()*r-r/2;
-    line(u,v,u-3+rand()*6,v-4-rand()*4,'#172f2277',2);
-    line(u,v,u+3,v-5,'#dce89066',1.6);
-    if(j%3===0&&['meadow','moon','lake'].includes(kind))
-     oval(u+3,v-5,2,2,kind==='moon'?'#92efdc':'#ffdc97')
-   }
-  }
-  c.restore()
- }
-}
 function landscape(rand){
  const [ground,edge,road,accent,kind]=scenes[map];
  const industrial=['factory','core','harbor','trench'].includes(kind);
@@ -661,34 +635,18 @@ function landscape(rand){
   const t=document.createElement('canvas');t.width=480;t.height=300;
   const g=t.getContext('2d'),im=g.createImageData(480,300);
   for(let y=0;y<300;y++)for(let x=0;x<480;x++){
-   const h=relief(x*2,y*2),b=bank(2*x,2*y,h),grain=n(x/4,y/4)-.5;
-   let a=colors[0],z=colors[1],blend=h*2;
-   if(h>.5){a=colors[1];z=colors[2];blend-=1}
-   if(ocean&&b<=0){a=[84,81,71];z=[164,153,124];blend=h}
+   const h=relief(x*2,y*2),b=bank(2*x,2*y,h);
+   const patch=n(x/75,y/60);
+   let a=colors[1],z=colors[patch>.5?2:0],blend=patch>.69||patch<.31?.16:.035;
+   if(ocean&&b<=0){a=[121,119,105];z=[164,153,124];blend=.35}
    if(water&&b>0){
     [a,z]=sea;
-    blend=Math.min(1,b*(kind==='ruins'?10:5)+.18*n(x/43,y/11))
-   }else if(water&&kind!=='marsh'&&b>-.045){
-    a=kind==='storm'?[109,124,124]:[227,199,139];z=colors[1];blend=-b/.045
+    blend=b<.016?.02:b<.06?.34:b<.13?.64:.83
+   }else if(water&&kind!=='marsh'&&b>-.023){
+    a=kind==='storm'?[109,124,124]:[227,199,139];z=colors[1];blend=.15
    }
-   const ridge=['mesa','dunes','canyon','ore'].includes(kind);
-   const seam=kind==='lava'&&Math.abs(h-.41)<.012;
-   let light=(rand()-.5)*10+grain*16;
-   if(ridge){
-    const layer=(h*(kind==='dunes'?8:13))%1;
-    light+=kind==='dunes'?12*Math.sin(layer*6.28):layer<.14?-24:layer<.25?15:0
-   }else if(water&&b>0){
-    light+=6*Math.sin(y*.8+n(x/15,y/5)*10)+(b<.012?51:b<.024?14:0)
-   }else if(kind==='ice'||kind==='peaks'||kind==='sky'){
-    if(h>(kind==='peaks'?.56:.49))light+=kind==='sky'?11:23;
-    if(h<.36)light-=kind==='sky'?6:14
-   }else if(kind==='lava'){
-    light+=Math.max(0,1-Math.abs(h-.41)*22)*47
-   }else if(kind==='crystal'){
-    light+=Math.floor(h*8)*6-24
-   }else light+=h>.59?11:h<.39?-14:0;
    const off=(y*480+x)*4;
-   for(let j=0;j<3;j++)im.data[off+j]=seam?[225,91,32][j]:a[j]+(z[j]-a[j])*blend+light;
+   for(let j=0;j<3;j++)im.data[off+j]=a[j]+(z[j]-a[j])*blend;
    im.data[off+3]=255
   }
   g.putImageData(im,0,0);c.drawImage(t,0,0,960,600)
@@ -699,21 +657,19 @@ function landscape(rand){
    if(rand()<.22)rect(x+4,y+6,26,3,accent+'88')
   }
  }
- for(let i=0;i<1600;i++){
-  const x=960*rand(),y=600*rand(),h=relief(x,y);
-  if(bank(x,y,h)>0){
-   if(rand()<.22)line(x,y,x+4+rand()*16,y-1,'#e2fff84d',1+rand());continue
+ for(let i=0;i<100;i++){
+  const x=rand()*960,y=rand()*600;
+  if(shore(x,y)>0)line(x,y,x+12,y,'#ccffff4a',2);
+  else if(!industrial&&rand()<.52){
+   line(x,y,x-3,y-4,'#19311740',2);line(x+2,y,x+4,y-6,'#19311740',2)
   }
-  if(rand()<.15&&h<.6)oval(x,y,1+rand()*5,1+rand()*2,'#2c211933');
-  if(rand()<.46&&h>.41)line(x,y,x+rand()*3,y-2-rand()*4,'#fff9b12b',1.7)
  }
- habitatDetails(kind,shore,n);
  docks?.supports();
  // The softened road stays centred on the original movement coordinates.
  const pts=[],built=industrial||kind==='ruins';
  for(let d=0;d<length;d+=8){
   const a=position(Math.max(0,d-32)),b=position(Math.min(length,d+32)),p=position(d);
-  const wobble=built||water?0:10*(n(d/108,3)-.5);
+  const wobble=0;
   pts.push({x:(a.x+b.x+2*p.x)/4+wobble,y:(a.y+b.y+2*p.y)/4+wobble})
  }
  pts.push(path.at(-1));
@@ -730,10 +686,7 @@ function landscape(rand){
   if(stone&&i%(kind==='harbor'?2:5)===0)line(0,-30,0,30,'#261b183b',2);
   for(const s of [-1,1]){
    if(built){if(i%4===0)rect(-5,s*26-1,10,2,edge+'a0')}
-   else{
-    oval(0,s*(33+rand()*5),4+rand()*9,1+rand()*5,rand()>.38?roadTone+'ba':edge+'59');
-    line(-6,s*13,6,s*13,'#75492314',4+rand()*3)
-   }
+
   }
   c.restore()
  }
@@ -805,14 +758,14 @@ function habitats(rand,bank){
  const kind=scenes[map][4];
  const woods=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
  const objects=[];
- for(let j=0;j<63;j++){
+ for(let j=0;j<46&&objects.length<28;j++){
   const x=rand()*960,y=rand()*600;
   const tree=woods&&rand()<(kind==='pine'?.9:.62);
-  const radius=13+rand()*18;
-  for(let i=0;i<3+rand()*6;i++){
+  const radius=22+rand()*9;
+  for(let i=0;i<4;i++){
    const u=x+(rand()-.5)*104,v=y+(rand()-.5)*80;
-   const r=radius*(i===0?1:.23+.65*rand());
-   if(resources.some(q=>Math.hypot(q.x-u,q.y-v)<26+r*.82)||bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
+   const r=radius*(i===0?1:.48+.42*rand());
+   if(u<r||u>960-r||v<r||v>600-r||resources.some(q=>Math.hypot(q.x-u,q.y-v)<40+r)||bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
    if(objects.some(o=>Math.hypot(u-o.x,v-o.y)<(r+o.r)*.76))continue;
    objects.push({x:u,y:v,r,tree:tree&&rand()>.17})
   }
@@ -826,7 +779,7 @@ function habitats(rand,bank){
    }else crown(x,y,r,rand,kind);
    if(kind==='meadow')for(let i=0;i<4;i++)oval(x+rand()*r,y-r*rand(),2,2,'#ffd485');
    if(kind==='moon')oval(x-4,y-3,2,2,'#c3fef6')
-  }else if(r>17&&special<(kind==='core'?0:3)&&['harbor','trench','factory','ruins','core','crystal','marsh'].includes(kind)){
+  }else if(r>17&&special<2&&['harbor','trench','factory','ruins','core','crystal','marsh'].includes(kind)){
    special++;landmark(x,y,r,rand)
   }else rock(x,y,r,rand,kind)
  }
@@ -848,6 +801,7 @@ function landmark(x,y,r,rand){
 }
 let resources=[];
 // Art direction per stage. Each pair of digits anchors a group in a 10 × 10 sketch.
+// Original anchors and weights preserve chest positions and payouts in existing saves.
 const sites={
  pine:'fir13 fir16 oak32 fir51 ridge63 oak86',
  mesa:'ridge04 rock20 ridge46 rock62 ridge88',
@@ -881,18 +835,18 @@ function placeResources(bank){
  }
  resources=[];
  for(const token of sites[kind].split(' ')){
-  const form=token.slice(0,-2),anchor={x:48+96*token.at(-2),y:30+60*token.at(-1)};
+  const terrainHint=token.slice(0,-2),anchor={x:48+96*token.at(-2),y:30+60*token.at(-1)};
   let best,lowest=Infinity;
   for(const q of candidates){
    const separation=Math.min(155,...resources.map(r=>dist(q,r)));
    if(separation<102)continue;
-   const unsuitable=form==='raft'?q.shore<.04:form==='reed'?false:q.shore>-.03;
+   const unsuitable=terrainHint==='raft'?q.shore<.04:terrainHint==='reed'?false:q.shore>-.03;
    const cost=dist(q,anchor)-.38*separation+(unsuitable?900:0);
    if(cost<lowest){lowest=cost;best=q}
   }
   if(!best)continue;
   const id=resources.length;
-  resources.push({...best,id,form,weight:({ridge:5,oak:3,fir:3,rock:3,reed:2})[form]||4})
+  resources.push({...best,id,form:'chest',weight:({ridge:5,oak:3,fir:3,rock:3,reed:2})[terrainHint]||4})
  }
  const total=resources.reduce((n,r)=>n+r.weight,0);
  let remaining=75;
@@ -932,68 +886,50 @@ function orderResource(r){
  r.focus=true;choice=-1;selected=null;
  pulse(r.x,r.y,'#ffda69','',42);panel();save()
 }
-function drawSite(r,rand,kind){
- const f=r.form;
- if(f==='oak'||f==='fir'){
-  const tree=f==='fir'?conifer:crown;
-  tree(16,4,15,rand,kind);tree(-7,-2,24+rand()*4,rand,kind);
-  if(kind==='meadow'||kind==='moon')for(let i=0;i<8;i++)
-   oval(rand()*35-22,rand()*26-17,2,2,kind==='moon'?'#abefdb':'#ffc06d');
- }else if(f==='raft'||f==='cargo'){
-  c.rotate(rand()*.52-.26);
-  if(f==='raft'){
-   oval(2,4,33,21,'#072f4066');
-   for(const j of [-1,1])line(-16,j*20,9,j*20,'#a5ece58c',2);
-   for(let j=-2;j<=2;j++){
-    rect(-26,j*7-3,52,7,'#523c2d');rect(-25,j*7-3,50,5,'#af8756')
-   }
+function treasureChest(r){
+ if(r.shore>0){
+  oval(0,5,34,25,'#052b4188');
+  for(let j=-2;j<=2;j++){
+   rect(-28,j*9-3,56,9,'#462d22');rect(-27,j*9-3,54,7,'#ae8054')
   }
-  for(const [x,y,w] of [[-10,-3,23],[10,5,18]]){
-   c.save();c.translate(x,y);c.rotate(rand()*.45-.22);
-   const a=w/2;
-   rect(-a-2,-a+2,w+4,w+2,'#271f1c88');rect(-a,-a,w,w,'#e5b674');
-   rect(2-a,2-a,w-4,w-4,'#915532');line(2-a,2-a,a-2,a-2,'#e5b674',3);
-   line(2-a,a-2,a-2,2-a,'#d49a59',2);c.restore()
-  }
- }else if(['rock','ridge','vein','basalt','frost'].includes(f)){
-  const ridge=f==='ridge';
-  c.rotate(rand()*.8-.4);
-  rock(14,5,14+rand()*5,rand,kind);rock(-18,7,12,rand,kind);
-  if(ridge)rock(6,-10,21,rand,kind);
-  rock(-6,-3,ridge?26:20,rand,kind);
-  if(f==='vein'||f==='basalt'){
-   const hue=f==='vein'?'#64dec1':'#ff6426';
-   for(let j=0;j<3;j++){
-    const x=-15+j*10;
-    line(x,-8,x+5,-4,hue,4);line(x+5,-4,x+1,3,hue,2)
-   }
-  }
-  if(f==='frost')for(let j=-1;j<=1;j++){
-   c.save();c.rotate(j*.52);const y=j?-19:-31;
-   poly('#388aae',-7,3,-6,y+7,0,y,7,y+9,6,3);
-   poly('#c6ffff',-7,3,-6,y+7,0,y,1,-4);c.restore()
-  }
- }else{
-  if(f==='reed'||f==='gem')landmark(15,6,14,rand);
-  landmark(-3,-2,20+rand()*6,rand)
+  for(const s of [-1,1])line(-16,s*26,14,s*26,'#b2f8f6a8',2)
  }
+ oval(1,13,26,10,'#130f145e');
+ if(!r.h){
+  for(const [x,y,a] of [[-11,6,-.4],[7,13,.2],[12,2,.65]]){
+   c.save();c.translate(x,y);c.rotate(a);
+   rect(-7,-3,15,7,'#492616');rect(-6,-3,13,4,'#a3693d');c.restore()
+  }
+  return
+ }
+ const hit=time-r.flash<.1;
+ if(hit&&!reduced)c.rotate(.08);
+ // Curved wooden lid, two metal bands and a gold latch.
+ poly('#24181a',-23,17,-23,-11,-17,-20,17,-20,23,-11,23,17,19,21,-19,21);
+ rect(-20,1,40,16,'#823714');rect(-19,3,38,5,'#c66321');rect(-19,10,38,5,'#ad511c');
+ poly('#de7521',-20,-3,-20,-10,-15,-17,15,-17,20,-10,20,-3);
+ poly('#ffb946',-20,-10,-15,-17,15,-17,20,-10);
+ rect(-20,-4,40,3,'#ffcc51');
+ for(const x of [-17,12]){
+  rect(x,-12,5,29,'#59331a');rect(x,-10,4,26,'#f6b332');
+  rect(x,-10,2,25,'#ffe386');rect(x,-2,5,3,'#63341e');
+  rect(x,10,3,3,'#9b571f');
+  poly('#ffec9b',x,-10,x+5,-10,x+5-Math.sign(x)*3,-17,x-Math.sign(x)*3,-17)
+ }
+ rect(-7,-5,14,15,'#452412');rect(-5,-4,10,12,'#ffd955');
+ oval(0,0,2.6,2.6,'#40241b');rect(-1,1,2,4,'#40241b');
+ if(r.h<r.max*.67)poly('#411e15',-10,2,-5,8,-9,8,-6,17,-13,7,-9,7);
+ if(r.h<r.max*.34)poly('#411e15',5,-17,1,-10,6,-11,5,-4,11,-13,6,-13);
+ if(hit)rect(-20,-12,40,28,'#fff2b769')
 }
 function drawResources(previewOnly=false){
  for(const r of resources){
-  const {x,y,id,h,max}=r,kind=scenes[map][4];
-  let seed=724+map*77+id*619,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  const {x,y,h,max}=r;
   c.save();c.translate(x,y);
-  if(!h){
-   if(r.form==='oak'||r.form==='fir'){
-    oval(-5,3,9,7,'#482e1e');oval(-5,0,8,6,'#cc955f');oval(-5,0,5,3,'#a77246')
-   }else if(r.shore<=0)for(let i=-1;i<=1;i++)rock(i*10,i===0?-4:4,5,rand,kind);
-   c.restore();continue
-  }
-  drawSite(r,rand,kind);
-  if(previewOnly){c.restore();continue}
+  treasureChest(r);
+  if(!h||previewOnly){c.restore();continue}
   const busy=r.focus;
-  const reachable=selected?.type>=0;
-  if(busy||reachable){
+  if(busy){
    for(let j=0;j<4;j++){
     c.rotate(Math.PI/2);
     for(const [color,w] of [['#342710aa',5],[busy?'#fff5ab':'#ffd362',2.5]]){
@@ -1001,18 +937,8 @@ function drawResources(previewOnly=false){
     }
    }
   }
-  if(time-r.flash<.09)oval(0,0,24,21,'#fff6ba66');
   if(h<max||busy){
    rect(-25,-42,50,8,'#1b211e');rect(-23,-40,46*h/max,4,'#ffdc69')
-  }
-  if(!busy){
-   c.translate(10,-10);
-   const glow=reduced?0:Math.max(0,Math.cos(time*2.3+id*2.4))**6;
-   const size=reachable?11:6+4*glow;
-   c.scale(size/10,size/10);
-   poly('#563409bb',-13,1,-4,-3,0,-14,4,-3,13,1,4,5,0,15,-4,5);
-   poly('#ffcd43',-11,0,-3,-3,0,-12,3,-3,11,0,3,3,0,12,-3,3);
-   poly('#ffffde',-6,0,0,-7,6,0,0,7)
   }
   c.restore()
  }
@@ -1067,7 +993,7 @@ function terrain(){
  back=document.createElement('canvas');back.width=960;back.height=600;c=back.getContext('2d');
  let seed=345+map,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const bank=landscape(rand);placeResources(bank);
- for(let i=0;i<220;i++){
+ for(let i=0;i<46;i++){
  let p=position(rand()*length);oval(p.x+rand()*45-22,p.y+rand()*45-22,1+rand()*4,2,rand()>.5?'#99462824':'#fff1be47')
  }
  for(let d=64;d<length-70;d+=145){
@@ -1091,9 +1017,9 @@ function terrain(){
 // All ranks share the original sprite and pivot. The trim rotates in local coordinates.
 const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sparks=[];
-function pulse(x,y,color,label='',size=32){
+function pulse(x,y,color,label='',size=32,wood=false){
  if(reduced||sparks.length>36)return;
- sparks.push({x,y,color,label,size,at:time})
+ sparks.push({x,y,color,label,size,wood,at:time})
 }
 function ring(x,y,r,color,w){
  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()
@@ -1111,6 +1037,11 @@ function feedback(){
    c.rotate(2*Math.PI/7);
    let r=f.size*(.48+Math.sqrt(t)*(.45+j%3*.26));
    line(r,0,r+(1-t)*9,0,f.color,4*(1-t))
+  }
+  if(f.wood)for(let i=0;i<7;i++){
+   const a=i*2.4;
+   c.save();c.translate(Math.cos(a)*(12+t*43),Math.sin(a)*t*28-87*t+112*t*t);
+   c.rotate(a+t*7);rect(-6,-3,12,6,'#623215');rect(-5,-3,10,3,'#e89e49');c.restore()
   }
   if(f.label)badge(0,-25-t*37,f.label,f.color);
   c.restore()
