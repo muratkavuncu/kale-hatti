@@ -25,13 +25,48 @@ function position(d){
  }
  return path.at(-1)
 }
+// Secondary routes join the main road. d measures progress to the same base on both routes.
+const entries = {
+ 5:[-25,295], 9:[-25,330], 12:[-25,410],
+ 16:[158,-25], 19:[-25,360], 20:[-25,340]
+};
+function branch(id){
+ const entry=entries[id+1];
+ if(!entry)return null;
+ const [[sx,sy],[x,y]]=maps[id][1], [u,v]=entry;
+ const joinY=u===x?y:v,join=Math.abs(x-sx)+Math.abs(joinY-y);
+ const span=Math.hypot(x-u,joinY-v);
+ return {u,v,x,y:joinY,join,span,offset:join-span,line:[[u,v],[x,joinY]]}
+}
+const forks=maps.map((_,i)=>branch(i));
+function routePoint(d,lane){
+ const b=forks[map];
+ if(!lane||!b||d>=b.join)return position(d);
+ const t=(d-b.offset)/b.span;
+ return {x:b.u+(b.x-b.u)*t,y:b.v+(b.y-b.v)*t}
+}
+function entrySigns(next=-1){
+ const b=forks[map];
+ if(!b)return;
+ for(let lane=0;lane<2;lane++){
+  const p=routePoint((lane?b.offset:0)+49,lane);
+  c.save();c.translate(p.x,p.y);
+  if(lane&&b.u===b.x)c.rotate(Math.PI/2);
+  const lit=next===lane;
+  for(let x of [-10,2]){
+   poly('#412a29',x-4,-16,x+3,-16,x+14,0,x+3,16,x-4,16,x+5,0);
+   poly(lit?'#ffdb58':'#ff8960',x,-13,x+2,-13,x+11,0,x+2,13,x,13,x+8,0)
+  }
+  c.restore()
+ }
+}
 const slot=()=> 'kh-save-v1-'+map;
 let saveTime=0,storageOK=true;
 function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,timer,active,speed,freeze,cool,flights:shots.map(v=>({...v,target:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,flights:shots.map(v=>({...v,target:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -48,6 +83,7 @@ function restore(){
     !r.queue.every(k=>valid(k,7))||!r.enemies.every(e=>valid(e.k,7)&&[e.x,e.y,e.h,e.max,e.v,e.d,e.slow].every(Number.isFinite))||
     !r.pads.every((p,i)=>p.x===pads[i].x&&p.y===pads[i].y&&(p.type===-1||valid(p.type,3)&&valid(p.level,3)&&p.level>0&&[p.spent,p.delay,p.angle].every(Number.isFinite))))return;
   ({pads,coins,hp,wave,enemies,queue,timer,active,speed,freeze,cool}=r);
+  gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);
   for(const e of enemies)delete e.flash;
   if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&valid(v.target,enemies.length-1)&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0).map(v=>({...v,target:enemies[v.target]}));
@@ -74,7 +110,7 @@ function prepare(id){
 function start(){
  sparks=[];demo=false;prepare(+$('map').value);
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
- enemies=[];shots=[];queue=[];selected=null;choice=-1;active=paused=over=false;
+ enemies=[];shots=[];queue=[];gates=[];selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
 }
 function best(id=map){
@@ -102,7 +138,8 @@ function hud(){
  $('spell').textContent='❄ Buzul · '+(cool>0?Math.ceil(cool)+' sn':'3 sn dondur');
  $('record').textContent=maps[map][0]+'   '+ '★'.repeat(best())+'☆'.repeat(3);
  const units=active?queue.concat(enemies.map(e=>e.k)):roster(wave+1);
- $('intel').textContent=over?'':(active?'Kalan birlikler':'Sonraki dalga')+'  ·  '+unitsDB.map(([name],k)=>{
+ $('intel').textContent=over?'':(active?'Kalan birlikler':'Sonraki dalga')+'  ·  '+[...new Set(units)].map(k=>{
+  const name=unitsDB[k][0];
   let n=units.filter(i=>i===k).length;return n?n+' '+name:''
  }).filter(Boolean).join('  ·  ');
  $('pause').disabled=over;
@@ -159,20 +196,38 @@ $('pause').onclick=()=>{paused=!paused;effect('tap');hud();save()};
 $('sound').onclick=toggleAudio;
 $('spell').onclick=()=>{freeze=3;cool=25-2*levels[3];effect('frost');hud();save()};
 function roster(n){
- let list=[];
- for(let i=0;i<7+n*2+Math.floor(map/5);i++){
-  let k=n>=3&&i%5===3?2:n>=2&&i%3===1?1:0;
-  if(map>=3&&i%5===2){
-   const count=Math.min(4,1+Math.floor((map-3)/4));
-   k=4+((Math.floor(i/5)+n+map)%count)
-  }
-  list.push(k)
- }
- if(n%5===0)list.push(3);
+ const count=7+n*2+Math.floor(map/5);
+ const special=map<3?0:4+(n+map)%Math.min(4,1+Math.floor((map-3)/4));
+ const list=[];
+ function group(k,size){for(let i=0;i<size;i++)list.push(k)}
+ // Faster groups lead so they rarely catch slower groups on the road.
+ const fast=n<2?0:Math.floor(count*.30);
+ const heavy=n<3?0:Math.max(3,Math.floor(count*.20));
+ const extra=special&&n>=2?Math.max(3,Math.floor(count*.20)):0;
+ const regular=count-fast-heavy-extra;
+ const escort=n===5||n===10?2:0;
+ group(1,fast);
+ if(special===4||special===7)group(special,extra);
+ group(0,regular-escort);
+ if(special===5||special===6)group(special,extra);
+ group(2,heavy);
+ if(escort)list.push(0,3,0);
  return list
 }
+let gates=[];
+function assignGates(list,n){
+ if(!forks[map])return list.map(()=>0);
+ let gate=n%2;
+ const end=list.includes(3)?list.length-3:list.length;
+ const single=list.slice(0,end).every(k=>k===list[0]);
+ return list.map((k,i)=>{
+  if(i===end)gate=1-gate;
+  else if(i<end&&i>0&&(single?i===Math.ceil(end/2):k!==list[i-1]))gate=1-gate;
+  return gate
+ })
+}
 $('go').onclick=()=>{
- active=true;wave++;timer=0;queue=roster(wave);effect('wave');hud();save()
+ active=true;wave++;timer=0;queue=roster(wave);gates=assignGates(queue,wave);effect('wave');hud();save()
 };
 // A volley shares one cooldown. Damage is applied separately at each arrival.
 function launchVolley(p,target,power){
@@ -267,16 +322,22 @@ function tick(dt){
  timer-=dt;
  if(queue.length&&timer<=0){
  let k=queue.shift(),unit=unitsDB[k],max=Math.round((34+12*wave+2*wave*wave)*unit[1]*(1+.035*map));
- if(k===3){effect('boss');pulse(115,path[0].y,'#ffe16b','Komutan',45)}
- enemies.push({...position(0),d:0,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
- timer=.94-wave*.032-.004*map;hud()
+ const lane=gates.shift()||0,d=lane?forks[map].offset:0;
+ if(k===3){const mark=routePoint(d+115,lane);effect('boss');pulse(mark.x,mark.y,'#ffe16b','Komutan',45)}
+ enemies.push({...routePoint(d,lane),d,lane,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
+ timer=.94-wave*.032-.004*map;
+ if(queue.length&&(gates[0]!==lane||queue[0]!==k)&&k!==3&&queue[0]!==3){
+  timer+=.65;
+  if(gates[0]===1&&lane===0)timer+=Math.max(0,forks[map].offset)/(unit[2]+wave*2)
+ }
+ hud()
  }
  for(let e of enemies){
  e.age=(e.age||0)+(freeze?0:dt);
  if(!freeze&&e.k===6&&e.h>0)e.h=Math.min(e.max,e.h+e.max*.03*dt);
  const boost=e.k===4&&e.age%3<.7?1.7:1;
  e.slow-=dt;if(!freeze)e.d+=dt*e.v*boost*(e.slow>0&&e.k!==7?.48:1);
- Object.assign(e,position(e.d));
+ Object.assign(e,routePoint(e.d,e.lane));
  if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);effect('breach');if(!hp)return finish(false)}
  }
  advanceShots(dt);
@@ -425,6 +486,8 @@ function landscape(rand){
  c.lineJoin='round';c.lineCap='round';
  const roadTone=['#c9a576','#db9966','#939e9c','#c99c6a','#d6c293','#ae8155','#edd093','#b0a57a','#aaa99a','#b8af91','#cdb08a','#e2c796','#959792','#b7a591','#d8bb8a','#9aa79f','#ad8b73','#e3edef','#b39768','#889aa6'][map];
  for(const [w,col,dy] of [[83,'#06161642',4],[76,edge+'a8',1],[69,built?'#dec690':'#a58967',0],[62,roadTone,0]]){
+  const b=forks[map];
+  if(b)line(b.u,b.v+dy,b.x,b.y+dy,col,w);
   c.beginPath();for(const p of pts)c.lineTo(p.x,p.y+dy);c.strokeStyle=col;c.lineWidth=w;c.stroke()
  }
  for(let i=1;i<pts.length-1;i++){
@@ -480,7 +543,7 @@ function habitats(rand,bank){
   for(let i=0;i<3+rand()*6;i++){
    const u=x+(rand()-.5)*104,v=y+(rand()-.5)*80;
    const r=radius*(i===0?1:.23+.65*rand());
-   if(bank(u,v)>.01||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
+   if(bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
    if(objects.some(o=>Math.hypot(u-o.x,v-o.y)<(r+o.r)*.76))continue;
    objects.push({x:u,y:v,r,tree:tree&&rand()>.17})
   }
@@ -532,6 +595,14 @@ function terrain(){
  for(let d=64;d<length-70;d+=145){
  let p=position(d),q=position(d+1);c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
  poly('#fff0b973',-7,-10,0,-10,9,0,0,10,-7,10,2,0);c.restore()
+ }
+ if(forks[map]){
+  const b=forks[map];
+  for(let d=110;d<b.span-30;d+=95){
+   const p=routePoint(b.offset+d,1);
+   c.save();c.translate(p.x,p.y);if(b.u===b.x)c.rotate(Math.PI/2);
+   poly('#fff4b8ae',-7,-10,0,-10,9,0,0,10,-7,10,2,0);c.restore()
+  }
  }
  habitats(rand,bank);
  let {x,y}=path.at(-1);
@@ -617,7 +688,7 @@ function unitArt(k,x,y,a,t=0){
  c.restore()
 }
 function drawUnit(e){
- const {k,x,y}=e,q=position(e.d+1),r=[18,23,22,28,18,23,22,23][k];
+ const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=[18,23,22,28,18,23,22,23][k];
  oval(x+3,y+5,r+2,r*.85,'#25162968');
  if(freeze||e.slow>0)ring(x,y,r+3,'#affaff',5);
  if(e.shield>0)ring(x,y,r+4,'#2874e6',4);
@@ -747,6 +818,7 @@ function towerPreview(p){
 }
 function draw(){
  c.drawImage(back,0,0);
+ entrySigns(active?gates[0]:((wave+1)%2));
  if(selected?.type>=0){
  let {x,y}=selected,r=stats(selected).radius;oval(x,y,r,r,'#a2efff24');c.strokeStyle='#cefaff';c.lineWidth=2;c.stroke()
  }
