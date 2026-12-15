@@ -1109,71 +1109,90 @@ function drawUnit(e){
  rect(x-r+1,v+1,(r*2-2)*Math.max(0,e.h/e.max),5,k===3?'#ffc243':'#ff4343');
  if(e.shield>0)rect(x-r+1,v-3,(r*2-2)*Math.min(1,e.shield/(e.max*.35)),3,'#53e8ff')
 }
+// Each outline describes half of the rotating body, from front to rear.
+const shells=[
+ [[15,-6,20,-1,20,13,10,22],[12,-9,21,-2,22,10,12,22],[10,-12,20,-5,24,7,19,15,10,23]],
+ [[18,-13,18,4,9,14],[16,-11,21,-4,17,9,8,17],[13,-10,22,-3,19,10,10,17,0,21]],
+ [[12,-7,21,1,21,14,13,21],[14,-9,22,-2,23,12,15,21],[16,-11,24,-3,25,10,18,19,10,22]],
+ [[21,-13,21,12,13,19],[18,-15,22,-8,22,10,11,21],[18,-16,24,-7,22,13,10,22]]
+];
+const shellTones=[
+ ['#19af74','#10c387','#15dca0'],['#4b89b3','#348fca','#299edf'],
+ ['#de382b','#ed4332','#ff5830'],['#7651ba','#8953d5','#a360ed']
+];
 function towerShell(k,level,col,metal){
- const dark='#122131',tone=['#19af74','#4b89b3','#de382b','#7651ba'][k];
- const trim=level===1?'#a3bac7':metal;
- // Preserve each family’s profile while the crest and side panels grow.
- const shape=[
- [-20,-1,-15,-6,15,-6,20,-1,20,13,10,22,-10,22,-20,13],
- [-18,-13,18,-13,18,4,9,14,-9,14,-18,4],
- [-21,1,-12,-7,12,-7,21,1,21,14,13,21,-13,21,-21,14],
- [-21,-13,21,-13,21,12,13,19,-13,19,-21,12]
- ][k];
+ const tier=level-1,dark='#122131',tone=shellTones[k][tier];
+ const half=shells[k][tier],shape=[...half];
+ for(let i=half.length-2;i>=0;i-=2)if(half[i])shape.push(-half[i],half[i+1]);
  if(k!==3){
-  const gap=[0,7,6][k],w=k===0?7:5;
+  const gap=[0,7+tier,6+tier][k],w=k===0?7+tier:5;
   for(const x of gap?[-gap,gap]:[0]){
-   const y=k===1?-24:-28;
-   rect(x-w-1,y,2*w+2,27,dark);rect(x-w+2,y+3,2*w-4,22,'#7193a8');
-   rect(x-w+2,y+3,3,21,'#dceaf0');rect(x-w+1,y+4,2*w-2,level+1,trim)
+   const y=(k===1?-24:-28)-tier*2;
+   rect(x-w-1,y,2*w+2,-y+2,dark);
+   rect(x-w+2,y+3,2*w-4,-y-3,['#7193a8','#54819c','#386888'][tier]);
+   rect(x-w+2,y+3,3,-y-4,'#dceaf0');
+   rect(x-w+1,y+4,2*w-2,level+1,metal);
+   if(tier)rect(x-w+1,y+10,2*w-2,2,dark)
   }
  }
+ c.lineJoin='round';
  outlined(tone,...shape);
- c.save();c.clip();rect(-24,11,48,14,'#091b3344');
- rect(-20,k===1||k===3?-11:-4,40,3,'#ffffff44');c.restore();
- if(k===3){
-  for(let x of [-9,9]){
-   outlined('#ff5743',x,-23,x+6,-14,x+5,8,x-5,8,x-6,-14);
-   rect(x-4,-11,8,14,'#e9f4ff');rect(x-3,3,6,3,col)
-  }
- }
- if(level>=2){
-  for(let s of [-1,1]){
-   c.save();c.scale(s,1);
-   const offset=k===1||k===3?-7:0;
-   c.translate(0,offset);
-   if(level===3){
-    outlined(trim,16,-4,24,-1,27,9,19,18,13,12);
-    poly(col,19,0,23,2,24,9,20,13);
-    rect(19,3,4,5,'#fff8c4')
-   }else{
-    outlined(trim,15,-2,22,2,21,12,14,16,13,9)
-   }
+ c.save();c.clip();
+ const front=half[1],rear=half.at(-1);
+ poly('#091b334d',-26,rear-11,0,rear-6,26,rear-11,26,26,-26,26);
+ rect(-24,front+2,48,3,'#ffffff55');
+ if(tier){
+  for(const sign of [-1,1]){
+   c.save();c.scale(sign,1);
+   // Bevel the sides inside the silhouette, with distinct shoulders per family.
+   const inset=[12,11,14,16][k]-tier;
+   poly('#07172c55',inset,front,26,front,26,24,inset-2,rear,inset+3,5);
+   poly('#ffffff38',inset,front,26,front,26,2,inset+3,5);
+   line(inset+3,5,inset-2,rear,'#142539aa',1.5);
+   const edge=[21,19,22,21][k]+tier-1;
+   poly(metal,edge-5,front+3,edge+1,front+6,edge+1,9,edge-5,14,edge-3,4);
+   if(tier===2)rect(edge-4,1,4,6,col);
    c.restore()
   }
  }
+ c.restore();
+ if(k===3){
+  for(const side of [-1,1]){
+   const x=side*(9+tier),tip=-23-2*tier;
+   outlined(['#ff5743','#ff7650','#ff9551'][tier],x,tip,x+6,tip+9,x+5,8,x-5,8,x-6,tip+9);
+   rect(x-4,tip+12,8,-tip-9,'#e9f4ff');rect(x-3,3,6,3,col)
+  }
+ }
 }
-function paintTower(k,level,x,y,angle=0,focus=false){
- const color=types[k][1],metal=['','#b1c8d0','#dfedfa','#ffd165'][level];
- c.save();c.translate(x,y);
- c.scale(1+(level-1)*.055,1+(level-1)*.055);
- oval(0,4,33,32,'#10231e66');
- oval(0,0,32,32,focus?'#fff09a':'#263b48');
- oval(0,0,29,29,metal);
- oval(0,0,26,26,'#344756');
- if(level>1){
+function towerBase(level,color,metal,focus){
+ const rim=focus?'#fff09a':'#263b48';
+ if(level===1){
+  oval(0,0,32,32,rim);oval(0,0,29,29,metal);oval(0,0,26,26,'#344756')
+ }else{
+  const bevel=level===2?9:16;
+  for(const [r,fill] of [[32,rim],[29,metal],[26,'#273c50']]){
+   const q=r-bevel*r/32;
+   poly(fill,-q,-r,q,-r,r,-q,r,q,q,r,-q,r,-r,q,-r,-q)
+  }
   for(let i=0;i<4;i++){
    c.rotate(Math.PI/2);
    poly('#152730',-9,-30,9,-30,6,-23,-6,-23);
    rect(-5,-29,10,3,color)
   }
  }
- oval(0,0,23,23,color);
- oval(0,0,20,20,'#233545');
+ oval(0,0,23,23,color);oval(0,0,20,20,'#233545')
+}
+function paintTower(k,level,x,y,angle=0,focus=false){
+ const color=types[k][1],metal=['','#b1c8d0','#dfedfa','#ffd165'][level];
+ c.save();c.translate(x,y);
+ c.scale(1+(level-1)*.055,1+(level-1)*.055);
+ oval(0,4,33,32,'#10231e66');
+ towerBase(level,color,metal,focus);
  c.save();c.rotate(angle);
  towerShell(k,level,color,metal);
  if(level>1){
   const dark='#233444',gold=level===3;
-  const cy=[9,-3,6,11][k];
+  const cy=[7,2,5,11][k];
   c.translate(0,cy);
   if(gold){c.shadowColor=color;c.shadowBlur=7}
   if(k===0||k===2){
