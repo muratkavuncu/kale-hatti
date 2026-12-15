@@ -1211,20 +1211,20 @@ function towerCore(k,level,color){
 }
 const rankUpAt=new WeakMap();
 function drawRank(level,x,y,color,age){
- const glow=age>=0&&age<.48?Math.sin(Math.PI*age/.48):0;
+ const glow=age>=0&&age<.36?Math.sin(Math.PI*age/.36):0;
  c.save();c.translate(x,y);
  for(let i=0;i<level;i++){
-  const dx=(i-(level-1)/2)*14;
-  c.save();c.translate(dx,0);
+  const dx=(i-(level-1)/2)*10;
+  c.save();c.translate(dx,0);c.scale(.68,.68);
+  c.globalAlpha=.68;
   if(glow&&i===level-1){
-   c.shadowColor=color;c.shadowBlur=12*glow;
-   c.scale(1+.24*glow,1+.24*glow)
+   c.shadowColor=color;c.shadowBlur=6*glow;
+   c.scale(1+.14*glow,1+.14*glow)
   }
   poly('#081423',0,-8,8,0,0,8,-8,0);
   poly(color,0,-5,5,0,0,5,-5,0);
-  poly('#ffffff69',0,-5,5,0,0,-1,-5,0);
   if(glow&&i===level-1){
-   c.globalAlpha=glow;poly('#fff',0,-5,5,0,0,5,-5,0)
+   c.globalAlpha=.65*glow;poly('#fff',0,-5,5,0,0,5,-5,0)
   }
   c.restore()
  }
@@ -1232,10 +1232,8 @@ function drawRank(level,x,y,color,age){
 }
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  const color=towerLights[k],metal=['','#a5bccb','#d6e7f2','#f1fbff'][level];
- // Leave room for the rank on the bottom row without changing touch coordinates.
- const offset=level===1?38:level===2?43:48;
- const centerY=Math.min(y,591-offset);
- c.save();c.translate(x,centerY);
+ const offset=level===1?35:level===2?40:45;
+ c.save();c.translate(x,y);
  const size=level===1?.84:level===2?.98:1.11;
  c.scale(size,size);
  oval(0,4,33,32,'#10231e66');
@@ -1255,7 +1253,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
   c.stroke()
  }
  c.restore();
- if(pad!==false)drawRank(level,x,centerY+offset,color,pad?time-rankUpAt.get(pad):Infinity)
+ if(pad!==false)drawRank(level,x,y===0?-offset:Math.max(6,y-offset),color,pad?time-rankUpAt.get(pad):Infinity)
 }
 const emblems=new Map();
 function emblem(k,isUnit=false){
@@ -1278,7 +1276,7 @@ function towerPreview(p){
  for(let i=1;i<=3;i++){
   const x=84*i-42;
   if(i===p.level)rect(x-40,2,80,106,'#344452');
-  c.save();c.translate(x,36);c.scale(.84,.84);
+  c.save();c.translate(x,46);c.scale(.84,.84);
   paintTower(p.type,i,0,0,0,i===p.level);c.restore();
   c.textAlign='center';c.font='bold 13px system-ui';
   c.fillStyle=i===p.level?'#ffda80':'#c0d0dc';
