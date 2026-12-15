@@ -401,7 +401,7 @@ const remains=[];
 function leaveRemains({k,x,y}){
  const foot=k===0||k===4,air=k===1||k===7,heavy=k===2||k===3;
  const a=(x*.071+y*.13+time*2)%6.28;
- remains.push({x,y,a,at:time,foot,air,heavy,life:foot?8:heavy?12:10,size:k===3?1.23:1});
+ remains.push({x,y,a,at:time,foot,air,heavy,life:foot?4:heavy?6:5,size:k===3?1.23:1});
  if(remains.length>48)remains.shift()
 }
 function drawRemains(){
