@@ -223,22 +223,22 @@ function routeMark(i){
 }
 function updateBrief(){
  const run=readRun(picked),resume=run&&(run.wave||run.pads?.some?.(p=>p.type>=0));
- $('launch').textContent=resume?'▶  Devam et':'▶  Bölümü başlat';
+ $('launch').textContent=resume?'Devam et':'Hattı savun';
  $('details').textContent=resume?'Dalga '+run.wave+'/10  ·  '+run.hp+' can  ·  '+run.coins+' altın':'10 dalga  ·  15 can  ·  '+(225+20*levels[0])+' altın';
 }
 function renderMenu(){
  let total=starsTotal(),left=total-starsUsed(),cleared=maps.filter((_,i)=>best(i)).length;
- $('progress').textContent=cleared+' / 20 bölüm  ·  '+total+' / 60 ★';
+ $('progress').textContent=cleared+' / 20 cephe  ·  '+total+' / 60 ★';
  $('wallet').textContent=left+' ★ kullanılabilir · '+starsUsed()+' ★ harcandı';
  $('progressBar').style.width=cleared*5+'%';
  $('menuSound').textContent=muted?'Ses kapalı':'Ses açık';
  $('menuName').textContent=maps[picked][0];
- $('episode').textContent='BÖLÜM '+String(picked+1).padStart(2,'0')+'   /   20';
+ $('episode').textContent='CEPHE '+String(picked+1).padStart(2,'0')+'   /   20';
  updateBrief();
  $('wallet').hidden=page===1;
  if(page===1)showBalance(left);
  else{$('notice').className='';$('notice').textContent=''}
- for(let i=0;i<3;i++)$('tab'+i).className=i===page?'active':'';
+ for(let i=0;i<3;i++){const tab=$('tab'+i);tab.className=i===page?'active':'';tab.setAttribute('aria-pressed',String(i===page))}
  const grid=$('grid');grid.className=['stages','shop','guide'][page];grid.replaceChildren();
  function item(label,action,cls=''){
   let el=document.createElement(action?'button':'div');el.innerHTML=label;el.className=cls;

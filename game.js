@@ -168,7 +168,7 @@ function finish(win){
  if(win){
   $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+hp+' can kaldı'+(gained&&!demo?' · +'+gained+' yıldız':'')
  }
- $('next').textContent=win?(map<maps.length-1?'Sonraki bölüm':'Ana menü'):'Tekrar oyna';
+ $('next').textContent=win?(map<maps.length-1?'Sonraki cephe':'Ana menü'):'Tekrar oyna';
  effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
 }
 function hud(){
