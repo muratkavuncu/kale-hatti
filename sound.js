@@ -36,12 +36,18 @@ function wakeAudio(){
   if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
  }catch{muted=true;syncVolume()}
 }
-function effect(key,x=480){
+// Pitch and a quiet second layer keep the original cue recognizable.
+const rankSound={
+ hit0:[-.039,.83,.012], hit1:[.041,1.49,.029],
+ hit2:[-.048,.67,.018], hit3:[.032,1.26,.034]
+};
+function effect(key,x=480,rank=1){
  if(muted||!audio||!cues[key]||typeof clips==='undefined'||!volume)return;
  initMix();
  const now=audio.currentTime,[gain,spacing,count]=cues[key];
  if(now-(lastCue[key]??-10)<spacing)return;
  const combat=!!count;
+ const profile=rankSound[key],tier=profile?Math.max(0,Math.min(2,rank-1)):0;
  if(combat&&now-(lastCue.impact??-10)<.042)return;
  if(combat)lastCue.impact=now;
  lastCue[key]=now;
@@ -50,7 +56,15 @@ function effect(key,x=480){
  source.buffer=getClip(count?key+index:key);
  if(combat){
   variant[key]=(index+1)%count;
-  source.playbackRate.value=.965+Math.random()*.07
+  source.playbackRate.value=.988+Math.random()*.024+(tier?profile[0]*tier:0)
+ }
+ if(tier){
+  const accent=audio.createBufferSource(),env=audio.createGain();
+  accent.buffer=source.buffer;accent.playbackRate.value=profile[1];
+  const start=now+profile[2],end=start+(key==='hit0'?.065:.17);
+  env.gain.setValueAtTime(.085*tier,start);
+  env.gain.exponentialRampToValueAtTime(.0001,end);
+  accent.connect(env).connect(level);accent.start(start);accent.stop(end)
  }
  level.gain.value=gain;
  source.connect(level);
