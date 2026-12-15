@@ -1111,10 +1111,10 @@ function drawUnit(e){
 }
 // Each outline describes half of the rotating body, from front to rear.
 const shells=[
- [[15,-6,20,-1,20,13,10,22],[12,-9,21,-2,22,10,12,22],[10,-12,20,-5,24,7,19,15,10,23]],
- [[18,-13,18,4,9,14],[16,-11,21,-4,17,9,8,17],[13,-10,22,-3,19,10,10,17,0,21]],
- [[12,-7,21,1,21,14,13,21],[14,-9,22,-2,23,12,15,21],[16,-11,24,-3,25,10,18,19,10,22]],
- [[21,-13,21,12,13,19],[18,-15,22,-8,22,10,11,21],[18,-16,24,-7,22,13,10,22]]
+ [[13,-5,18,0,18,12,11,19],[12,-9,21,-2,22,10,12,22],[10,-12,20,-5,24,7,19,15,10,23]],
+ [[16,-10,16,5,8,14],[16,-11,21,-4,17,9,8,17],[13,-10,22,-3,19,10,10,17,0,21]],
+ [[11,-6,18,1,18,12,11,18],[14,-9,22,-2,23,12,15,21],[16,-11,24,-3,25,10,18,19,10,22]],
+ [[17,-11,17,10,11,16],[18,-15,22,-8,22,10,11,21],[18,-16,24,-7,22,13,10,22]]
 ];
 const shellTones=[
  ['#19af74','#10c387','#15dca0'],['#4b89b3','#348fca','#299edf'],
@@ -1127,23 +1127,26 @@ function towerShell(k,level,col,metal){
  if(k!==3){
   const gap=[0,7+tier,6+tier][k],w=k===0?7+tier:5;
   for(const x of gap?[-gap,gap]:[0]){
-   const y=(k===1?-24:-28)-tier*2;
+   const y=tier?(k===1?-24:-28)-tier*2:-23;
    rect(x-w-1,y,2*w+2,-y+2,dark);
    rect(x-w+2,y+3,2*w-4,-y-3,['#7193a8','#54819c','#386888'][tier]);
+   if(!tier)continue;
    rect(x-w+2,y+3,3,-y-4,'#dceaf0');
    rect(x-w+1,y+4,2*w-2,level+1,metal);
-   if(tier)rect(x-w+1,y+10,2*w-2,2,dark)
+   rect(x-w+1,y+10,2*w-2,2,dark)
   }
  }
  c.lineJoin='round';
  outlined(tone,...shape);
  c.save();c.clip();
  const front=half[1],rear=half.at(-1);
+ if(!tier){
+  rect(-20,rear-6,40,7,'#0818284d');rect(-18,front+1,36,3,'#ffffff44')
+ }else{
  poly('#091b334d',-26,rear-11,0,rear-6,26,rear-11,26,26,-26,26);
  poly('#ffffff48',-23,front+2,23,front+2,11,front+6,-11,front+6);
  poly('#04203742',-24,front,-15,front+3,-11,rear,-24,rear);
  poly('#04203742',24,front,15,front+3,11,rear,24,rear);
- if(tier){
   for(const sign of [-1,1]){
    c.save();c.scale(sign,1);
    // Bevel the sides inside the silhouette, with distinct shoulders per family.
@@ -1160,9 +1163,9 @@ function towerShell(k,level,col,metal){
  c.restore();
  if(k===3){
   for(const side of [-1,1]){
-   const x=side*(9+tier),tip=-23-2*tier;
+   const x=side*(tier?9+tier:8),tip=tier?-23-2*tier:-19;
    outlined(['#ff5743','#ff7650','#ff9551'][tier],x,tip,x+6,tip+9,x+5,8,x-5,8,x-6,tip+9);
-   rect(x-4,tip+12,8,-tip-9,'#e9f4ff');rect(x-3,3,6,3,col)
+   rect(x-4,tip+12,8,-tip-9,'#e9f4ff');if(tier)rect(x-3,3,6,3,col)
   }
  }
 }
@@ -1172,10 +1175,11 @@ function towerBase(level,color){
  c.save();c.lineJoin='round';
  // A fixed footing underneath the rotating shell. Keep the light on the upper edge.
  if(level===1){
-  oval(0,2,31,31,dark);oval(0,0,29,29,steel);oval(0,-2,28,27,top);
-  oval(0,0,26,26,'#3e5568');
+  oval(0,2,31,31,dark);oval(0,0,28,28,'#8195a3');
+  oval(0,0,24,24,'#304455');
+  c.restore();return
  }else{
-  const q=level===2?14:19;
+  const q=level===2?13:19;
   function plate(r,y,fill){
    poly(fill,-q,y-r,q,y-r,r,y-q,r,y+q,q,y+r,-q,y+r,-r,y+q,-r,y-q)
   }
@@ -1186,10 +1190,12 @@ function towerBase(level,color){
     poly(dark,10,30,14,21,21,14,30,10,33,13,33,23,23,33,13,33);
     poly(sy<0?'#9ab4c7':'#68869c',14,30,17,23,23,17,30,14,30,22,22,30);
     line(18,23,23,18,'#d9ecf4',2);
+    poly(dark,16,32,32,16,32,23,23,32);
+    poly(color,17,31,31,17,31,22,22,31);
     oval(24,24,3,3,dark);oval(24,24,1.7,1.7,'#cfebf9')
    }else{
-    poly(dark,10,29,13,22,22,13,29,10,29,16,16,29);
-    poly(steel,14,27,16,22,22,16,27,14,27,16,16,27)
+    poly(dark,11,28,16,19,19,16,28,11,28,15,15,28);
+    line(16,24,24,16,steel,3)
    }
    c.restore()
   }
@@ -1197,16 +1203,16 @@ function towerBase(level,color){
  oval(0,0,25,25,dark);oval(0,0,22,22,'#32485b');
  for(const side of [-1,1]){
   c.save();c.scale(side,1);
-  const x=level===1?23:25;
+  const x=25;
   poly(dark,x-2,-9,x+4,-6,x+4,6,x-2,9);
-  rect(x,-5,level===1?2:3,10,color);
+  rect(x,-5,3,10,color);
   if(level===3)rect(x,-3,1.5,6,'#fff');
   c.restore()
  }
  c.restore()
 }
 function towerCore(k,level,color){
- const tier=level-1,ink='#102132',silver='#cde4f0';
+ const tier=level-1,ink='#102132';
  c.save();c.translate(0,[7,2,5,12][k]);
  if(k===0){
   poly(ink,-10,-4-3*tier,0,-1-3*tier,10,-4-3*tier,10,1+3*tier,0,4+3*tier,-10,1+3*tier);
@@ -1228,25 +1234,26 @@ function towerCore(k,level,color){
  }else{
   const w=6+2*tier;
   poly(ink,-w,-3,w,-3,w-4,4,4-w,4);
-  rect(3-w,-1,2*w-6,2,level===1?silver:color)
+  rect(3-w,-1,2*w-6,2,color)
  }
  c.restore()
 }
 function paintTower(k,level,x,y,angle=0,focus=false){
  const color=towerLights[k],metal=['','#a5bccb','#d6e7f2','#f1fbff'][level];
  c.save();c.translate(x,y);
- c.scale(1+(level-1)*.055,1+(level-1)*.055);
+ const size=level===1?.84:level===2?.98:1.11;
+ c.scale(size,size);
  oval(0,4,33,32,'#10231e66');
  towerBase(level,color);
  c.save();c.rotate(angle);
  towerShell(k,level,color,metal);
- towerCore(k,level,color);
+ if(level>1)towerCore(k,level,color);
  c.restore();
  if(focus){
   c.lineWidth=2.5;c.strokeStyle='#ebffff';c.beginPath();
   if(level===1)c.arc(0,0,34,0,2*Math.PI);
   else{
-   const q=level===2?15:24;
+   const q=level===2?14:24;
    for(const [u,v] of [[-q,-35],[q,-35],[35,-q],[35,q],[q,35],[-q,35],[-35,q],[-35,-q]])c.lineTo(u,v);
    c.closePath()
   }
