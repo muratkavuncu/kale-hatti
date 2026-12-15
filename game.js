@@ -117,10 +117,13 @@ function restore(){
   for(const e of enemies)delete e.flash;
   loadResources(r.resources,r.paid,r.siteVersion);
   const focus=r.siteVersion===2?r.focus:pads.find(p=>p.type>=0&&p.mine!=null)?.mine;
-  if(r.resources?.length!==3&&valid(focus,resources.length-1)&&resources[focus].h&&pads.some(p=>p.type>=0))resources[focus].focus=true;
+  if(r.resources?.length!==3&&valid(focus,resources.length-1)&&canTargetChest(resources[focus]))resources[focus].focus=true;
   for(const p of pads)delete p.mine;
   const resolveTarget=i=>i<0?(r.resources?.length===3?null:resources[-1-i]):enemies[i];
-  if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&Number.isInteger(v.target)&&resolveTarget(v.target)?.h>0&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0).map(v=>({...v,target:resolveTarget(v.target)}));
+  // Older saves can contain chest shots launched without a range check.
+  const inRange=v=>v.target>=0||(v.level>=1&&v.level<=3&&
+   dist({x:v.fromX,y:v.fromY},resolveTarget(v.target))<=stats({type:v.kind,level:v.level}).radius);
+  if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&Number.isInteger(v.target)&&resolveTarget(v.target)?.h>0&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0&&inRange(v)).map(v=>({...v,target:resolveTarget(v.target)}));
   paused=active;
  }catch{}
 }
@@ -197,7 +200,7 @@ function panel(){
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
  });else {button('Maksimum',()=>{});box.children[0].disabled=true}
- button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;if(!pads.some(t=>t.type>=0))clearFocus();selected=null;panel()});
+ button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
@@ -365,7 +368,7 @@ function fireTowers(dt){
  const earned=advanceShots(dt),focus=resources.find(r=>r.focus);
  for(let p of pads){
  if(p.type<0||(p.delay-=dt)>0)continue;
- let s=stats(p),target=focus;
+ let s=stats(p),target=focus&&dist(p,focus)<=s.radius?focus:null;
  if(!target)for(let e of enemies)if(e.h>0&&(!target||e.d>target.d)&&dist(e,p)<=s.radius&&shots.reduce((n,v)=>n+(v.target===e?v.damage:0),0)<e.h+(e.shield||0))target=e;
  if(!target)continue;
  p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=types[p.type][4];launchVolley(p,target,s.power)
@@ -876,13 +879,15 @@ function loadResources(health,paid,version){
 function clearFocus(){
  for(const r of resources)delete r.focus
 }
+function canTargetChest(r){
+ return r.h>0&&pads.some(p=>p.type>=0&&dist(p,r)<=stats(p).radius)
+}
 function orderResource(r){
- const cancel=r.focus;
- clearFocus();
- if(cancel){save();return}
- if(!pads.some(p=>p.type>=0)){
-  receipt('Önce kule kur');return
+ if(r.focus){clearFocus();save();return}
+ if(!canTargetChest(r)){
+  receipt(pads.some(p=>p.type>=0)?'Menzil dışında':'Önce kule kur');return
  }
+ clearFocus();
  r.focus=true;choice=-1;selected=null;
  pulse(r.x,r.y,'#ffda69','',42);panel();save()
 }
