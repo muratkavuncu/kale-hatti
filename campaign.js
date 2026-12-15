@@ -133,14 +133,14 @@ function renderMenu(){
  }
  if(page===0)maps.forEach(([name],i)=>{
   let n=best(i),r=readRun(i);
-  let el=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'☆'.repeat(3-n)+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu()},picked===i?'active':'');
+  let el=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu()},picked===i?'active':'');
   el.setAttribute('aria-pressed',String(picked===i))
  });
  if(page===1)perks.forEach(([name,desc,col,row],i)=>{
   let n=levels[i];
   item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':(n+1)+' ★')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i)).disabled=n===5||n+1>left
  });
- if(page===2)unitsDB.forEach(([name,,,,,,col,row,desc])=>item(menuIcon(col,row)+name+'<small>'+desc+'</small>'));
+ if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{$('notice').textContent=name+' · '+desc;effect('tap')}));
  preview(picked)
 }
 function preview(i){

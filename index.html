@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kale Hattı • Üs Savunması</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233543,#0c121b 75%);color:#f4f1de;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
@@ -20,10 +20,10 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 @media(max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
 <link rel="stylesheet" href="menu.css">
-<main id="home">
+<div id="turn"><span>⟳</span><strong>Telefonunu yatay çevir</strong><p>Kale Hattı yatay ekranda oynanır.</p></div><main id="home">
 <header><h1>♜ KALE HATTI</h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
-<label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button></header>
+<label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" aria-label="Tam ekran" hidden>⛶</button></header>
 <section><article>
 <canvas id="preview" width="960" height="600" aria-label="Seçili bölümün haritası"></canvas>
 <div class="brief"><div><small id="episode"></small><h2 id="menuName"></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
@@ -36,10 +36,10 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <main id="game" hidden>
 <header><button id="homeBtn">‹ Ana menü</button><select id="map" aria-label="Harita"></select>
 <div class="stats"><i id="life"></i><b id="gold"></b><span id="wave"></span></div>
-<button id="speed">1×</button><button id="pause">Ⅱ Duraklat</button></header>
+<button id="speed">1×</button><button id="pause">Ⅱ Duraklat</button><button id="settings" aria-label="Ayarlar">⚙</button></header>
 <section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
 <div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
 <aside><h3 id="heading">KULELER</h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
 <small id="intel"></small><button id="spell">❄ Buzul</button><button id="go"></button></aside></section>
-<footer><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><button id="sound">Ses kapalı</button><button id="reset">↻ Baştan başla</button></footer>
+<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><button id="sound">Ses kapalı</button><button id="reset">↻ Baştan başla</button><button id="expand" hidden>Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
 </main><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>

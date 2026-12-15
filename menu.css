@@ -36,26 +36,197 @@ body{background-color:#0a131d;background-image:linear-gradient(90deg,#7aaad207 1
 #home footer{margin-top:24px;border-top:1px solid #ffffff20;padding-top:16px}
 #home a{color:#a9bdc9;text-decoration:none;font-size:13px;margin-left:auto}
 #home a:hover{text-decoration:underline}
-@media(max-width:1050px){#home section{grid-template-columns:1fr 1.15fr;gap:14px}.stages button{padding:8px}.stages small{font-size:11px}}
-@media(max-width:850px){#home{width:min(96vw,620px);padding:14px 0}#home section{grid-template-columns:1fr}#home header{margin-bottom:12px}#home header>div{font-size:12px}#home h2{font-size:23px}#episode,#details{font-size:12px}.brief{margin:10px 0 0}#launch{font-size:14px;padding:12px}#grid{gap:5px}.stages button{padding:6px}.stages strong{font-size:15px}.stages small{white-space:normal}.guide>div{font-size:14px;padding:8px}#home nav button{padding:8px 4px}#home nav{margin-bottom:8px}#preview{max-height:31vh;object-fit:cover}#home footer{margin-top:12px}}
-@media(max-width:420px){#home h1{font-size:18px}#home header{gap:6px}#home nav button{font-size:12px}.brief{gap:4px}#launch{padding:10px 7px;font-size:13px}.guide{grid-template-columns:1fr}.stages button{padding:5px}.stages small{font-size:10px}}
-
-@media(max-width:650px){
- #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- #preview{max-height:none}
- #cards .gem{margin-right:4px}
- #cards button{min-height:44px}
- #cards small{font-size:12px}
- #game header{justify-content:center}
- #game header button,#game select{min-height:40px}
- #game aside{gap:6px}
- .stages small{font-size:12px}
- #game .stats{order:4}
- #field{touch-action:manipulation}
+/* Fixed game viewport. The board keeps the same proportions as its hit map. */
+html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+button,select{touch-action:manipulation}
+#home,#game{width:100%;max-width:1450px;height:100%;max-height:890px;padding:0;display:flex;flex-direction:column;gap:clamp(5px,1.4dvh,14px);min-width:0}
+#home{max-width:1260px;max-height:790px}
+#home header,#game header,#home footer,#game footer{flex-wrap:nowrap;margin:0;padding:0;flex:none}
+#game header{justify-content:space-between}
+#game .stats{order:0}
+#home section,#game section{flex:1;min-height:0;align-items:stretch;gap:clamp(7px,1.5vw,24px)}
+#home section{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+#home article,#home section>div{display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-height:0;min-width:0}
+#preview{object-fit:contain;min-height:0;height:auto;max-height:none;box-shadow:none;border:0}
+#home .brief{flex:none;margin:clamp(6px,2vh,21px) 0 4px}
+#home footer{border:0;font-size:14px}
+#home nav{flex:none;margin-bottom:clamp(4px,1.3vh,14px)}
+#grid{min-height:0;flex:1;grid-auto-rows:minmax(0,1fr)}
+#grid>*{min-height:0;min-width:0}
+.stages b span{color:#879bb1;opacity:.34}
+.stages button{display:flex;flex-direction:column;justify-content:center}
+.stages strong{color:#fff6df}
+#grid.guide{grid-template-columns:1fr 1fr}
+.guide button{text-align:left;font-size:14px;line-height:1.25;padding:8px}
+#home #notice{margin:6px 0 0;line-height:1.35}
+#game section{grid-template-columns:minmax(0,1fr) clamp(222px,24vw,314px)}
+#game article{display:flex;justify-content:center;align-items:center;align-self:stretch;min-height:0;min-width:0;container-type:size}
+#field{width:min(100cqw,160cqh);height:auto;max-height:100%;border-radius:12px}
+#veil{z-index:2}
+#game aside{min-width:0;min-height:0;padding:clamp(6px,1.6vh,15px);gap:clamp(4px,1.1vh,10px)}
+#game #cards{grid-template-columns:1fr;gap:clamp(4px,1vh,8px)}
+#game #cards button{padding:clamp(4px,1.2vh,11px);min-height:36px}
+#game #cards .gem{margin-right:6px}
+#game #hint{font-size:14px;margin:0;line-height:1.32}
+#game #intel{margin-top:auto}
+#game #go{margin-top:0}
+#game #ranks{width:min(100%,34dvh);flex-shrink:0}
+#game #spell,#game #go{padding:9px 4px}
+#game #go{margin-bottom:3px}
+#game #cards:has(button:nth-child(5)) button:nth-child(5){text-align:center}
+#game #hint.warn{color:#ffbd8d}
+#turn{display:none}
+#options{background:#132536;color:#fff;border:1px solid #546978;border-radius:16px;width:min(400px,88vw);padding:18px}
+#options::backdrop{background:#06101aca}
+#options .vol{justify-content:center}
+#options button{margin:6px 0;width:100%}
+#full,#settings{padding:8px 11px;font-size:18px}
+#game footer{display:none}
+#game #map{max-width:28vw;min-width:0}
+#game #record,#game #storage{display:none}
+@media(max-height:720px),(max-width:970px){
+ #home,#game{gap:6px}
+ #home header,#game header{gap:5px}
+ #home h1{font-size:clamp(16px,3vw,25px);white-space:nowrap}
+ #home h2{font-size:clamp(19px,3vw,26px);margin:0}
+ #game button,#game select,#home button,#game .stats{font-size:14px;padding:7px 9px;min-height:34px}
+ #home #grid{gap:5px}
+ #home #grid button{padding:5px 8px}
+ .stages strong{font-size:16px}
+ #home #launch{padding:10px;font-size:14px}
+ #home #notice,#home #details,#home #episode{font-size:12px}
+ #game #cards button{padding:5px 7px}
+ #game #hint,#game #intel{font-size:12px;line-height:1.25}
+ #game #cards small{font-size:12px}
+ #game #intel{padding:5px}
+ #game #go,#game #spell{font-size:14px}
+ #game .stats{gap:12px}
+ #game #settings,#home #full{font-size:17px;min-width:36px}
 }
-@media(orientation:landscape) and (max-height:550px) and (min-width:650px){
- #game section{grid-template-columns:minmax(0,1fr) 220px}
- #cards button{padding:5px}
- #cards small{display:none}
- #game aside{gap:5px}
+@media(max-height:570px){
+ #game section{grid-template-columns:minmax(0,1fr) clamp(184px,29vw,285px)}
+ #game aside{padding:6px;gap:5px}
+ #game #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game #cards button{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;font-size:13px;min-height:32px;align-content:center;padding:3px;position:relative}
+ #game #cards button b{float:none;font-size:12px}
+ #game #cards button .gem{grid-row:1/3;margin:0;position:absolute;left:0;top:calc(50% - 20px);transform:scale(.8)}
+ #game #cards button:has(.gem){padding-left:34px;min-height:48px}
+ #game #cards small{display:none}
+ #game #cards button:last-child:nth-child(odd){grid-column:1/-1}
+ #game #intel{padding:3px 5px}
+ #game #heading{font-size:12px;letter-spacing:1px}
+ #game #spell,#game #go{padding:5px;min-height:34px}
+ #home #grid.stages{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #home #grid.stages button{padding:3px 7px;position:relative}
+ #grid.stages b{font-size:11px;letter-spacing:0;position:absolute;top:6px;right:6px}
+ .stages em{display:none}
+ .stages small{font-size:11px;margin:0}
+ #home nav button{font-size:13px;padding:5px 3px}
+ #home nav{gap:2px}
+ #home .brief{flex-wrap:nowrap;gap:4px}
+ #home #episode{display:none}
+ #home #launch{white-space:nowrap;font-size:13px}
+ #home #grid.guide button,#home #grid.shop button{font-size:13px;padding:4px 6px}
+ #home #grid.guide small{display:none}
+ #home #grid.shop small{font-size:12px;margin:0}
+ #home #grid .gem{margin:0 5px 0 0}
+ #home #notice{line-height:1.2;min-height:29px;margin-top:4px}
+ #home footer,#home footer a{font-size:12px}
+ #game aside:has(#ranks:not([hidden])) #intel{display:none}
+ #game aside:has(#ranks:not([hidden])) #spell{margin-top:auto}
+ #game #hint{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media(max-height:430px),(max-width:740px){
+ #home #progress{font-size:12px}
+ #home .vol{display:none}
+ #home #details{font-size:11px}
+ #home #grid{gap:3px}
+ #home .stages small{display:none}
+ #home #grid.stages button{flex-direction:row;justify-content:space-between;align-items:center;min-height:0}
+ #grid.stages b{position:static}
+ #game #cards button:has(.gem){padding-left:27px;min-height:39px;font-size:12px}
+ #game #cards button .gem{transform:scale(.64);left:-6px}
+ #game #cards button b{font-size:11px}
+ #game #cards{gap:3px}
+ #game #hint{font-size:12px;-webkit-line-clamp:2}
+ #game #intel{font-size:11px}
+ #game #ranks{width:min(100%,42vh)}
+ #game #go,#game #spell{font-size:13px}
+ #game aside{gap:4px}
+ #game #cards button{min-height:29px}
+ #home .brief{flex-wrap:wrap;justify-content:center;text-align:center}
+ #home .brief>div{width:100%}
+ #home h2{font-size:18px}
+ #home #launch{padding:6px;width:100%}
+ #game #pause,#game #map,#game .stats,#game #homeBtn{padding:5px;font-size:12px}
+ #game .stats{gap:7px}
+ #home #grid .gem{transform:scale(.74);margin:-3px 1px -3px -4px}
+ #home #grid.shop small{font-size:11px}
+ #home #grid.guide button{font-size:12px}
+}
+@media(max-height:355px){
+ #game #heading,#game #intel,#home .track{display:none}
+ #game #spell{margin-top:auto}
+ #game #ranks{width:32vh}
+ #game #hint{font-size:11px}
+ #game #go,#game #spell{min-height:30px;padding:4px}
+ #game aside{padding:3px}
+ #game #cards button{min-height:26px}
+ #home #grid.shop .gem,#home #grid.guide .gem{display:none}
+ #home #grid.shop small{font-size:10px}
+ #home #grid.shop button{font-size:12px}
+ #home #notice{font-size:11px}
+}
+@media(max-height:300px){
+ #game #ranks{width:25vh}
+ #game #hint:not(.warn){display:none}
+ #home #notice{min-height:0}
+ #home footer{display:none}
+ #home #grid.guide button,#home #grid.shop button{min-height:0}
+ #home #grid.shop small{display:none}
+ #home #grid.shop button{display:flex;justify-content:space-between;flex-direction:row-reverse}
+}
+@media(orientation:portrait) and (max-width:960px){
+ #turn{position:fixed;inset:0;z-index:20;background:#0b1925;display:grid;place-content:center;text-align:center;padding:24px}
+ #turn strong{font-size:24px;color:#ffce75}
+ #turn span{font-size:52px}
+ #home,#game{visibility:hidden}
+}
+
+.gem.emblem{background:none;border:0;border-radius:0}
+#field{aspect-ratio:8/5}
+#game #cards button:has(.gem){position:relative}
+#game #options[open]{display:block}
+#game #options .vol{display:flex}
+#game #options #record,#game #options #storage{display:block;text-align:center}
+@media(max-height:430px){#game #ranks{width:min(100%,49vh)}}
+@media(max-height:355px){#game #ranks{width:min(100%,41vh)}}
+@media(max-height:300px){#game #ranks{width:min(100%,32vh)}}
+
+@media(max-height:400px){
+ #game #options[open]{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:7px}
+ #options>div,#options .vol{grid-column:1/-1}
+ #game #options button{margin:0}
+ #game #options #dismiss:last-child:nth-child(odd){grid-column:1/-1}
+ #game #options #expand[hidden]+#dismiss{grid-column:1/-1}
+}
+@media(max-height:355px) and (min-height:301px){
+ #game aside:has(#ranks[hidden]) #intel{display:block;font-size:10px;line-height:1.15}
+}
+@media(min-height:356px) and (max-height:570px){
+ #game #cards button:has(.gem){min-height:clamp(44px,13vh,58px)}
+ #game #cards button .gem{transform:scale(.81);left:-3px}
+}
+@media(max-width:695px){#game #cards button .gem{left:-6px;transform:scale(.66)}}
+@media(max-height:300px){#home .brief{margin:2px 0}#home #grid{gap:2px}}
+@media(max-height:380px){
+ #game aside:has(#cards button:nth-child(5)) #intel{display:none}
+ #game aside:has(#cards button:nth-child(5)) #spell{margin-top:auto}
+}
+@media(max-height:280px){
+ #game aside:has(.warn) #ranks{display:none}
+ #game aside:has(.warn) #cards{grid-template-columns:1fr 1fr}
+ #game #heading{display:none}
+ #game #ranks{width:29vh}
 }
