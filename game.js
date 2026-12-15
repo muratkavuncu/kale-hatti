@@ -211,7 +211,7 @@ function panel(){
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;receipt(s.cost+' altın harcandı · Kalan '+coins);p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
  });else {action('maxed',null,()=>{})}
- action('sell','+'+refund,()=>{effect('sell');collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;rankUpAt.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
+ action('sell','+'+refund,()=>{effect('sell');collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;rankUpAt.delete(p);firing.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
@@ -294,7 +294,13 @@ function advanceShots(dt){
  let earned=false;
  for(const s of shots){
   const e=s.target;
-  if(s.age<=0&&s.age+dt>0&&e.h>0)effect('hit'+s.kind,s.fromX,s.level);
+  if(s.age<=0&&s.age+dt>0&&e.h>0){
+   effect('hit'+s.kind,s.fromX,s.level);
+   if(!reduced){
+    const pad=pads.find(p=>p.x===s.fromX&&p.y===s.fromY&&p.type===s.kind);
+    if(pad)firing.set(pad,{at:time,side:s.side})
+   }
+  }
   s.age+=dt;
   if(e.h<=0||s.age<s.duration)continue;
   if(e.id!=null){
@@ -373,7 +379,7 @@ function paintShot(s){
   if(k===3)oval(-2,0,4,2,'#fff9ca')
  }
  c.restore();
- if(u<.29&&!reduced)oval(s.fromX+dx/d*28,s.fromY+dy/d*28,7,7,'#fff3bb')
+
 }
 function fireTowers(dt){
  const earned=advanceShots(dt),focus=resources.find(r=>r.focus);
@@ -1124,6 +1130,31 @@ const shellTones=[
  ['#19af74','#10c387','#15dca0'],['#4b89b3','#348fca','#299edf'],
  ['#de382b','#ed4332','#ff5830'],['#7651ba','#8953d5','#a360ed']
 ];
+const firing=new WeakMap();
+function drawDischarge(k,level,age,side){
+ const life=[.055,.16,.14,.085][k],u=age/life;
+ if(u>=1)return;
+ const tier=level-1,gap=[0,7+tier,6+tier,tier?9+tier:8][k];
+ const tip=k===3?(tier?-23-2*tier:-19):tier?(k===1?-24:-28)-tier*2:-23;
+ const hue=['#ffbf39','#80efff','#ff6327','#da8aff'][k];
+ c.save();c.globalAlpha*=1-u*u;
+ for(const x of k===3?[side*gap]:gap?[-gap,gap]:[0]){
+  c.save();c.translate(x,tip);
+  const r=(k===2?10:6)+tier+u*4;
+  if(k===1){
+   ring(0,-3,r,'#88efff',2);
+   poly('#cdffff',0,1,-4,-4,0,-14,4,-4)
+  }else if(k===2){
+   oval(0,-4,r,r,hue+'88');oval(0,-5,6,7,'#ffdd76');
+   ring(0,-5,r+4*u,'#ffb34c',2)
+  }else{
+   poly(hue,-3,1,-r,-9,-3,-7,0,-18,3,-7,r,-9,3,1);
+   poly('#fff9d7',-3,0,0,-12,3,0)
+  }
+  c.restore()
+ }
+ c.restore()
+}
 function towerShell(k,level,col,metal){
  const tier=level-1,dark='#122131',tone=shellTones[k][tier];
  const half=shells[k][tier],shape=[...half];
@@ -1254,8 +1285,19 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  oval(0,4,33,32,'#10231e66');
  towerBase(level,color);
  c.save();c.rotate(angle);
+ const shot=pad&&!reduced&&firing.get(pad);
+ const age=shot?time-shot.at:Infinity;
+ if(age>=0&&age<.28){
+  const u=age/[.072,.2,.28,.135][k];
+  if(u<1){
+   const kick=Math.sin(Math.PI*Math.sqrt(u))*(1-u)*[5,5,11,6][k];
+   c.translate(0,kick);
+   if(k===3)c.rotate(shot.side*kick*.018)
+  }
+ }
  towerShell(k,level,color,metal);
  if(level>1)towerCore(k,level,color);
+ if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side);
  c.restore();
  if(focus){
   c.lineWidth=2.5;c.strokeStyle='#ebffff';c.beginPath();
