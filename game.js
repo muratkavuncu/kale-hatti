@@ -1226,13 +1226,19 @@ function drawRank(level,x,y,age){
  const glow=age>=0&&age<.36?Math.sin(Math.PI*age/.36):0;
  c.save();c.translate(x,y);
  c.lineJoin='round';
+ const h=5+(level-1)*2;
+ c.beginPath();
+ for(const [u,v] of [[-10,-h],[10,-h],[10,h-3],[7,h],[-7,h],[-10,h-3]])c.lineTo(u,v);
+ c.closePath();c.fillStyle='#101c27';c.fill();
+ c.lineWidth=1.6;c.strokeStyle='#08111a';c.stroke();
+ c.beginPath();c.moveTo(-9,-h+.6);c.lineTo(9,-h+.6);
+ c.lineWidth=1;c.strokeStyle='#516576';c.stroke();
  for(let i=0;i<level;i++){
   const lit=i===level-1?glow:0;
-  c.save();c.translate(0,(level-1-i)*4.3);
+  c.save();c.translate(0,(level-1)*2-i*4+.5);
   c.globalAlpha=.84+.16*lit;
   if(lit){c.shadowColor='#ffce64';c.shadowBlur=5*lit}
   c.beginPath();c.moveTo(-7,1);c.lineTo(0,-2);c.lineTo(7,1);
-  c.lineWidth=4.2;c.strokeStyle='#17202a';c.stroke();
   c.lineWidth=2.3;c.strokeStyle=lit>.35?'#fff1ac':'#edbd58';c.stroke();
   c.restore()
  }
@@ -1240,9 +1246,7 @@ function drawRank(level,x,y,age){
 }
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  const color=towerLights[k],metal=['','#a5bccb','#d6e7f2','#f1fbff'][level];
- const offset=level===1?34:level===2?39:44;
- const centerY=Math.min(y,595-offset-(level-1)*4.3);
- c.save();c.translate(x,centerY);
+ c.save();c.translate(x,y);
  const size=level===1?.84:level===2?.98:1.11;
  c.scale(size,size);
  oval(0,4,33,32,'#10231e66');
@@ -1262,7 +1266,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
   c.stroke()
  }
  c.restore();
- if(pad!==false)drawRank(level,x,centerY+offset,pad?time-rankUpAt.get(pad):Infinity)
+ if(pad!==false)drawRank(level,x,y+size*31,pad?time-rankUpAt.get(pad):Infinity)
 }
 const emblems=new Map();
 function emblem(k,isUnit=false){
@@ -1285,7 +1289,7 @@ function towerPreview(p){
  for(let i=1;i<=3;i++){
   const x=84*i-42;
   if(i===p.level)rect(x-40,2,80,106,'#344452');
-  c.save();c.translate(x,37);c.scale(.84,.84);
+  c.save();c.translate(x,42);c.scale(.84,.84);
   paintTower(p.type,i,0,0,0,i===p.level);c.restore();
   c.textAlign='center';c.font='bold 13px system-ui';
   c.fillStyle=i===p.level?'#ffda80':'#c0d0dc';
