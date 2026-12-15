@@ -1131,9 +1131,7 @@ function towerShell(k,level,col,metal){
    rect(x-w-1,y,2*w+2,-y+2,dark);
    rect(x-w+2,y+3,2*w-4,-y-3,['#7193a8','#54819c','#386888'][tier]);
    if(!tier)continue;
-   rect(x-w+2,y+3,3,-y-4,'#dceaf0');
-   rect(x-w+1,y+4,2*w-2,level+1,metal);
-   rect(x-w+1,y+10,2*w-2,2,dark)
+   rect(x-w+2,y+3,2*w-4,level+1,metal)
   }
  }
  c.lineJoin='round';
@@ -1143,20 +1141,11 @@ function towerShell(k,level,col,metal){
  if(!tier){
   rect(-20,rear-6,40,7,'#0818284d');rect(-18,front+1,36,3,'#ffffff44')
  }else{
- poly('#091b334d',-26,rear-11,0,rear-6,26,rear-11,26,26,-26,26);
- poly('#ffffff48',-23,front+2,23,front+2,11,front+6,-11,front+6);
- poly('#04203742',-24,front,-15,front+3,-11,rear,-24,rear);
- poly('#04203742',24,front,15,front+3,11,rear,24,rear);
-  for(const sign of [-1,1]){
-   c.save();c.scale(sign,1);
-   // Bevel the sides inside the silhouette, with distinct shoulders per family.
-   const inset=[12,11,14,16][k]-tier;
-   poly('#07172c55',inset,front,26,front,26,24,inset-2,rear,inset+3,5);
-   poly('#ffffff38',inset,front,26,front,26,2,inset+3,5);
-   line(inset+3,5,inset-2,rear,'#142539aa',1.5);
-   const edge=[21,19,22,21][k]+tier-1;
-   poly(metal,edge-5,front+3,edge+1,front+6,edge+1,9,edge-5,14,edge-3,4);
-   if(tier===2)rect(edge-4,1,4,6,col);
+  poly('#091b334d',-26,rear-11,0,rear-6,26,rear-11,26,26,-26,26);
+  rect(-24,front+1,48,3,'#ffffff48');
+  if(level===3)for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   poly('#10263745',15,front,26,front,26,24,11,rear,17,4);
    c.restore()
   }
  }
@@ -1183,30 +1172,22 @@ function towerBase(level,color){
   function plate(r,y,fill){
    poly(fill,-q,y-r,q,y-r,r,y-q,r,y+q,q,y+r,-q,y+r,-r,y+q,-r,y-q)
   }
-  plate(32,2,dark);plate(31,0,steel);plate(30,-1,top);plate(28,0,'#364e63');
-  for(const sx of [-1,1])for(const sy of [-1,1]){
+  plate(32,2,dark);plate(30,0,level===2?'#93abbb':top);plate(27,0,'#304455');
+  if(level===3)for(const sx of [-1,1])for(const sy of [-1,1]){
    c.save();c.scale(sx,sy);
-   if(level===3){
-    poly(dark,10,30,14,21,21,14,30,10,33,13,33,23,23,33,13,33);
-    poly(sy<0?'#9ab4c7':'#68869c',14,30,17,23,23,17,30,14,30,22,22,30);
-    line(18,23,23,18,'#d9ecf4',2);
-    poly(dark,16,32,32,16,32,23,23,32);
-    poly(color,17,31,31,17,31,22,22,31);
-    oval(24,24,3,3,dark);oval(24,24,1.7,1.7,'#cfebf9')
-   }else{
-    poly(dark,11,28,16,19,19,16,28,11,28,15,15,28);
-    line(16,24,24,16,steel,3)
-   }
+   poly(dark,11,32,32,11,33,23,23,33);
+   poly(steel,16,30,30,16,30,22,22,30);
+   poly(color,19,30,30,19,30,23,23,30);
    c.restore()
   }
  }
- oval(0,0,25,25,dark);oval(0,0,22,22,'#32485b');
+
  for(const side of [-1,1]){
   c.save();c.scale(side,1);
   const x=25;
   poly(dark,x-2,-9,x+4,-6,x+4,6,x-2,9);
   rect(x,-5,3,10,color);
-  if(level===3)rect(x,-3,1.5,6,'#fff');
+
   c.restore()
  }
  c.restore()
