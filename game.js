@@ -198,9 +198,9 @@ function panel(){
  note('Hasar '+s.power+(future?' (+'+(future.power-s.power)+')':'')+' · Menzil '+s.radius+(future?' (+'+(future.radius-s.radius)+')':''));
  if(p.level<3)button('Yükselt <b>−'+s.cost+' altın</b>',()=>{
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
- coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
+ coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel();shower($('ranks'));glint($('heading'))
  });else {button('Maksimum',()=>{});box.children[0].disabled=true}
- button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
+ button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;rankUpAt.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
  note('');
@@ -1238,9 +1238,33 @@ function towerCore(k,level,color){
  }
  c.restore()
 }
-function paintTower(k,level,x,y,angle=0,focus=false){
- const color=towerLights[k],metal=['','#a5bccb','#d6e7f2','#f1fbff'][level];
+const rankUpAt=new WeakMap();
+function drawRank(level,x,y,color,age){
+ const glow=age>=0&&age<.48?Math.sin(Math.PI*age/.48):0;
  c.save();c.translate(x,y);
+ for(let i=0;i<level;i++){
+  const dx=(i-(level-1)/2)*14;
+  c.save();c.translate(dx,0);
+  if(glow&&i===level-1){
+   c.shadowColor=color;c.shadowBlur=12*glow;
+   c.scale(1+.24*glow,1+.24*glow)
+  }
+  poly('#081423',0,-8,8,0,0,8,-8,0);
+  poly(color,0,-5,5,0,0,5,-5,0);
+  poly('#ffffff69',0,-5,5,0,0,-1,-5,0);
+  if(glow&&i===level-1){
+   c.globalAlpha=glow;poly('#fff',0,-5,5,0,0,5,-5,0)
+  }
+  c.restore()
+ }
+ c.restore()
+}
+function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
+ const color=towerLights[k],metal=['','#a5bccb','#d6e7f2','#f1fbff'][level];
+ // Leave room for the rank on the bottom row without changing touch coordinates.
+ const offset=level===1?38:level===2?43:48;
+ const centerY=Math.min(y,591-offset);
+ c.save();c.translate(x,centerY);
  const size=level===1?.84:level===2?.98:1.11;
  c.scale(size,size);
  oval(0,4,33,32,'#10231e66');
@@ -1259,10 +1283,8 @@ function paintTower(k,level,x,y,angle=0,focus=false){
   }
   c.stroke()
  }
- const w=level*7+5;
- poly('#091724',-w/2-2,22,w/2+2,22,w/2-1,32,1-w/2,32);
- for(let i=0;i<level;i++)rect(7*i-w/2+3.5,25,5,4,color);
- c.restore()
+ c.restore();
+ if(pad!==false)drawRank(level,x,centerY+offset,color,pad?time-rankUpAt.get(pad):Infinity)
 }
 const emblems=new Map();
 function emblem(k,isUnit=false){
@@ -1272,7 +1294,7 @@ function emblem(k,isUnit=false){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=112;
   c=icon.getContext('2d');c.translate(56,56);
   if(isUnit){c.scale(1.8,1.8);unitArt(k,0,0,-Math.PI/4)}
-  else{c.scale(1.54,1.54);paintTower(k,1,0,0)}
+  else{c.scale(1.54,1.54);paintTower(k,1,0,0,0,false,false)}
   c=old;emblems.set(key,icon.toDataURL())
  }
  return '<img class="gem emblem" alt="" src="'+emblems.get(key)+'">'
@@ -1285,10 +1307,11 @@ function towerPreview(p){
  for(let i=1;i<=3;i++){
   const x=84*i-42;
   if(i===p.level)rect(x-40,2,80,106,'#344452');
-  paintTower(p.type,i,x,44,0,i===p.level);
+  c.save();c.translate(x,36);c.scale(.84,.84);
+  paintTower(p.type,i,0,0,0,i===p.level);c.restore();
   c.textAlign='center';c.font='bold 13px system-ui';
   c.fillStyle=i===p.level?'#ffda80':'#c0d0dc';
-  c.fillText('Sv. '+i,x,98)
+  c.fillText('Sv. '+i,x,102)
  }
  c.restore();c=old
 }
@@ -1300,7 +1323,7 @@ function draw(){
  }
  for(let p of pads){
  let {x,y,type:k}=p;
- if(k>=0){paintTower(k,p.level,x,y,p.angle,p===selected);continue}
+ if(k>=0){paintTower(k,p.level,x,y,p.angle,p===selected,p);continue}
  let border=p===selected||choice>=0?'#ffcf62':'#eef6ea';
  oval(x,y+4,32,32,'#10231e66');oval(x,y,31,31,border);oval(x,y,28,28,'#344756');
  tile(13,12,x,y,44+Math.sin(time*3)*3)
