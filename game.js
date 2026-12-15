@@ -163,6 +163,8 @@ function finish(win){
  effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
 }
 function hud(){
+ const upgrade=$('cards').children[0];
+ if(selected&&upgrade?.className==='action upgrade')upgrade.disabled=coins<stats(selected).cost;
  $('gold').textContent='● '+coins;$('life').textContent='♥ '+hp;$('wave').textContent='Dalga '+wave+'/10';
  $('speed').textContent=speed+'×';$('pause').textContent=paused?'▶ Devam':'Ⅱ Duraklat';
  $('veil').hidden=!paused&&!over;
@@ -197,7 +199,7 @@ function panel(){
   const [label,path]=towerActions[kind];
   const icon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
   const b=button('<span class="actLabel">'+icon+label+'</span>'+(amount?'<b>'+amount+' altın</b>':''),fn);
-  b.className='action '+kind;b.disabled=kind==='maxed'
+  b.className='action '+kind;b.disabled=kind==='maxed'||(kind==='upgrade'&&coins<amount)
  }
  function note(s){$('hint').className=s.includes('gerekiyor')?'warn':'';$('hint').textContent=s;if($('hint').className){glint($('hint'),'#ff8466');glint($('gold'),'#ff8466')}}
  if(p&&p.type>=0){
@@ -1349,7 +1351,7 @@ function glint(node,color='#ffda76'){
 }
 function cascade(node){
  if(reduced||!node?.animate)return;
- Array.from(node.children).forEach((el,i)=>animateUI(el,[
+ Array.from(node.children).forEach((el,i)=>!(el.disabled&&el.classList?.contains('action'))&&animateUI(el,[
   {opacity:.58,filter:'brightness(1.45)'},{opacity:1,filter:'brightness(1)'}
  ],240,Math.min(9,i)*18))
 }

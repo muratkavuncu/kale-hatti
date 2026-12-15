@@ -474,7 +474,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 #cards .upgrade{--light:#208a57;--base:#10603f;--rim:#59d89a;--shade:#063b28}
 #cards .sell{--light:#ba4547;--base:#872835;--rim:#ff8581;--shade:#581b25}
 #game #cards button.action.cancel,#game #cards button.action.maxed{--light:#354a5e;--base:#233546;--rim:#57738a;--shade:#101c29;justify-content:center}
-#game #cards .maxed{opacity:1;color:#a2e9ce}
+#game #cards button.action:disabled{opacity:.62;filter:saturate(.3);box-shadow:inset 0 1px #ffffff12}
 .action .actLabel{display:flex;align-items:center;gap:5px}
 .action svg{width:1.1em;height:1.1em;flex:none}
 #game #cards .action b{color:#fff1ae;font-weight:800;line-height:1.25;background:#03122347;padding:2px 6px;border-radius:6px}
@@ -489,8 +489,8 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 }
 @media(prefers-reduced-motion:no-preference){
  @keyframes advanceIcon{0%,65%,100%{translate:0 0}78%{translate:0 -2px;filter:brightness(1.6)}}
- #cards .upgrade svg{animation:advanceIcon 2s ease-out infinite}
- #cards .action:active{filter:brightness(1.35);box-shadow:inset 0 2px 5px #06142a66}
+ #cards .upgrade:enabled svg{animation:advanceIcon 2s ease-out infinite}
+ #cards .action:enabled:active{filter:brightness(1.35);box-shadow:inset 0 2px 5px #06142a66}
  #home h1{position:relative}
  #home h1:after{content:"";position:absolute;pointer-events:none;inset:0;clip-path:inset(0 0 0 16%);mask:url(logo.svg) center/contain no-repeat;background:linear-gradient(110deg,transparent 41%,#fff9daae 49%,transparent 57%) 120% 0/280% 100%;animation:shine 1.65s ease-out both}
 }
