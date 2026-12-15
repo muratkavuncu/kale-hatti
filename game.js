@@ -45,20 +45,17 @@ function routePoint(d,lane){
  const t=(d-b.offset)/b.span;
  return {x:b.u+(b.x-b.u)*t,y:b.v+(b.y-b.v)*t}
 }
-function entrySigns(next=-1){
- const b=forks[map];
- if(!b)return;
- for(let lane=0;lane<2;lane++){
-  const p=routePoint((lane?b.offset:0)+49,lane);
-  c.save();c.translate(p.x,p.y);
-  if(lane&&b.u===b.x)c.rotate(Math.PI/2);
-  const lit=next===lane;
-  for(let x of [-10,2]){
-   poly('#412a29',x-4,-16,x+3,-16,x+14,0,x+3,16,x-4,16,x+5,0);
-   poly(lit?'#ffdb58':'#ff8960',x,-13,x+2,-13,x+11,0,x+2,13,x,13,x+8,0)
-  }
-  c.restore()
+function entrySigns(lane){
+ const fork=forks[map];
+ if(!fork||(lane!==0&&lane!==1))return;
+ const p=routePoint((lane?fork.offset:0)+49,lane);
+ c.save();c.translate(p.x,p.y);
+ if(lane&&fork.u===fork.x)c.rotate(Math.PI/2);
+ for(const x of [-10,2]){
+  poly('#412a29',x-4,-16,x+3,-16,x+14,0,x+3,16,x-4,16,x+5,0);
+  poly('#ffdb58',x,-13,x+2,-13,x+11,0,x+2,13,x,13,x+8,0)
  }
+ c.restore()
 }
 const slot=()=> 'kh-save-v1-'+map;
 let saveTime=0,storageOK=true;
@@ -1002,16 +999,9 @@ function terrain(){
  let p=position(rand()*length);oval(p.x+rand()*45-22,p.y+rand()*45-22,1+rand()*4,2,rand()>.5?'#99462824':'#fff1be47')
  }
  for(let d=64;d<length-70;d+=145){
+ if(forks[map]&&d<forks[map].join+40)continue;
  let p=position(d),q=position(d+1);c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
  poly('#fff0b973',-7,-10,0,-10,9,0,0,10,-7,10,2,0);c.restore()
- }
- if(forks[map]){
-  const b=forks[map];
-  for(let d=110;d<b.span-30;d+=95){
-   const p=routePoint(b.offset+d,1);
-   c.save();c.translate(p.x,p.y);if(b.u===b.x)c.rotate(Math.PI/2);
-   poly('#fff4b8ae',-7,-10,0,-10,9,0,0,10,-7,10,2,0);c.restore()
-  }
  }
  habitats(rand,bank);
  garageDeck();
@@ -1298,7 +1288,7 @@ function towerPreview(p){
 }
 function draw(){
  c.drawImage(back,0,0);drawResources();
- entrySigns(active?gates[0]:((wave+1)%2));
+ if(!over)entrySigns(active?gates[0]:(wave+1)%2);
  if(selected?.type>=0){
  let {x,y}=selected,r=stats(selected).radius;oval(x,y,r,r,'#a2efff24');c.strokeStyle='#cefaff';c.lineWidth=2;c.stroke()
  }

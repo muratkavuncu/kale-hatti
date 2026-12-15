@@ -462,5 +462,5 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 }
 
 #home h1{width:clamp(148px,27vw,316px);min-width:0;flex-shrink:1}
-#home h1 svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px #02121b99)}
+#home h1 img{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px #02121b99)}
 @media(max-height:430px){#home h1{width:min(27vw,213px)}}

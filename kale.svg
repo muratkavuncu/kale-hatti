@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Kale Hattı">
+<defs>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#b5d4e1"/></linearGradient>
+</defs><path fill="#071a29" d="M3 4h74v41L64 64 40 79 16 64 3 45Z"/>
+<path fill="#39bda9" d="M7 9h66v35L60 61 40 73 20 61 7 44Z"/>
+<path fill="#113452" d="M11 12h58v30L57 58 40 68 23 58 11 42Z"/>
+<path fill="#081f31" d="M40 12h29v30L57 58 40 68Z"/>
+<path fill="url(#stone)" stroke="#071a29" stroke-width="3" stroke-linejoin="round" d="M9 4h14v10h9V4h16v10h9V4h14v21l-6 6v19H51V35l-5-5H34l-5 5v15H15V31l-6-6Z"/>
+<path fill="#789bb1" d="M9 22h62l-5 6H14Z"/>
+<path fill="#37e6ce" d="M18 33h8v11h-8zm36 0h8v11h-8z"/>
+<path fill="#ffc563" d="M40 35l8 8v6l-8-7-8 7v-6Z"/>
+<path fill="#ffe19b" d="m40 49 6 6-6 6-6-6Zm-12 0 4 4-4 4-4-4Zm24 0 4 4-4 4-4-4Z"/></svg>

@@ -247,7 +247,8 @@ function preview(i){
  const prior={map,path,pads,length,back,resources};
  prepare(i);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);entrySigns();
+ const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
+ entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);
  pads.forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
