@@ -36,7 +36,7 @@ function save(){
   storageOK=true;
  }catch{storageOK=false}
  saveTime=0;
- $('storage').textContent=storageOK?'Her harita ayrı kaydedilir':'Tarayıcıda kayıt yapılamıyor';
+ $('storage').textContent=storageOK?'':'Tarayıcıda kayıt yapılamıyor';
 }
 function restore(){
  try{
@@ -121,7 +121,7 @@ function panel(){
  let a=types[p.type],s=stats(p),refund=Math.floor(.7*p.spent);
  $('heading').textContent=a[0]+' · Seviye '+p.level;
  const future=p.level<3?stats({...p,level:p.level+1}):null;
- note('Hasar '+s.power+(future?' (+'+(future.power-s.power)+')':'')+' · Menzil '+s.radius+(future?' (+'+(future.radius-s.radius)+')':'')+' · '+a[6]);
+ note('Hasar '+s.power+(future?' (+'+(future.power-s.power)+')':'')+' · Menzil '+s.radius+(future?' (+'+(future.radius-s.radius)+')':''));
  if(p.level<3)button('Yükselt <b>−'+s.cost+' altın</b>',()=>{
  if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
  coins-=s.cost;receipt('−'+s.cost+' altın · Kalan '+coins);p.spent+=s.cost;p.level++;pulse(p.x,p.y,'#ffdd70','Sv. '+p.level,54);effect('upgrade');panel()
@@ -129,7 +129,7 @@ function panel(){
  button('Sat <b>+'+refund+' altın</b>',()=>{effect('sell');coins+=refund;receipt('+'+refund+' altın · Kalan '+coins);p.type=-1;selected=null;panel()});
  }else{
  $('heading').textContent=p?'KULE İNŞA ET':'KULELER';
- note(p?'Bu alana kurmak için kule seç.':choice<0?'+ işaretine dokun ve kule seç.':'Kuleyi kurmak için + işaretine dokun.');
+ note('');
  types.forEach(([name,color,cost,,,,desc],i)=>button('<b>● '+cost+'</b>'+emblem(i)+name+'<small>'+desc+'</small>',()=>{
  if(coins<cost)return note((cost-coins)+' altın daha gerekiyor.');
  if(p){coins-=cost;receipt('−'+cost+' altın · Kalan '+coins);Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});selected=null;choice=-1;pulse(p.x,p.y,types[i][1],'',50);effect('build')}
@@ -727,7 +727,7 @@ function boot(){
 }
 if(atlas){
  atlas.onload=boot;
- atlas.onerror=()=>{$('notice').textContent='Görsel dosyası yüklenemedi. Tilesheet klasörünü kontrol et.'};
+ atlas.onerror=()=>{$('notice').textContent='Görseller yüklenemedi.'};
  atlas.src='Tilesheet/towerDefense_tilesheet@2.png'
 }else boot();
 

@@ -87,7 +87,7 @@ function buy(i){
  if(price>5||price>starsTotal()-starsUsed())return;
  levels[i]++;
  try{localStorage.setItem('kh-perks',JSON.stringify(levels))}
- catch{levels[i]--;$('notice').textContent='Yükseltme kaydedilemedi. Tarayıcı depolamasını kontrol et.';return}
+ catch{levels[i]--;$('notice').textContent='Yükseltme kaydedilemedi.';return}
  effect('upgrade');renderMenu();receipt('−'+price+' yıldız · Kalan '+(starsTotal()-starsUsed()))
 }
 let picked=0,page=0,home=true;
@@ -123,7 +123,7 @@ function renderMenu(){
  const run=readRun(picked),resume=run&&(run.wave||run.pads?.some?.(p=>p.type>=0));
  $('launch').textContent=resume?'▶  Devam et':'▶  Bölümü başlat';
  $('details').textContent=resume?'Dalga '+run.wave+'/10  ·  '+run.hp+' can  ·  '+run.coins+' altın':'10 dalga  ·  15 can  ·  '+(225+20*levels[0])+' altın';
- $('notice').textContent=['Bir bölüm seç. Haritadaki + noktalarına kule kur ve üssü koru.','Kalıcı yükseltmeler yıldız harcar. Kalan ★ '+left+' · Harcanan ★ '+starsUsed(),'Birliklerin özelliklerini incele. Buzul tüm grubu 3 saniye durdurur.'][page];
+ $('notice').textContent=page===1&&typeof window!=='undefined'&&window.innerHeight<=300?$('wallet').textContent:'';
  for(let i=0;i<3;i++)$('tab'+i).className=i===page?'active':'';
  const grid=$('grid');grid.className=['stages','shop','guide'][page];grid.replaceChildren();
  function item(label,action,cls=''){
@@ -140,7 +140,7 @@ function renderMenu(){
   let n=levels[i];
   item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':'−'+(n+1)+' yıldız')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i)).disabled=n===5||n+1>left
  });
- if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{$('notice').textContent=name+' · '+desc;effect('tap');for(const b of grid.children)b.className=b.textContent.startsWith(name)?'active':''}));
+ if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{if(matchMedia('(max-height:570px)').matches)$('notice').textContent=name+' · '+desc;effect('tap');for(const b of grid.children)b.className=b.textContent.startsWith(name)?'active':''}));
  preview(picked)
 }
 function preview(i){
