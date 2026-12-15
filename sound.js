@@ -4,7 +4,7 @@ const cues={
  tap:[.43,.06],build:[.56,.09],upgrade:[.55,.14],sell:[.48,.09],
  start:[.53,.2],wave:[.56,.2],frost:[.56,.3],breach:[.58,.26],
  clear:[.54,.3],win:[.69,1],loss:[.67,1],boss:[.65,.8],
- down:[.31,.14,2],hit0:[.22,.115,2],hit1:[.23,.15,2],
+ down:[.31,.14,2],hit0:[.18,.06,2],hit1:[.23,.15,2],
  hit2:[.29,.20,2],hit3:[.27,.19,2]
 };
 let lastCue={},variant={},buffers={},mixContext,master,volume=70;

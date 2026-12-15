@@ -67,7 +67,7 @@ const unitsDB=[
  ['Fırtına',1.08,103,2,11,19,17,11,'Kırağı yavaşlatmasına dirençlidir. Buzul yine de çalışır.']
 ];
 const perks=[
- ['İkmal','Yeni bölüm denemelerinde +20 başlangıç altını',19,11],
+ ['İkmal','Başlangıç altını +20',19,11],
  ['Güç','Tüm kulelere +%5 hasar',18,0],
  ['Gözcü','Tüm kulelere +5 menzil',19,7],
  ['Soğutma','Buzul bekleme süresine −2 saniye',22,0]
@@ -88,7 +88,7 @@ function buy(i){
  levels[i]++;
  try{localStorage.setItem('kh-perks',JSON.stringify(levels))}
  catch{levels[i]--;$('notice').textContent='Yükseltme kaydedilemedi. Tarayıcı depolamasını kontrol et.';return}
- effect('upgrade');renderMenu()
+ effect('upgrade');renderMenu();receipt('−'+price+' yıldız · Kalan '+(starsTotal()-starsUsed()))
 }
 let picked=0,page=0,home=true;
 function readRun(i){
@@ -115,7 +115,7 @@ function menuIcon(col,row){
 function renderMenu(){
  let total=starsTotal(),left=total-starsUsed(),cleared=maps.filter((_,i)=>best(i)).length;
  $('progress').textContent=cleared+' / 20 bölüm  ·  '+total+' / 60 ★';
- $('wallet').textContent=left+' ★ kullanılabilir';
+ $('wallet').textContent=left+' ★ kullanılabilir · '+starsUsed()+' ★ harcandı';
  $('progressBar').style.width=cleared*5+'%';
  $('menuSound').textContent=muted?'Ses kapalı':'Ses açık';
  $('menuName').textContent=maps[picked][0];
@@ -123,7 +123,7 @@ function renderMenu(){
  const run=readRun(picked),resume=run&&(run.wave||run.pads?.some?.(p=>p.type>=0));
  $('launch').textContent=resume?'▶  Devam et':'▶  Bölümü başlat';
  $('details').textContent=resume?'Dalga '+run.wave+'/10  ·  '+run.hp+' can  ·  '+run.coins+' altın':'10 dalga  ·  15 can  ·  '+(225+20*levels[0])+' altın';
- $('notice').textContent=['Bir bölüm seç. Haritadaki + noktalarına kule kur ve üssü koru.','Her yeni yıldızı bir kez harcayabilirsin. Yükseltmeler tüm bölümlerde kalıcıdır.','Birliklerin özelliklerini incele. Buzul tüm grubu 3 saniye durdurur.'][page];
+ $('notice').textContent=['Bir bölüm seç. Haritadaki + noktalarına kule kur ve üssü koru.','Kalıcı yükseltmeler yıldız harcar. Kalan ★ '+left+' · Harcanan ★ '+starsUsed(),'Birliklerin özelliklerini incele. Buzul tüm grubu 3 saniye durdurur.'][page];
  for(let i=0;i<3;i++)$('tab'+i).className=i===page?'active':'';
  const grid=$('grid');grid.className=['stages','shop','guide'][page];grid.replaceChildren();
  function item(label,action,cls=''){
@@ -133,14 +133,14 @@ function renderMenu(){
  }
  if(page===0)maps.forEach(([name],i)=>{
   let n=best(i),r=readRun(i);
-  let el=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu()},picked===i?'active':'');
-  el.setAttribute('aria-pressed',String(picked===i))
+  let el=item('<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('tap');renderMenu();if(!reduced)$('preview').animate?.([{opacity:.65},{opacity:1}],{duration:200})},picked===i?'active':'');
+  el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.setAttribute('aria-label',(i+1)+' '+name+' · '+n+' yıldız')
  });
  if(page===1)perks.forEach(([name,desc,col,row],i)=>{
   let n=levels[i];
-  item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':(n+1)+' ★')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i)).disabled=n===5||n+1>left
+  item(menuIcon(col,row)+'<b>'+(n===5?'Tamam':'−'+(n+1)+' yıldız')+'</b>'+name+' · '+n+'/5<small>'+desc+'</small>',()=>buy(i)).disabled=n===5||n+1>left
  });
- if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{$('notice').textContent=name+' · '+desc;effect('tap')}));
+ if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>item(emblem(i,true)+name+'<small>'+desc+'</small>',()=>{$('notice').textContent=name+' · '+desc;effect('tap');for(const b of grid.children)b.className=b.textContent.startsWith(name)?'active':''}));
  preview(picked)
 }
 function preview(i){

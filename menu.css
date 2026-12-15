@@ -230,3 +230,74 @@ button,select{touch-action:manipulation}
  #game #heading{display:none}
  #game #ranks{width:29vh}
 }
+
+/* Reserve space for changing labels so neighbouring controls never move. */
+#receipt{position:fixed;left:50%;top:clamp(44px,9vh,80px);transform:translateX(-50%);background:#081820f5;border:1px solid #f5c357;box-shadow:0 5px 18px #031c2880;color:#ffdc86;padding:8px 14px;border-radius:14px;font-weight:750;font-size:14px;pointer-events:none;opacity:0;z-index:10;white-space:nowrap}
+#home,#game,#options{font-variant-numeric:tabular-nums}
+#menuSound{flex:0 0 116px;white-space:nowrap}
+#home .vol,#options .vol{flex-shrink:0}
+.vol span{display:block;width:46px;text-align:right}
+#menuSound[aria-pressed=true],#sound[aria-pressed=true]{color:#96f3ca;border-color:#46967e;background:#1a413c}
+#game #speed{width:55px}
+#game #pause{width:124px}
+#game .stats{width:286px;justify-content:space-between;gap:0}
+#game #map{width:215px}
+#home #launch{min-width:191px}
+#home #notice{height:2.8em;flex:none}
+#home nav button{flex:1 1 0}
+#home .stages button.active strong{color:#ffdc82}
+#home .shop b{color:#ffd471;padding:2px 5px;background:#483919;border-radius:6px}
+#home .shop button:disabled{opacity:.88}
+#game #cards button:not(:has(.gem)) b{white-space:nowrap}
+#game #cards button:has(.gem).active{box-shadow:inset 3px 0 #ffca64}
+#game #gold,#wallet{color:#ffda86}
+#game #spell:not(:disabled){background:linear-gradient(110deg,#155e79,#203e5c);border-color:#6acfe8;color:#d2faff}
+#game #go:disabled{color:#ffe4a9;background:#273a49;border-color:#41505d;box-shadow:0 3px #0e1b26;opacity:1}
+#progressBar{transition:width .35s}
+button{transition:background-color .14s,border-color .14s,box-shadow .14s,filter .14s}
+button:not(:disabled):active{filter:brightness(1.28);box-shadow:inset 0 0 0 2px #fff7b785}
+@keyframes panelGlow{from{opacity:.62;filter:brightness(1.38)}to{opacity:1;filter:brightness(1)}}
+@keyframes gain{0%{color:white;text-shadow:0 0 12px #fff2ae}100%{text-shadow:none}}
+@keyframes shine{0%,65%{background-position:120% 0}100%{background-position:-20% 0}}
+@media(prefers-reduced-motion:no-preference){
+ #options[open],#veil:not([hidden]),#grid button.active,#cards button.active,#ranks:not([hidden]),#grid.shop button,#grid.guide button{animation:panelGlow .24s ease-out}
+ #launch,#go:not(:disabled),#next{background-image:linear-gradient(105deg,transparent 38%,#fff9cf99 49%,transparent 60%);background-size:320% 100%;animation:shine 4s ease-in-out infinite}
+ #grid button.active b,#veil b,#wallet{animation:gain .4s ease-out}
+}
+@media(max-height:720px),(max-width:970px){
+ #game #speed{width:44px}
+ #game #pause{width:105px}
+ #game .stats{width:222px}
+ #game #map{width:174px}
+ #menuSound{flex-basis:99px}
+ #home #launch{min-width:150px}
+ #home nav button{white-space:nowrap}
+}
+@media(max-width:740px),(max-height:430px){
+ #game #speed{width:37px;padding:4px}
+ #game #pause{width:86px}
+ #game .stats{width:167px}
+ #game #map{width:clamp(105px,21vw,162px)}
+ #home #launch{min-width:0}
+ #home #notice{height:2.5em}
+ #home #grid.shop b{font-size:12px}
+ #game #cards button:not(:has(.gem)){font-size:12px}
+}
+@media(max-height:300px){
+ #home #notice{margin-top:2px;height:2.35em}
+ #home #grid.shop button{align-items:center}
+}
+
+#veil h2{margin:0 0 10px}
+#veil #next{min-width:165px}
+.awards{display:flex;gap:10px;justify-content:center;font-size:34px;margin-bottom:6px}
+.awards .empty{color:#445264}
+.awards .earned{color:#ffd25d;text-shadow:0 0 16px #ffaa45b0}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes prize{from{opacity:0;transform:scale(.4) rotate(-18deg)}70%{transform:scale(1.17)}to{opacity:1;transform:scale(1)}}
+ .awards .earned{animation:prize .37s both}
+ .awards :nth-child(2){animation-delay:.16s}
+ .awards :nth-child(3){animation-delay:.32s}
+ #grid .gem,#game #cards .emblem{animation:panelGlow .3s}
+}
+@media(max-height:320px){#veil h2{font-size:21px}.awards{font-size:24px}}
