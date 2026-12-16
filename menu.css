@@ -1016,10 +1016,14 @@ button:before{
 /* Incoming units use the same drawings as the battlefield. */
 #game #intel{display:flex;flex-direction:column;gap:5px;padding:6px;margin-top:auto;background:#0a1824;border:1px solid #2c4a5d;border-radius:10px;line-height:1}
 #game #intel:empty{display:none}
-.waveRow{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;min-width:0}
+.waveRow{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0;white-space:nowrap}
 .waveRow+.waveRow{border-top:1px solid #ffffff14;padding-top:5px;opacity:.68}
 .waveMark{display:flex;align-items:center;gap:2px;min-width:32px;color:#cfeaf3;font-size:13px}
-.foe{position:relative;display:inline-block;width:38px;height:34px}
+.foe{position:relative;display:inline-block;width:38px;height:34px;min-width:0}
+.waveRow .foe .emblem{max-width:100%;object-fit:contain}
+.waveRow .waveMark{flex:none}
+.waveRow:has(.foe:nth-of-type(6)){gap:1px}
+.waveRow:has(.foe:nth-of-type(6)) .foe{border-radius:5px;box-shadow:none}
 .foe .emblem{display:block;float:none;margin:0;width:34px;height:34px;transform:none}
 .foe i{position:absolute;right:0;bottom:-1px;font:800 13px system-ui;color:#fff;text-shadow:0 0 3px #04101b,0 0 3px #04101b,0 1px 2px #04101b}
 .foe.chief{border-radius:50%;box-shadow:inset 0 0 0 1.5px #e8bd62;width:36px;height:36px}
@@ -1145,10 +1149,6 @@ button:before{
 @container (max-height:860px){
  #game aside:has(#hint:not(:empty)) .waveRow+.waveRow{display:none}
 }
-@container (max-height:430px){
- #intel:has(.waveRow:first-child .foe:nth-of-type(6)) .waveRow+.waveRow{display:none}
-}
-
 /* Icon sentences in toasts and progression rows. */
 .toast{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;white-space:nowrap}
 .toast .emblem{display:block;float:none;width:28px;height:28px;margin:0;transform:none}
@@ -1168,3 +1168,60 @@ button:before{
 #perkAdvance{justify-content:center;min-width:84px}
 #veil #next{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px}
 #veil #next .ico,#expand .ico,#dismiss .ico,#reset .ico{width:24px;height:24px}
+
+/* A shared two-pane layout for the armory and field guide. */
+#home #shelfTitle,#home #notice.shopBalance{
+ display:flex;align-items:center;gap:7px;padding:0 4px;min-height:20px;margin:0;
+ font:850 clamp(14px,1.54cqw,20px)/1.15 system-ui;color:#d9f8fa
+}
+#home #shelfTitle .ico,#home #notice.shopBalance .ico{color:var(--aqua);width:19px;height:19px}
+#home #notice.shopBalance strong{display:flex;align-items:center;gap:7px;color:inherit}
+#home #shelfTitle b,#home #notice.shopBalance b{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:max(13px,.87em)}
+#home #shelfTitle b,.chip .i-akce,#home #shelfTitle b .ico,#weaponStars{color:#bbdafa}
+#home #weaponList .skillBalance{display:flex;gap:3px;width:100%;max-width:130px}
+.skillBalance i{flex:1;height:6px;border-radius:2px;background:linear-gradient(to right,var(--tone) var(--fill),#071724 var(--fill));box-shadow:0 1px #ffffff1c}
+#weaponRows button b .i-akce{width:15px;height:15px}
+#weaponList .classRank{font-size:13px;color:var(--tone);align-self:start;white-space:nowrap}
+#home #weaponList button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 3px 0 var(--tone),inset 0 0 20px #5abfc330}
+#home #grid.guide{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+#home #grid.guide button{
+ display:grid;grid-template-columns:32px 17% 1fr auto;grid-template-rows:1fr;
+ flex-direction:row;gap:6px;align-items:center;text-align:left;padding:4px 10px;
+ background:linear-gradient(120deg,#223f56,#122534);border-color:#456176
+}
+#home #grid.guide button.active{border-color:var(--classTone)!important;box-shadow:inset 3px 0 var(--classTone)}
+#home #grid.guide button>.gem{display:block;grid-row:auto;float:none;max-width:100%;width:clamp(44px,13cqh,96px);height:auto;max-height:100%;object-fit:contain;margin:0;align-self:center}
+#home #grid.guide button>span{align-self:center;font-size:clamp(14px,1.65cqw,21px);letter-spacing:-.03em}
+#home #grid.guide .unitRank{font-weight:900;text-align:center;color:var(--classTone)}
+#home #grid.guide button>small{display:flex;flex-wrap:nowrap;align-items:center;align-self:center;justify-content:flex-end;gap:12px;margin:0}
+#home #grid.guide .traits{flex-basis:auto;gap:6px}
+#home #grid.guide .duel .gem{display:block;width:34px;height:34px}
+@container (min-height:620px) and (min-width:940px){
+ #weaponList .classRank{align-self:center;font-size:16px}
+}
+@container (max-width:1020px){
+ #home #grid.guide button{grid-template-columns:23px 16% 1fr auto;padding:2px 6px;gap:5px}
+ #home #grid.guide button>small{gap:5px;font-size:13px}
+ #home #grid.guide .duel .gem{width:28px;height:28px}
+ #home #grid.guide .traits{gap:2px}
+}
+@container (max-width:760px){
+ #home #grid.guide button{grid-template-columns:18px 15% 1fr auto;gap:3px;padding-inline:4px}
+ #home #grid.guide .duel .gem{width:24px;height:24px}
+ #home #grid.guide .duel{gap:1px}
+ #home #grid.guide .traits{display:none}
+ #weaponList .classRank .ico{display:none}
+ #home #grid.guide button>span{font-size:13px}
+}
+@container (max-width:690px) or (max-height:355px){
+ #home #weaponRows button{grid-template-columns:135px 1fr 139px 56px}
+ #home #shelfTitle,#home #notice.shopBalance{min-height:17px;font-size:13px}
+ #home #shelfTitle .ico,#home #notice.shopBalance .ico{width:15px;height:15px}
+ #home #weaponList .skillBalance{gap:2px}
+}
+@container (max-height:300px){
+ #home #shelfTitle{display:none}
+ #home #shelfTitle:has(b){display:flex}
+}
+
+@container (max-height:280px){#home #weaponShelf{gap:1px}#home #weaponList{row-gap:2px}#home #shelfTitle{min-height:15px}}

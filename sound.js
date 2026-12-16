@@ -15,9 +15,9 @@ const cues={
  link0:[.19,.205,0,'link'],link1:[.2,.24,0,'link'],link2:[.2,.24,0,'link'],link3:[.18,.23,0,'link'],
  shield:[.345,.55,0,'ability'],jam:[.32,.55,0,'ability'],split:[.39,.4,0,'ability'],crash:[.44,.5,0,'ability']
 };
-// A unit group shares a footprint. Indices match unitsDB, including the three late bosses and Cirit.
+// A unit group shares a footprint. Indices match unitsDB, including the three commanders and Tabor.
 const movement=[
- [.135,1.46],[.105,2.52],[.123,2.06],[.14,2.32],[.13,1.31],[.123,2.1],
+ [.135,1.46],[.105,2.52],[.123,2.06],[.138,1.4],[.13,1.31],[.123,2.1],
  [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16],[.123,1.6]
 ];
 const instruments=['drum','rim','lute','reed'];

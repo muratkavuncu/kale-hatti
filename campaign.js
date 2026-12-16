@@ -1,6 +1,7 @@
 'use strict';
 // Interface icons share one 24 x 24 grid and inherit the surrounding text color.
 const glyphs={
+ akce:'M3 7a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 7v5a9 4 0 0 0 18 0V7M3 12v5a9 4 0 0 0 18 0v-5',
  power:'M12 2l2.5 6L21 6l-3 6 3 6-6.5-2L12 22l-2.5-6L3 18l3-6-3-6 6.5 2z',
  dps:'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 2-6 1-10z',
  radius:'M12 1v5M12 18v5M1 12h5M18 12h5M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z',
@@ -104,32 +105,40 @@ function roadDistance(x,y,points){
 // Formation letters are stable IDs, in unitsDB order.
 const formations='putcimofsybr';
 const fronts=[
- [7, 'p9 p11 u4p9 p10t3 u5p10t3 p12t4c', [0,1,2,3,4,7,10]],
- [8, 'p10 u4p7 p9t4 u7p8 p11t5 u6p9t4 u7p9t5c', [0,1,2,3,5,7,9,10]],
- [10,'p10 p8t3 u6p7 u4p8t3 p12c u9p8 p13t6 u8p9t5c'],
- [9, 'i4p6 i6p6 p10t3 u5i4p6 i8t5 p11t6c u7i6p7 i8p9t5c'],
- [10,'p10 i5p7 u6i7 p10t5 i7p7t3 u7p9c i9t7 u7i6p9 p11st4'],
- [9, 'u5p6 u8i4 i5p8t3 u9p7 u5i6t6 u10p8c i8p8t5 u10sp8t4'],
- [10,'p11 i6p6 p10m3 u6i8 i7p6m4 p12m6 u8p8t4 i8m6t6 p12sm6t5'],
- [9, 'i5p6 r6p6 p8m5 u5p8t3 i9p8 i7m6t5 p13t6c u8i8m6 i10sp7m6'],
- [11,'p11 u5p7 p10t4 m5t6 r8p8 u7i6m5 p11m6t3 i10p10c u9p8t6 p10sm7t7'],
- [10,'u6p5 u7i6 i9p6 u8p9 p10m6 u12i6 u7p9t5c r8m7t5 u10i8p6 u10yp9t6'],
- [11,'p11 p10o3 i8p7 u7p6o3 p10m4t3 i8o6t5 u8p9m4 i9p7o6c p10o7t6 i8so8t9'],
- [12,'u5p6 r6p7 u8p7 i5p8o4 p10m5t3 u9i7o4 i8p10t4 u10m7t5c p12o7t5 i10p8m7 u10yo8t8'],
- [11,'p11 p9m4 p10o5 u6p8t3 i8m6o4 p9m6t5 p10so6t5 u8m7o7 r7p8o8 m9o8t8 p10ym8t8'],
- [12,'i6p5 u7p7 i9p6 p11t6 i8m5o6 u9p7m4 r7p8t6c u8i8o7 p12m7t5 i10sp9o6 u10o9t7 p12bt8m6'],
- [11,'f4p7 u7p7 f5i9 p11m6 f7p8t4 i10p10 u8f7m7 f8p9o6 i9ym8t7 u10f8t8 f9bp10t7'],
- [12,'u6p6 f6p7 u8r6 f7p10 i9m6t4 u9f7o5 f8p9m5c i10p8o6 u10f8t6 p12so7m6 f10i10m6 u10yf9t8'],
- [13,'p12 i6p8 p10t6 p10m7 r7p7o5 u7m7t7 i9p9t5c p12m6o6 i10so8t7 p11m8t7 u9i9o9 p12bm8t8'],
- [12,'p12 i6p8 u7p9 i9p9 f6p9t4 p11m6t4 u9i8o6 f9p8m7 r9p8t7c u9yo8t9 f10i9m8 p12m8o8 i11bp10t8'],
- [13,'i6p6 p10m4 u8p8 p10o8 r8m6t5 f8p8o6 p10sm7t6 u9f8m7 i10p9o7 p11yo8t8 f9m9t9 u10i10o8 p12bm8t9 i11p10m8c'],
- [14,'p12 u7p8 i9p8 p11m7 u8p8t5 f8i8o6 p11sm7t6 u9m8t8 r9p9o7 f9ym9t9 p12o9t7 u10f9m9 i11bo9t9 p12m9t9c f8sp8yo7bt7']
+ [7, 'p9 p11 u11 p14 p13t3 p15s', [0,1,2,3,4,7,10]],
+ [8, 'p10 u12 p13 u16 u10p7 t8 u13p6s', [0,1,2,3,5,7,9,10]],
+ [10,'p10 t6 u13 p15 t8 p18 t9 p11t6s'],
+ [9, 'i10 i12 p14 i16 t9 i19 i13p7 i14t6s'],
+ [10,'p10 i12 p14 t8 i18 p18 c12 i13p10 p16t6s'],
+ [9, 'u11 u13 p14 t8 u20 i16 u22 u16t5s'],
+ [10,'p11 i12 p10m4 p15 m7 t9 p14m5 m9 p10m6s'],
+ [9, 'i11 r12 p13 t8 r17 m9 r20 i10r12 r16m6s'],
+ [11,'p11 u12 t7 m7 r16 t9 p13t5 t11 u12t8 t10m6s'],
+ [10,'u11 i13 u16 p17 i19 u20 u14p8 r11m6 i24 u17t6y'],
+ [11,'p11 u10 i15 o9 m8 o12 p16o5 o13 i11o8 o10t5s'],
+ [12,'p11 r13 u15 c13 m9 c16 p14t6 c18 r13c9 o12m6 c15t6y'],
+ [11,'p11 m7 o10 r15 m9 t11 p12m7 m12 o11t6 m10t6 m10t7y'],
+ [12,'i11 u14 i15 p17 t10 i22 r12c8 i23 m11 i15o8 u14t7 i14m7b'],
+ [11,'f10 u14 f13 m9 f16 i20 u12f9 f19 o12t6 f14t7 f14c8b'],
+ [12,'u12 f12 r14 u18 m9 u23 f14m5 o14 u16f8 f15o7 i15m8 u16f10y'],
+ [13,'p12 i14 t8 c15 r13m5 m10 p14t6 c20 t12 p14m8 o14c9 c15t7b'],
+ [12,'p12 i14 u16 i18 f17 t10 u15o7 f20 r15t7 c14o8 f14m8 m10o9 p16t8b'],
+ [13,'i12 m7 u16 o12 r12t5 f13o7 m11 u14f8 o16 p15t8 f14t8 o12m8 m10t9 i16c12b'],
+ [14,'p12 u15 i17 m9 u14t5 f14o7 c19 m12 r16t7 f14m9 o13t8 u17f11 c15t9 m11t9 c14t8syb']
 ].map(([slots,script,indices])=>({
  slots,indices,waves:script.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
   ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat())
 }));
-const boss=k=>k===3||k===8||k===9||k===10;
-const airborne=k=>k===1||k===7;
+// Stable save IDs, ordered by rank within each branch of the field guide.
+const unitClasses=[
+ ['Piyade','group',[0,4,3],'#a2dc95'],
+ ['Araçlar','shield',[11,5,2],'#8dc7ef'],
+ ['Hava','air',[1,7,6],'#bfadff'],
+ ['Komutanlar','strong',[8,9,10],'#efb599']
+];
+const infantry=k=>unitClasses[0][2].includes(k);
+const airborne=k=>unitClasses[2][2].includes(k);
+const boss=k=>unitClasses[3][2].includes(k);
 const armored=k=>k===2||k===5||k===8;
 const usesClassic=r=>r?.pads?.length===12&&r.contentVersion!==3;
 function expandMaps(maps){
@@ -166,10 +175,10 @@ const unitsDB=[
  ['Lejyoner',1,68,1,7,16,18,10,'Kalabalık gruplar hâlinde ilerler. Fatih alan hasarı verir.'],
  ['Nieuport',.7,114,1,6,17,18,11,'Hızlıdır. Alan hasarından kaçar.'],
  ['Katafrakt',2.1,48,2,12,21,16,11,'Zırhını Fatih deler.'],
- ['Diyojen',6,40,5,45,29,16,12,'Kaleye ulaşırsa 5 can götürür.'],
- ['Stradiot',.78,89,1,8,15,15,10,'Her üç saniyede bir kısa bir hız patlaması yapar.'],
+ ['Kızıl Er',1.35,76,2,10,18,0,0,'Dayanıklı piyade. Kaleye ulaşırsa 2 can götürür.'],
+ ['Stradiot',.88,89,1,8,15,15,10,'Her üç saniyede bir kısa bir hız patlaması yapar.'],
  ['Varyag',1.55,55,2,13,22,15,11,'Canının %35’i kadar ek kalkanla başlar.'],
- ['Hospitalier',1.45,59,2,14,20,15,12,'Hasar aldıktan sonra saniyede azami canının %3’ünü yeniler.'],
+ ['Zeplin',1.45,59,2,14,20,15,12,'Hasar aldıktan sonra saniyede azami canının %3’ünü yeniler.'],
  ['Sopwith',1.08,103,2,11,19,17,11,'Tuna yavaşlatamaz. Altay durdurur.'],
  ['Konstantin',5,46,4,42,29,16,12,'Yakınındaki birliklere kalkan verir.'],
  ['Doria',5.4,52,4,44,29,16,12,'Yakındaki bir kuleyi 2 sn susturur.'],
@@ -178,8 +187,8 @@ const unitsDB=[
 ];
 // Icon and value pairs in unitsDB order. The full sentence stays in the accessible label.
 const unitTraits=[
- [['group','']],[['air','']],[['shield','']],[['strong',''],['heart','−5']],
- [['rate','3 sn']],[['shield','%35']],[['repair','%3']],[['air',''],['chill','✕']],
+ [['group','']],[['air','']],[['shield','']],[['group',''],['heart','−2']],
+ [['rate','3 sn']],[['shield','%35']],[['air',''],['repair','%3']],[['air',''],['chill','✕']],
  [['strong',''],['shield','+']],[['strong',''],['mute','2 sn']],[['strong',''],['split','2']],[['turn','%35']]
 ];
 function unitBrief(i){
@@ -351,7 +360,7 @@ const weaponTrees=[
 // A family earns its own pool. Points are independent of the 60 general stars.
 // Numeric tokens in old saves still grant the exact bonus originally chosen.
 const weaponKey='kh-weapon-stats-v2';
-const weaponCapacity=stars=>Math.min(12,1+Math.floor(stars/5));
+const legacyCapacity=stars=>Math.min(12,1+Math.floor(stars/5));
 const statLabels={power:'Hasar',radius:'Menzil',rate:'Atış hızı',burst:'Seri aralığı',chill:'Yavaşlatma',blast:'Patlama yarıçapı',flight:'Roket hızı'};
 const statSteps=[
  {power:1,radius:5,rate:4,burst:6},
@@ -377,22 +386,58 @@ function validPicks(k,row,limit,battle=false){
  }
  return picks
 }
+const armoryKey='kh-armory-v1',prices=[60,100,150];
+const rewardFor=(id,stars)=>45+id*2+5*stars;
+let akce=0,invested=[0,0,0,0];
+// Keep purchases, refundable spend and cash in one atomic save. Legacy bonuses carry no cash value.
+function commitArmory(balance,picks=weaponPicks,spent=invested){
+ if(!Number.isSafeInteger(balance)||balance<0)return false;
+ try{localStorage.setItem(armoryKey,JSON.stringify({balance,picks,spent}))}catch{return false}
+ akce=balance;weaponPicks=picks;invested=spent;return true
+}
 function loadWeaponPicks(){
  let saved;
+ try{
+  const data=JSON.parse(localStorage.getItem(armoryKey));
+  if(data&&Number.isSafeInteger(data.balance)&&data.balance>=0&&Array.isArray(data.picks)){
+   akce=data.balance;
+   const picks=weaponTrees.map((_,k)=>validPicks(k,data.picks[k],12));
+   invested=picks.map((row,k)=>{
+    const spent=data.spent?.[k];
+    return Number.isSafeInteger(spent)&&spent>0&&spent<=row.length*150?spent:0
+   });
+   return picks
+  }
+ }catch{}
+ akce=0;invested=[0,0,0,0];
  try{saved=JSON.parse(localStorage.getItem(weaponKey)??localStorage.getItem('kh-weapon-trees-v1'))}catch{}
- const cap=weaponCapacity(starsTotal());
+ const cap=legacyCapacity(starsTotal());
  return weaponTrees.map((_,k)=>validPicks(k,Array.isArray(saved)&&saved[k],cap))
 }
 let weaponPicks=weaponTrees.map(()=>[]);
 function syncWeaponCard(k){
  const b=$('weaponList').children[k],name=types[k][0],color=towerLights[k];
- const left=weaponCapacity(starsTotal())-weaponPicks[k].length;
+ const picks=weaponPicks[k];
  b.style.setProperty?.('--tone',color);
- b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+
-  (weaponPicks[k].length===12?icon('check'):icon('point')+left)+'</span>';
- b.setAttribute('aria-label',name+' gelişimi · '+left+' puan')
+ const paths=Object.keys(statSteps[k]).map(key=>'<i style="--fill:'+statCount(k,picks,key,false)*100/3+'%"></i>').join('');
+ b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+paths+'</span>';
+ b.setAttribute('aria-label',name+' gelişimi · '+picks.length+'/12')
+}
+function legacyCount(k,picks){
+ // Only purchased steps are undone. Start with the last investment.
+ let n=picks.length,budget=invested[k];
+ while(n&&budget>0){
+  const key=statKey(k,picks[n-1],n-1,false);
+  budget-=prices[statCount(k,picks.slice(0,n-1),key,false)];
+  n--
+ }
+ return n
+}
+function armoryHeading(){
+ $('shelfTitle').innerHTML=icon('up')+'Silahlar <b>'+icon('akce')+akce+' Akçe</b>'
 }
 function renderWeapons(){
+ armoryHeading();
  const list=$('weaponList');
  list.replaceChildren();
  types.forEach((_,k)=>{
@@ -414,7 +459,7 @@ function statValue(s,key){
 // Both sheets preview the actual resulting stats, including previously earned bonuses.
 function statPanel(k,pad=null){
  const battle=!!pad,picks=battle?pad.picks||[]:weaponPicks[k];
- const cap=battle?pad.level:weaponCapacity(starsTotal()),left=cap-picks.length;
+ const left=battle?pad.level-picks.length:akce;
  const box=$(battle?'branchRows':'weaponRows'),points=$(battle?'treePoints':'weaponStars');
  const reset=$(battle?'treeReset':'weaponReset');
  const preview=list=>battle?stats({...pad,picks:list}):stats({type:k,level:1},list,true);
@@ -437,42 +482,48 @@ function statPanel(k,pad=null){
    pad.picks=list;panel();hud();save()
   }else{
    const updated=weaponPicks.map((row,i)=>i===k?list:row);
-   try{localStorage.setItem(weaponKey,JSON.stringify(updated))}
-   catch{$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
-   weaponPicks=updated;syncWeaponCard(k)
+   const cost=key?prices[statCount(k,picks,key,false)]:-invested[k];
+   if(weaponPicks[k]!==picks||!Number.isFinite(cost)||cost>akce)return;
+   const spent=invested.map((n,i)=>i===k?n+cost:n);
+   if(!commitArmory(akce-cost,updated,spent)){$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
+   syncWeaponCard(k);armoryHeading();updateBrief()
   }
   statPanel(k,pad);
   effect(key?'perk':'switch');
   glint(points,types[k][1])
  }
- points.innerHTML=icon('point')+left;points.setAttribute('aria-label',left+' puan');
- reset.disabled=!picks.length;
- reset.onclick=()=>{if(picks.length)apply([])};
+ points.innerHTML=icon(battle?'point':'akce')+left;points.setAttribute('aria-label',left+(battle?' puan':' Akçe'));
+ if(!battle){
+  $('weaponTip').textContent='';
+  reset.title=invested[k]+' Akçe geri al';reset.setAttribute('aria-label',reset.title)
+ }
+ reset.disabled=battle?!picks.length:!invested[k];
+ reset.onclick=()=>{if(!reset.disabled)apply(battle?[]:picks.slice(0,legacyCount(k,picks)))};
  box.replaceChildren();
  for(const key of keys){
   const count=statCount(k,picks,key,battle),max=count===3;
   const row=document.createElement('button'),next=picks.concat(key);
   const after=max?'':statValue(preview(next),key);
-  const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&left?'available':'')+'"></i>').join('');
-  row.disabled=!left||max;
+  const price=battle?1:prices[count],available=!max&&left>=price;
+  const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&available?'available':'')+'"></i>').join('');
+  row.disabled=!available;
   if(max)row.className='complete';
   row.innerHTML='<strong>'+icon(key)+'<span>'+statLabels[key]+'</span></strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
-    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):icon('up')+'1'+icon('point'))+'</b>';
-  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', 1 puan'));
+    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):battle?icon('up')+'1'+icon('point'):price+icon('akce'))+'</b>';
+  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', '+price+(battle?' puan':' Akçe')));
   row.onclick=()=>{if(!row.disabled)apply(next,key)};
   box.append(row)
  }
 }
 function openWeaponTree(k){
- const dialog=$('weaponTree'),total=starsTotal();
+ const dialog=$('weaponTree');
  $('weaponTitle').textContent=types[k][0];
- $('weaponTip').innerHTML=total>=55?'':icon('point')+total+' / '+(weaponCapacity(total)*5)+' ★';
  statPanel(k);effect('page');dialog.showModal()
 }
 function showBalance(left){
  const balance=$('notice');
  balance.className='shopBalance';
- balance.innerHTML='<strong><b>'+left+' ★</b></strong>';
+ balance.innerHTML='<strong>'+icon('shield')+'Genel</strong><b>'+left+' ★</b>';
  balance.setAttribute('aria-label',left+' yıldız kullanılabilir, '+starsUsed()+' yıldız harcandı')
 }
 function buy(i){
@@ -500,12 +551,23 @@ function lastUnlocked(){
  const first=maps.findIndex((_,i)=>!best(i));
  return first<0?maps.length-1:first
 }
+// Cleared fronts and existing runs can always be replayed or resumed.
+const requiredSteps=[0,0,0,0,0,0,0,0,0,0,0,12,13,14,15,16,17,19,21,23];
+const learned=()=>weaponPicks.reduce((n,row)=>n+row.length,0);
+function needsTraining(id){
+ if(!requiredSteps[id]||best(id)||learned()>=requiredSteps[id])return false;
+ const run=readRun(id);
+ return !run?.pads?.length
+}
+function trainingLabel(id){
+ return 'Silah '+learned()+'/'+requiredSteps[id]
+}
 function syncStageOptions(){
  const limit=lastUnlocked();
  for(const [i,option] of Array.from($('map').options||[]).entries()){
-  option.disabled=i>limit;
+  option.disabled=i>limit||needsTraining(i);
   const compact=typeof window!=='undefined'&&Math.max(innerWidth,innerHeight)<=660;
-   option.textContent=(i>limit?'🔒 ':'')+(compact?maps[i][0]:(i+1)+' · '+maps[i][0]);
+   option.textContent=(option.disabled?'🔒 ':'')+(compact?maps[i][0]:(i+1)+' · '+maps[i][0]);
    option.title=frontLabel(i)
  }
  return limit
@@ -523,6 +585,7 @@ function goHome(){
 }
 function enter(i){
  if(!maps[i]||i>lastUnlocked())return;
+ if(needsTraining(i)){picked=i;page=1;effect('page');renderMenu();return}
  home=false;$('home').hidden=true;$('game').hidden=false;
  $('map').value=i;openMap();effect('start');animateUI(field,[{opacity:.55,filter:'brightness(1.3)'},{opacity:1,filter:'none'}],380)
 }
@@ -532,21 +595,53 @@ function routeMark(i){
  return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 1080 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
 }
 function syncWallet(left){
- $('wallet').textContent=left+' ★';
- $('wallet').setAttribute('aria-label',left+' yıldız kullanılabilir, '+starsUsed()+' yıldız harcandı')
+ $('wallet').innerHTML=left+' ★　'+chip('akce',akce);
+ $('wallet').setAttribute('aria-label',akce+' Akçe, '+left+' yıldız kullanılabilir, '+starsUsed()+' yıldız harcandı')
 }
 function updateBrief(){
  const run=readRun(picked),resume=run&&(run.wave||run.pads?.some?.(p=>p.type>=0));
- $('launch').textContent=resume?'Devam':'Savun';
+ const locked=needsTraining(picked);
+ $('launch').textContent=locked?trainingLabel(picked):resume?'Devam':'Savun';
+ $('launch').setAttribute('aria-label',locked?'Silah geliştirmeleri '+learned()+' / '+requiredSteps[picked]:$('launch').textContent);
  const count=usesClassic(run)?10:fronts[picked].waves.length;
- const slots=usesClassic(run)?12:fronts[picked].slots,money=resume?run.coins:225+20*levels[0];
+ const bounty=rewardFor(picked,3),money=resume?run.coins:225+20*levels[0];
  const waves=resume?run.wave+'/'+count:count;
- $('details').innerHTML=chip('wave',waves)+(resume?chip('heart',run.hp):chip('slot',slots))+chip('coin',money);
- $('details').setAttribute('aria-label',waves+' dalga, '+(resume?run.hp+' can':slots+' kule yeri')+', '+money+' altın')
+ $('details').innerHTML=chip('wave',waves)+(resume?chip('heart',run.hp):chip('akce','+'+bounty))+chip('coin',money);
+ $('details').setAttribute('aria-label',waves+' dalga, '+(resume?run.hp+' can':'En fazla '+bounty+' Akçe')+', '+money+' altın')
 }
 function frontLabel(i){
  const {place,year,caption}=chronicle[i];
  return place+' · '+year+' · '+caption
+}
+let guideClass=0;
+function renderGuide(item){
+ const list=$('weaponList');
+ list.replaceChildren();
+ $('shelfTitle').innerHTML=icon('group')+'Birlikler';
+ unitClasses.forEach(([name,glyph,members,color],index)=>{
+  const b=document.createElement('button');
+  b.style.setProperty?.('--tone',color);
+  b.innerHTML=emblem(members[0],true)+'<span class="familyName">'+name+'</span><span class="classRank">'+icon(glyph)+' I · II · III</span>';
+  b.setAttribute('aria-pressed',String(index===guideClass));
+  b.onclick=()=>{guideClass=index;effect('page');renderMenu()};
+  list.append(b)
+ });
+ const [label,glyph,members,tone]=unitClasses[guideClass];
+ const grid=$('grid');
+ grid.style.setProperty?.('--classTone',tone);
+ grid.setAttribute('aria-label',label);
+ members.forEach((i,index)=>{
+  const [name,,,damage,bounty,,,,desc]=unitsDB[i];
+  const tip='+%15 '+types[matchup.findIndex(row=>row[i]>0)][0]+' · −%15 '+types[matchup.findIndex(row=>row[i]<0)][0];
+  const rank=rankName[index+1];
+  const card=item('<span class="unitRank">'+rank+'</span>'+emblem(i,true)+'<span class="unitName">'+name+'</span><small>'+unitBrief(i)+'</small>',()=>{
+   for(const b of grid.children)b.className=b===card?'active':'';
+   movementSound(i,480,true);
+   glint(card)
+  });
+  card.title=desc;
+  card.setAttribute('aria-label',label+' '+rank+' · '+name+' · '+desc+' · '+damage+' can · '+bounty+' altın · '+tip)
+ })
 }
 function renderMenu(){
  let total=starsTotal(),left=total-starsUsed(),cleared=maps.filter((_,i)=>best(i)).length;
@@ -559,8 +654,8 @@ function renderMenu(){
  $('episode').textContent=String(picked+1).padStart(2,'0')+' · '+chronicle[picked].caption;
  updateBrief();
  $('wallet').hidden=page===1;
- $('preview').hidden=page===1;
- $('weaponShelf').hidden=page!==1;
+ $('preview').hidden=page!==0;
+ $('weaponShelf').hidden=page===0;
  if(page===1)showBalance(left);
  else{$('notice').className='';$('notice').textContent=''}
  for(let i=0;i<3;i++){const tab=$('tab'+i);tab.className=i===page?'active':'';tab.setAttribute('aria-pressed',String(i===page))}
@@ -583,44 +678,34 @@ function renderMenu(){
   el.style.setProperty?.('--tone',scenes[i][3]);el.style.setProperty?.('--tint',scenes[i][3]+'21');el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.title=frontLabel(i);el.setAttribute('aria-label',(i+1)+' '+el.title+' · '+n+' yıldız')
  });
  if(page===1)perks.forEach((_,i)=>syncPerk(item(perkContent(i),()=>openPerk(i)),i,left));
- if(page===2)unitsDB.forEach(([name,,,,,,,,desc],i)=>{
-  const tip='+%15 '+types[matchup.findIndex(row=>row[i]>0)][0]+' · −%15 '+types[matchup.findIndex(row=>row[i]<0)][0];
-  const role=(boss(i)?'Komutan · ':'')+(airborne(i)?'Hava':armored(i)?'Zırhlı':'Kara');
-  const card=item(emblem(i,true)+'<span>'+name+'</span><small>'+unitBrief(i)+'</small>',()=>{
-   const compact=Math.min(innerWidth,innerHeight)<=680||Math.max(innerWidth,innerHeight)<=1050;
-   $('notice').innerHTML=compact?unitBrief(i):'';
-   movementSound(i,480,true);
-   for(const b of grid.children)b.className=b===card?'active':'';
-   glint(card);glint($('notice'))
-  });
-  if(boss(i))card.style.borderColor='#b3935c';
-  card.title=desc;
-  card.setAttribute('aria-label',name+' · '+role+' · '+desc+' · Alınan hasar '+tip)
- });
- if(page===1)renderWeapons();else preview(picked)
+ if(page===2)renderGuide(item);
+ else{
+  grid.setAttribute('aria-label',page?'Genel':'Cepheler');
+  if(page===1)renderWeapons();else preview(picked)
+ }
 }
 function preview(i){
  // Use the actual battlefield at reduced resolution, without mutating the saved run.
  const canvas=$('preview'),p=canvas.getContext('2d');
- const prior={map,path,pads,length,back,resources,classicRun};
+ const prior={map,path,pads,length,back,resources,classicRun,buildCells};
  prepare(i,usesClassic(readRun(i)));terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
  const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
  paintRunLighting(r);
  entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);
- pads.forEach(({x,y},id)=>{
+ savedSites(r).forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
-   paintTower(k,r.pads[id].level,x,y,r.pads[id].angle);return
+   c.save();c.translate(x,y);c.scale(.76,.76);paintTower(k,r.pads[id].level,0,0,r.pads[id].angle);c.restore();return
   }
-  oval(x,y,30,30,'#10222acc');tile(13,12,x,y,45)
+  oval(x,y,22,22,'#10222acc');tile(13,12,x,y,34)
  });
- p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun}=prior)
+ p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun,buildCells}=prior)
 }
 function setupMenu(){
  weaponPicks=loadWeaponPicks();
  $('homeBtn').onclick=goHome;
- $('launch').onclick=()=>enter(picked);
+ $('launch').onclick=()=>{if(needsTraining(picked)&&page===1){page=0;renderMenu();return}enter(picked)};
  $('menuSound').onclick=toggleAudio;
  for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{page=i;effect('page');renderMenu();cascade($('grid'))};
  goHome()

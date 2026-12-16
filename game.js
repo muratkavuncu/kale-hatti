@@ -6,6 +6,18 @@ const maps=[
 [chronicle[2].place,[[-25,112],[608,112],[608,302],[140,302],[140,498],[915,498]],[[123,193],[275,221],[410,187],[520,215],[693,157],[697,282],[65,350],[221,400],[363,380],[510,413],[654,380],[795,405]],'#498282','#28485d']
 ];
 expandMaps(maps);
+// Coordinates before changing the approach are also the anchors for older saves.
+const previousRoads=maps.map(([,points])=>points);
+const fromRight=new Set([2,5,7,10,13,16,19]);
+const topOrBottom={3:[80,-25],6:[100,625],11:[80,-25],15:[80,625],17:[90,-25],18:[90,625]};
+const verticalExit={3:[860,554],11:[870,46],18:[860,554]};
+maps.forEach((m,id)=>{
+ const n=id+1,road=m[1].map(([x,y])=>[fromRight.has(n)?960-x:x,y]);
+ const start=topOrBottom[n],exit=verticalExit[n];
+ if(start)road.splice(0,1,start,[start[0],road[0][1]]);
+ if(exit)road.splice(-1,1,[exit[0],road.at(-1)[1]],exit);
+ m[1]=road
+});
 const icons=[[19,10],[19,8],[20,10],[21,8]];
 const types=[
 // name, color, cost, damage, delay, radius, description
@@ -33,7 +45,7 @@ const entries = {
 function branch(id){
  const entry=entries[id+1];
  if(!entry)return null;
- const [[sx,sy],[x,y]]=maps[id][1], [u,v]=entry;
+ const [[sx,sy],[x,y]]=maps[id][1], [ex,v]=entry,u=fromRight.has(id+1)?960-ex:ex;
  const joinY=u===x?y:v,join=Math.abs(x-sx)+Math.abs(joinY-y);
  const span=Math.hypot(x-u,joinY-v);
  return {u,v,x,y:joinY,join,span,offset:join-span,line:[[u,v],[x,joinY]]}
@@ -68,7 +80,8 @@ function entrySigns(lane){
  if(!fork||(lane!==0&&lane!==1))return;
  const p=routePoint((lane?fork.offset:0)+49,lane);
  c.save();c.translate(p.x,p.y);
- if(lane&&fork.u===fork.x)c.rotate(Math.PI/2);
+ const ahead=routePoint((lane?fork.offset:0)+50,lane);
+ c.rotate(Math.atan2(ahead.y-p.y,ahead.x-p.x));
  for(const x of [-10,2]){
   poly('#412a29',x-4,-16,x+3,-16,x+14,0,x+3,16,x-4,16,x+5,0);
   poly('#ffdb58',x,-13,x+2,-13,x+11,0,x+2,13,x,13,x+8,0)
@@ -81,7 +94,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,contentVersion:classicRun?2:3,waveTime,pads,links:links.map(l=>[pads.indexOf(l.a),pads.indexOf(l.b)]),coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,unitVersion:2,contentVersion:classicRun?2:3,waveTime,pads,links:links.map(l=>[pads.indexOf(l.a),pads.indexOf(l.b)]),coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -90,6 +103,22 @@ function save(){
 }
 // Migrate the previous road layout once, retaining purchases and progress after the fork.
 function adaptRoad(run){
+ const prior=padLayout(map,classicRun);
+ if(run?.unitVersion===2&&run.contentVersion)return run;
+ if(run?.pads?.length===prior.length&&prior.every(([x,y],i)=>run.pads[i]?.x===x&&run.pads[i].y===y)){
+  for(const shot of Array.isArray(run.flights)?run.flights:[]){
+   const i=prior.findIndex(([x,y])=>shot?.fromX===x&&shot.fromY===y);
+   if(i>=0){shot.fromX=pads[i].x;shot.fromY=pads[i].y}
+  }
+  run.pads.forEach((p,i)=>{p.x=pads[i].x;p.y=pads[i].y});
+  const previous=previousRoads[map];
+  const span=previous.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-previous[i][0],y-previous[i][1]),0);
+  for(const e of Array.isArray(run.enemies)?run.enemies:[]){
+   if(!Number.isFinite(e?.d))continue;
+   e.d*=length/span;Object.assign(e,routePoint(e.d,e.lane))
+  }
+  return run
+ }
  const oldLength={2:2686,3:2224,6:2424,8:2413,10:2854,11:2266,13:2968,16:2386,17:2945,19:2669}[map];
  if(!oldLength||!Array.isArray(run?.pads)||run.pads.length!==pads.length||
     !run.pads.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y))||
@@ -120,13 +149,19 @@ function adaptRoad(run){
 function restore(){
  try{
   const r=adaptRoad(JSON.parse(localStorage.getItem(slot())));
-  if(!r||r.map!==map||r.pads.length!==pads.length)return;
+  if(!r||r.map!==map||!Array.isArray(r.pads))return;
+  const sites=savedSites(r);if(r.pads.length!==sites.length)return;
   const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
   if(!valid(r.hp,15)||!r.hp||!valid(r.wave,waveCount())||!valid(r.coins,100000)||!valid(r.speed,3)||!r.speed||
     typeof r.active!=='boolean'||(!r.active&&r.wave===waveCount())||![r.timer,r.cool,r.freeze].every(Number.isFinite)||
     !r.queue.every(k=>valid(k,unitsDB.length-1))||!r.enemies.every(e=>valid(e.k,unitsDB.length-1)&&[e.x,e.y,e.h,e.max,e.v,e.d,e.slow].every(Number.isFinite))||
-    !r.pads.every((p,i)=>p.x===pads[i].x&&p.y===pads[i].y&&(p.type===-1||valid(p.type,3)&&valid(p.level,3)&&p.level>0&&[p.spent,p.delay,p.angle].every(Number.isFinite))))return;
+    !r.pads.every((p,i)=>p.x===sites[i].x&&p.y===sites[i].y&&(p.type===-1||valid(p.type,3)&&valid(p.level,3)&&p.level>0&&[p.spent,p.delay,p.angle].every(Number.isFinite))))return;
   ({pads,coins,hp,wave,enemies,queue,timer,active,speed,freeze,cool}=r);
+  // Old ID 3 was the retired commander. Preserve progress and in-flight targets.
+  if(!r.unitVersion){
+   queue=queue.map(k=>k===3?8:k);
+   for(const e of enemies)if(e.k===3)e.k=8
+  }
   gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);waveTime=Number.isFinite(r.waveTime)?r.waveTime:0;
   for(const e of enemies)delete e.flash;
@@ -214,22 +249,61 @@ function teachWave(lane){
 }
 let classicRun=false,waveTime=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
+// Place objects on a 16 by 10 board, keeping the original slot order for saves.
+const cellSize=60;
+const cellCenters=Array.from({length:16*10},(_,i)=>({x:(i%16+.5)*cellSize,y:(Math.floor(i/16)+.5)*cellSize}));
+const boards=new Map();
+let buildCells=[];
+function vacant(p){
+ return !resources.some(r=>r.h>0&&r.x===p.x&&r.y===p.y)
+}
+function savedSites(run){
+ const sites=pads.slice();
+ if(!Array.isArray(run?.pads)||run.pads.length>sites.length+buildCells.length)return sites;
+ for(const p of run.pads.slice(sites.length)){
+  const cell=buildCells.find(q=>q.x===p?.x&&q.y===p?.y);
+  if(!cell||sites.some(q=>q.x===cell.x&&q.y===cell.y))break;
+  const chest=resources.findIndex(r=>r.x===p.x&&r.y===p.y);
+  if(chest>=0&&run.resources?.[chest]!==0)break;
+  sites.push({...cell,type:-1})
+ }
+ return sites
+}
+function padLayout(id,classic){
+ const positions=maps[id][2],{slots,indices}=fronts[id];
+ return classic?positions.slice(0,12):indices?indices.map(i=>positions[i]):positions.slice(0,slots)
+}
+function boardPads(id,classic){
+ const key=id+':'+classic;
+ if(!boards.has(key)){
+  const candidates=cellCenters.filter(({x,y})=>x>=30&&x<=930&&y>=30&&y<=570&&dist({x,y},{x:maps[id][1].at(-1)[0],y:maps[id][1].at(-1)[1]})>=88&&
+   roadDistance(x,y,maps[id][1])>=66&&(!forks[id]||roadDistance(x,y,forks[id].line)>=66));
+  const result=[];
+  for(const [x,y] of padLayout(id,classic)){
+   const anchor={x:fromRight.has(id+1)?960-x:x,y};
+   const best=candidates.filter(q=>result.every(p=>dist(p,q)>=80)).sort((a,b)=>dist(a,anchor)-dist(b,anchor))[0];
+   if(!best)throw Error('Kule alanı eksik '+id);
+   result.push(best)
+  }
+  boards.set(key,result)
+ }
+ return boards.get(key).map(({x,y})=>({x,y,type:-1}))
+}
 function prepare(id,classic=false){
  classicRun=classic;
  map=id;path=maps[map][1].map(([x,y])=>({x,y}));
- const positions=maps[id][2],{slots,indices}=fronts[id];
- const layout=classic?positions.slice(0,12):indices?indices.map(i=>positions[i]):positions.slice(0,slots);
- pads=layout.map(([x,y])=>({x,y,type:-1}));
+ pads=boardPads(id,classic);
  length=path.slice(1).reduce((n,b,i)=>n+dist(b,path[i]),0);
  }
 let waveScale;
 // Per-stage pressure at a reference path of 2100. Split gates share the distance correction.
 const pressure=[0.758,0.815,0.947,1.053,1.146,1.084,1.173,1.079,1.37,1.09,1.249,1.277,1.242,1.142,1.141,1.318,1.377,1.371,1.43,2.024];
 // New formations include armor, bosses and hazards. Keep old pressure on saved runs.
-const formationScale=[1,1,1,.92,.79,.94,1,.925,.84,.98,.79,.97,.86,1,.95,.74,1,.73,.81,.69];
+const formationScale=[1,1,1,.92,.79,.94,.94,.925,.84,.95,.79,.97,.86,1,.95,.74,1,.73,.81,.67];
+const campaignPressure=[1,1,.98,1.03,1.02,.91,1.08,1.15,1.2,1.17,1,1.21,1.27,1.39,1.48,1.5,1.43,1.51,1.54,1.15];
 function routeDifficulty(){
  const route=length-(forks[map]?.offset||0)/2;
- return Math.round(100*pressure[map]*(classicRun?1:formationScale[map])*route/2100)/100
+ return Math.round(100*pressure[map]*(classicRun?1:formationScale[map]*campaignPressure[map])*route/2100)/100
 }
 function start(classic=false){
  quietVoices('all');
@@ -249,9 +323,13 @@ function best(id=map){
  return Math.max(sessionStars[id]||0,[1,2,3].includes(n)?n:0)
 }
 function finish(win){
+ if(over)return;
+ let payout=0;
  over=true;active=false;let stars=win?1+(hp>=8)+(hp===15):0;
  const gained=Math.max(0,stars-best());
  if(win&&!demo){
+  payout=rewardFor(map,stars);
+  if(!commitArmory(akce+payout))payout=-1;
   sessionStars[map]=Math.max(best(),stars);
   try{localStorage.setItem('kale-v1-'+map,sessionStars[map])}catch{}
   syncStageOptions()
@@ -259,9 +337,10 @@ function finish(win){
  $('title').textContent=win?'Cephe korundu!':'Kale düştü';
  if(!win)$('score').innerHTML=chip('wave',wave+'/'+waveCount());
  if(win){
-  $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')
+  $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
  }
  if(!win)setIcon($('next'),'retry','Tekrar oyna');
+ else if(needsTraining(map+1))setIcon($('next'),'up','Silah yükseltmeleri',trainingLabel(map+1));
  else if(map<maps.length-1)setIcon($('next'),'play','Sonraki cephe, '+maps[map+1][0],maps[map+1][0]);
  else setIcon($('next'),'home','Ana menü');
  quietVoices('end');effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
@@ -500,6 +579,7 @@ function panel(){
  if(coins<cost){effect('deny');return receipt((cost-coins)+' altın daha gerekiyor.',1550,coinShort(cost-coins))}
  if(p){
   if(closedPad(p)){effect('deny');return receipt('Lav soğuyunca kurabilirsin',1550,icon('dps')+icon('slot')+icon('no'))}
+  if(!pads.includes(p))pads.push(p);
   coins-=cost;nightMask=null;
   Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});
   pulse(p.x,p.y,types[i][1],'',50);effect('build',p.x);
@@ -535,21 +615,22 @@ field.onclick=e=>{
  if(over)return;
  const r=gameBox(field),point=gamePoint(e);
  const q={x:(point.x-r.left)*960/r.width,y:(point.y-r.top)*600/r.height};
- // Use screen pixels for touch padding. Break ties by the closest visible center.
- const hit=22*960/r.width;
- const nearest=pads.reduce((a,b)=>dist(a,q)<dist(b,q)?a:b);
- if(linkSource)return pickLinkEnd(dist(nearest,q)<=Math.max(39,hit)?nearest:null);
- const resource=resources.filter(t=>t.h>0&&dist(t,q)<=Math.max(36,hit))
-  .sort((a,b)=>dist(a,q)-dist(b,q))[0];
- if(resource&&dist(resource,q)<dist(nearest,q))return paused?undefined:orderResource(resource);
- selected=dist(nearest,q)<=Math.max(39,hit)?nearest:null;
+ // A direct cell hit takes precedence over neighbouring touch targets.
+ const x=(Math.floor(q.x/cellSize)+.5)*cellSize,y=(Math.floor(q.y/cellSize)+.5)*cellSize;
+ const matches=p=>p.x===x&&p.y===y;
+ const chest=resources.find(t=>t.h>0&&matches(t));
+ if(chest)return paused||linkSource?undefined:orderResource(chest);
+ const cell=buildCells.find(matches);
+ const site=pads.find(matches)||(cell?{...cell,type:-1}:null);
+ if(linkSource)return pickLinkEnd(site);
+ selected=site;
  if(selected)effect('focus',selected.x);
  if(selected?.type===-1&&choice>=0){panel();return}
  choice=-1;panel()
 };
 $('map').onchange=()=>{
  const id=+$('map').value;
- if(!maps[id]||id>lastUnlocked()){$('map').value=map;return}
+ if(!maps[id]||id>lastUnlocked()||needsTraining(id)){$('map').value=map;return}
  save();openMap()
 };
 function restartStage(){
@@ -563,7 +644,7 @@ $('reset').onclick=()=>{
 };
 $('keepRun').onclick=()=>$('restartPrompt').close();
 $('restartRun').onclick=()=>{$('restartPrompt').close();restartStage()};
-$('next').onclick=()=>{if(paused)return $('pause').click();if(demo)return openMap();if(hp>0&&map===maps.length-1)return goHome();if(hp>0&&map<maps.length-1){$('map').value=map+1;openMap()}else{start();save()}};
+$('next').onclick=()=>{if(paused)return $('pause').click();if(demo)return openMap();if(hp>0&&map===maps.length-1)return goHome();if(hp>0&&map<maps.length-1){if(needsTraining(map+1)){const next=map+1;goHome();return enter(next)}$('map').value=map+1;openMap()}else{start();save()}};
 $('speed').onclick=()=>{speed=speed===1?2:1;effect('switch');hud();save()};
 $('pause').onclick=()=>{paused=!paused;if(paused)quietVoices();effect(paused?'pause':'resume');hud();save()};
 $('sound').onclick=toggleAudio;
@@ -588,14 +669,14 @@ function classicRoster(n){
  group(0,regular-escort);
  if(special===5||special===6)group(special,extra);
  group(2,heavy);
- if(escort)list.push(0,3,0);
+ if(escort)list.push(0,8,0);
  return list
 }
 let gates=[];
 function assignGates(list,n){
  if(!forks[map])return list.map(()=>0);
  let gate=n%2;
- const end=classicRun&&list.includes(3)?list.length-3:list.length;
+ const end=classicRun&&list.includes(8)?list.length-3:list.length;
  const single=list.slice(0,end).every(k=>k===list[0]);
  return list.map((k,i)=>{
   if(i===end)gate=1-gate;
@@ -741,7 +822,7 @@ function hitUnit(e,amount){
  if(e.h>0)return;
  if(e.k===10)splitBoss(e);
  leaveRemains(e);pulse(e.x,e.y,'#ffe379','+'+unitsDB[e.k][4]);
- coins+=unitsDB[e.k][4];effect(e.k===10?'split':boss(e.k)?'crash':airborne(e.k)?'fall':e.k===0||e.k===4?'down':'wreck',e.x)
+ coins+=unitsDB[e.k][4];effect(e.k===10?'split':boss(e.k)?'crash':airborne(e.k)?'fall':infantry(e.k)?'down':'wreck',e.x)
 }
 function jumpCharge(origin,power,jumps,radius,rule){
  const visited=[origin];
@@ -866,7 +947,7 @@ function paintShot(s){
  const {target:e,kind:k,side,level}=s;
  const u=Math.min(1,s.age/s.duration),dx=e.x-s.fromX,dy=e.y-s.fromY;
  const d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
- const size=level===1?.84:level===2?.98:1.11;
+ const size=.76*(level===1?.84:level===2?.98:1.11);
  const start=Math.min(d,-towerTip(k,level-1)*size);
  const gap=(8+level)*size;
  const travel=start+(d-start)*u,bend=side*(gap*(1-u)+22*Math.sin(Math.PI*u));
@@ -935,7 +1016,7 @@ function fireTowers(dt){
 }
 const remains=[];
 function leaveRemains({k,x,y}){
- const foot=k===0||k===4,air=k===1||k===7,heavy=k===2||boss(k);
+ const foot=infantry(k),air=airborne(k),heavy=k===2||boss(k);
  const a=(x*.071+y*.13+time*2)%6.28;
  remains.push({x,y,a,at:time,foot,air,heavy,life:foot?4:heavy?6:5,size:boss(k)?1.23:1});
  if(remains.length>48)remains.shift()
@@ -993,7 +1074,7 @@ function drawRemains(){
 }
 let tracks=[];
 function leaveTrack(e,prev){
- const k=e.k,flight=k===1||k===7,foot=k===0||k===4;
+ const k=e.k,flight=airborne(k),foot=infantry(k);
  const pitch=flight?7:foot?13:10,step=Math.floor(e.d/pitch);
  if(step===Math.floor(prev/pitch))return;
  const origin=e.lane?forks[map].offset:0;
@@ -1009,11 +1090,10 @@ function drawTracks(){
   if(u>=1)continue;
   const k=t.k;
   c.save();c.translate(t.x,t.y);c.rotate(t.a);c.globalAlpha=(1-u)*.69;
-  if(k===0||k===4){
+  if(infantry(k)){
    const y=t.step%2?6:-6;
    oval(0,y,4,2.6,'#372219');oval(-5,y,1.6,2,'#372219');
-   if(k===4)oval(-5,y,4+6*u,3+3*u,'#ffde9380')
-  }else if(k===1||k===7){
+  }else if(airborne(k)){
    for(const side of [-1,1]){
     const y=side*(10+u*5);
     oval(-3,y,8,2+2*u,k===1?'#fff2ca':'#dbadff');
@@ -1035,7 +1115,7 @@ function drawTracks(){
 }
 const biomeIs=kind=>!classicRun&&scenes[map]?.[4]===kind;
 function lavaPad(){
- return active&&biomeIs('lava')?pads[(wave*5+1)%pads.length]:null
+ return active&&biomeIs('lava')?pads[(wave*5+1)%(classicRun?12:fronts[map].slots)]:null
 }
 function closedPad(p){
  return waveTime>=4&&waveTime<10&&p===lavaPad()
@@ -1329,18 +1409,15 @@ function landscape(rand,curve=roadCurve(path)){
   }
   g.putImageData(im,0,0);c.drawImage(t,0,0,960,600)
  }else rect(0,0,960,600,ground);
- if(kind==='factory'||kind==='core'){
-  for(let x=0;x<960;x+=128)for(let y=0;y<600;y+=96){
-   rect(x,y,125,93,'#8fa3ac21');rect(x+2,y+2,122,1,'#dde2de33');
-   if(rand()<.22)rect(x+4,y+6,26,3,accent+'88')
-  }
- }
- for(let i=0;i<100;i++){
-  const x=rand()*960,y=rand()*600;
-  if(shore(x,y)>0)line(x,y,x+12,y,'#ccffff4a',2);
-  else if(!industrial&&rand()<.52){
-   line(x,y,x-3,y-4,'#19311740',2);line(x+2,y,x+4,y-6,'#19311740',2)
-  }
+ // Paint the grid into the terrain cache, underneath roads, piers and objects.
+ for(const {x,y} of cellCenters){
+  const waterCell=shore(x,y)>0;
+  const u=x-cellSize/2,v=y-cellSize/2;
+  rect(u,v,cellSize,cellSize,((u+v)/cellSize)%2?'#ffffff0a':'#0a17210b');
+  rect(u,v,cellSize,1,industrial?'#19283842':'#081a2424');
+  rect(u,v,1,cellSize,industrial?'#19283842':'#081a2424');
+  rect(u+1,v+1,cellSize-1,1,'#ffffff12');
+  if(!waterCell&&industrial&&rand()<.14)rect(u+5,v+5,9,2,accent+'77')
  }
  docks?.supports();
  // The softened road stays centred on the original movement coordinates.
@@ -1450,18 +1527,21 @@ function habitats(rand,bank){
  const kind=scenes[map][4];
  const woods=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
  const objects=[];
- for(let j=0;j<46&&objects.length<28;j++){
-  const x=rand()*960,y=rand()*600;
-  const tree=woods&&rand()<(kind==='pine'?.9:.62);
-  const radius=22+rand()*9;
-  for(let i=0;i<4;i++){
-   const u=x+(rand()-.5)*104,v=y+(rand()-.5)*80;
-   const r=radius*(i===0?1:.48+.42*rand());
-   if(u<r||u>960-r||v<r||v>600-r||resources.some(q=>Math.hypot(q.x-u,q.y-v)<40+r)||bank(u,v)>.01||(forks[map]&&roadDistance(u,v,forks[map].line)<47+r)||roadDistance(u,v,maps[map][1])<47+r||pads.some(p=>Math.hypot(p.x-u,p.y-v)<43+r))continue;
-   if(objects.some(o=>Math.hypot(u-o.x,v-o.y)<(r+o.r)*.76))continue;
-   objects.push({x:u,y:v,r,tree:tree&&rand()>.17})
-  }
+ const free=cellCenters.filter(({x,y})=>roadDistance(x,y,maps[map][1])>=60&&
+  (!forks[map]||roadDistance(x,y,forks[map].line)>=60)&&dist({x,y},path.at(-1))>=81&&!pads.some(q=>q.x===x&&q.y===y));
+ const slots=free.filter(q=>bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
+ for(let i=slots.length-1;i>0;i--){
+  const j=Math.floor(rand()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]
  }
+ for(const {x,y} of slots){
+  if(objects.length>=Math.min(20,Math.ceil(free.length*.34)))break;
+  const edge=x===30||y===30||x===930||y===570;
+  if(edge&&rand()<.62)continue;
+  const r=edge?14:17+rand()*4;
+  if(objects.some(o=>dist(o,{x,y})<r+o.r+1))continue;
+  objects.push({x,y,r,tree:woods&&rand()<(kind==='pine'?.83:.58)})
+ }
+ buildCells=free.filter(q=>!objects.some(o=>o.x===q.x&&o.y===q.y)).map(q=>({...q,water:bank(q.x,q.y)>0}));
  let special=0;
  for(const o of objects.sort((a,b)=>a.y-b.y)){
   const {x,y,r,tree}=o;
@@ -1518,20 +1598,23 @@ const sites={
 };
 function placeResources(bank){
  const candidates=[],kind=scenes[map][4];
- for(let y=52;y<=552;y+=10)for(let x=44;x<=916;x+=10){
+ for(const {x,y} of cellCenters){
+  if(dist({x,y},path.at(-1))<81)continue;
   const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
-  if(d<85||d>(biomeIs('storm')?116:137)||roadDistance(x,y,maps[map][1])<73||
+  if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,maps[map][1])<73||
      (forks[map]&&roadDistance(x,y,forks[map].line)<73))continue;
   const shore=bank(x,y);
   candidates.push({x,y,shore})
  }
  resources=[];
- for(const token of sites[kind].split(' ')){
+ const anchors=sites[kind].split(' ');
+ const extras=['rock11','oak86','rock51','oak38'];
+ for(const token of anchors.concat(extras)){
   const terrainHint=token.slice(0,-2),anchor={x:48+96*token.at(-2),y:30+60*token.at(-1)};
   let best,lowest=Infinity;
   for(const q of candidates){
    const separation=Math.min(155,...resources.map(r=>dist(q,r)));
-   if(separation<102)continue;
+   if(separation<83)continue;
    const unsuitable=terrainHint==='raft'?q.shore<.04:terrainHint==='reed'?false:q.shore>-.03;
    const cost=dist(q,anchor)-.38*separation+(unsuitable?900:0);
    if(cost<lowest){lowest=cost;best=q}
@@ -1591,13 +1674,6 @@ function treasureChest(r){
   for(const s of [-1,1])line(-16,s*26,14,s*26,'#b2f8f6a8',2)
  }
  oval(1,13,26,10,'#130f145e');
- if(!r.h){
-  for(const [x,y,a] of [[-11,6,-.4],[7,13,.2],[12,2,.65]]){
-   c.save();c.translate(x,y);c.rotate(a);
-   rect(-7,-3,15,7,'#492616');rect(-6,-3,13,4,'#a3693d');c.restore()
-  }
-  return
- }
  // Curved wooden lid, two metal bands and a gold latch.
  poly('#382a27',-23,17,-23,-11,-17,-20,17,-20,23,-11,23,17,19,21,-19,21);
  rect(-20,1,40,16,'#864926');rect(-19,3,38,5,'#b86c35');rect(-19,10,38,5,'#a45c2e');
@@ -1618,9 +1694,15 @@ function treasureChest(r){
 function drawResources(previewOnly=false){
  for(const r of resources){
   const {x,y,h,max}=r;
+  if(!h){
+   if(!previewOnly&&!pads.some(p=>p.x===x&&p.y===y)){
+    oval(x,y,20,20,'#103533ad');tile(13,12,x,y,32)
+   }
+   continue
+  }
   c.save();c.translate(x,y);
   treasureChest(r);
-  if(!h||previewOnly){c.restore();continue}
+  if(previewOnly){c.restore();continue}
   const busy=r.focus;
   if(busy){
    for(let j=0;j<4;j++){
@@ -1637,9 +1719,13 @@ function drawResources(previewOnly=false){
  }
 }
 // All routes end on the right edge. The entry deck sits under the units.
+function garageAngle(){
+ const end=path.at(-1),before=path.at(-2);
+ return Math.atan2(end.y-before.y,end.x-before.x)
+}
 function garageDeck(){
  const {x,y}=path.at(-1);
- c.save();c.translate(x,y);
+ c.save();c.translate(x,y);c.rotate(garageAngle());
  rect(-43,-44,92,94,'#08142169');
  rect(-43,-39,87,78,'#172532');
  rect(-40,-35,84,70,'#687784');
@@ -1657,7 +1743,7 @@ function garageDeck(){
 }
 function garageDoor(open,warning){
  const {x,y}=path.at(-1),edge=-28+open*22;
- c.save();c.translate(x,y);
+ c.save();c.translate(x,y);c.rotate(garageAngle());
  rect(edge-5,-30,36,60,'#00091577');
  for(let j=0;j<6;j++){
   const dx=edge+j*6;
@@ -1683,7 +1769,7 @@ function garageDoor(open,warning){
 }
 function terrain(){
  const cacheKey=map+":"+classicRun;
- if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
+ if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
  back=document.createElement('canvas');back.width=960;back.height=600;c=back.getContext('2d');
  let seed=345+map,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const curve=roadCurve(path),bank=landscape(rand,curve);placeResources(bank);
@@ -1699,7 +1785,7 @@ function terrain(){
  habitats(rand,bank);
  garageDeck();
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
- if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,nodes:resources.map(r=>({...r}))})}
+ if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,buildCells,nodes:resources.map(r=>({...r}))})}
  c=ctx;c.lineCap='round'
 }
 // All ranks share the original sprite and pivot. The trim rotates in local coordinates.
@@ -1738,32 +1824,53 @@ function feedback(){
 function outlined(fill,...coords){
  poly(fill,...coords);c.closePath();c.lineWidth=3;c.strokeStyle='#192434';c.stroke()
 }
-// The scarf follows distance travelled, so the cloth stops with its wearer.
-function scoutScarf(t,rush){
- const flutter=reduced?0:Math.sin(t*12),lift=reduced?0:Math.sin(t*12-1.35);
- const end=-27-6*rush,tip=-7+3*flutter+3*rush,fold=-1+1.8*lift;
- // Short folded end behind the longer, gold-edged strip.
- outlined('#b93f32',-10,-3,-18,0,-24-3*rush,7+lift,-18,9+lift,-11,5);
- c.beginPath();c.moveTo(-10,-5);
- c.bezierCurveTo(-18,fold-7,-19,tip-6,end,tip-3);
- c.lineTo(end+2,tip+4);
- c.bezierCurveTo(-21,tip+1,-18,fold+7,-10,4);
- c.closePath();c.fillStyle='#f26835';c.fill();
- c.strokeStyle='#192434';c.lineWidth=2.4;c.stroke();
- c.beginPath();c.moveTo(-12,-3);
- c.bezierCurveTo(-18,fold-4,-20,tip-3,end+2,tip-1);
- c.strokeStyle='#ffd478';c.lineWidth=2.4;c.stroke();
- oval(-12,0,4.5,5.5,'#192434');oval(-12,0,3,4,'#ffae44')
+// Upright silhouettes stay legible on vertical stretches. Feet follow distance.
+function drawInfantry(k,a,t,rush){
+ const [coat,light]=unitPalette[k],ink='#152334',face='#f3bd8d';
+ const elite=k===3,scout=k===4;
+ const step=reduced?0:Math.sin(t*14),look=2.3*Math.cos(a);
+ c.save();c.lineCap='round';
+ if(elite)c.scale(1.07,1.07);
+ for(const side of [-1,1]){
+  const dx=side*(5+2*step),lift=side*step*2;
+  line(side*4,7,dx,15-lift,ink,8);
+  line(side*4,7,dx,12-lift,coat,4);
+  oval(dx+look*.55,16-lift,4.8,3.2,ink);
+  const hand=side*12+step*2;
+  line(side*7,1,hand,7+lift,ink,9);
+  line(side*7,1,hand,6+lift,coat,5);
+  oval(hand,8+lift,2.6,2.4,face)
+ }
+ c.translate(0,-Math.abs(step)*1.5);
+ outlined(coat,-9,-2,9,-2,8,10,-8,10);
+ rect(-8,6,16,3,ink);rect(-2,6,4,3,'#e5c17d');
+ if(elite){line(-6,-1,5,6,'#542838',3);rect(-7,2,4,2,light)}
+ c.translate(look,-7);
+ oval(0,0,12,11,ink);oval(0,1,9.4,8,face);
+ if(scout){
+  rect(-10,-1,20,6,ink);
+  for(const side of [-1,1])rect(side*4-2.6,0,5.2,3,rush?'#fff':light)
+ }else for(const side of [-1,1])oval(side*4+look*.5,2,1.45,2.35,ink);
+ if(elite){
+  outlined(coat,-12,-3,-14,-8,-8,-13,5,-13,12,-9,11,-3,-7,-1);
+  rect(3,-10,4,5,'#ffe2a4')
+ }else{
+  oval(0,-6,12,8,ink);oval(0,-6,9.8,5.6,coat);
+  rect(-13,-6,26,5,ink);rect(-11,-5,22,2.5,coat);
+  poly(light,-8,-7,-5,-10,1,-10,-3,-8);
+  if(scout)rect(-1,-11,3,8,'#ffe999')
+ }
+ c.restore()
 }
 // Body, contrasting panel and highlight. Shared by the field and the enemy guide.
 const unitPalette=[
  ['#869d4e','#e1edb1','#fff0bf'], // Lejyoner
  ['#3485ad','#79c2dd','#d9f4f7'], // Nieuport
  ['#61788a','#9eb3bd','#f2c478'], // Katafrakt
- ['#61487c','#e8b456','#fae5a7'], // Diyojen
+ ['#ce3742','#ff8871','#ffdfa4'], // Kızıl Er
  ['#e08b39','#ffda8a','#fff0c1'], // Stradiot
  ['#405ca5','#87bcf3','#253f84'], // Varyag
- ['#298568','#d6f3df','#aff0c4'], // Hospitalier
+ ['#298568','#d6f3df','#aff0c4'], // Zeplin
  ['#7457b6','#ac93e1','#f3d584'], // Sopwith
  ['#247e86','#7ce3da','#185560'], // Konstantin
  ['#955284','#eface1','#ffe4f6'], // Doria
@@ -1772,17 +1879,15 @@ const unitPalette=[
 ];
 function unitArt(k,x,y,a,t=0,rush=0){
  const ink='#192434',[body,panelColor,accent]=unitPalette[k];
- c.save();c.translate(x,y);c.rotate(a);c.lineJoin='round';
- if(k===0||k===4){
-  let step=Math.sin(t*14)*3;
-  for(let s of [-1,1]){
-   oval(-7+s*step,s*7,10,6,ink);
-   oval(s*step,s*12,8,6,ink);oval(s*step,s*12,5,3,body)
-  }
-  if(k===4)scoutScarf(t,rush);
-  oval(0,0,14,14,ink);oval(0,0,11,11,body);
-  poly(panelColor,-8,-5,-3,-10,3,-10,-3,-6);
-  rect(3,-8,8,16,ink);rect(6,-5,3,10,accent);
+ c.save();c.translate(x,y);c.lineJoin='round';
+ if(infantry(k)){drawInfantry(k,a,t,rush);c.restore();return}
+ c.rotate(a);
+ if(k===6){
+  for(const sign of [-1,1])outlined(body,-9,sign*6,-20,sign*16,-22,sign*5,-17,0);
+  oval(0,0,24,15,ink);oval(0,0,21,12,body);
+  oval(2,-6,14,3,'#ffffff35');
+  rect(-10,-10,2,20,'#18293988');rect(11,-10,2,20,'#18293988');
+  rect(-6,-2,13,4,panelColor);rect(-1.5,-7,4,14,panelColor)
  }else if(k===11){
   // A single tread, rotating brass hub and a fixed nose pointing down the road.
   for(const side of [-1,1]){
@@ -1800,7 +1905,7 @@ function unitArt(k,x,y,a,t=0,rush=0){
   }
   oval(0,0,7,7,ink);oval(0,0,4,4,rush?'#fff2a0':accent);
   c.restore()
- }else if(k===1||k===7){
+ }else if(airborne(k)){
   for(let s of [-1,1]){
    c.save();c.scale(1,s);
    outlined(body,12,3,-6,22,-13,21,-9,6,-20,11,-22,6,-16,1);
@@ -1827,13 +1932,12 @@ function unitArt(k,x,y,a,t=0,rush=0){
    oval(0,0,7,7,ink);oval(0,0,4,4,accent)
   }else if(k===10){
    for(const s of [-1,1])outlined(panelColor,-12,s*3,3,s*3,13,s*8,-12,s*12)
-  }else if(k===6){rect(-12,-3,20,6,panelColor);rect(-5,-10,6,20,panelColor)}
+  }
   else if(k===5){outlined(panelColor,-12,0,-7,-9,7,-9,11,0,7,9,-7,9);oval(0,0,5,5,accent)}
   else{
    rect(2,-5,24,10,ink);rect(3,-2,21,4,accent);
    oval(-3,0,12,12,ink);oval(-3,0,9,9,panelColor);
-   if(k===3)poly(ink,-9,-5,3,-6,-2,0,3,6,-9,5)
-   else rect(-7,-5,4,10,accent)
+   rect(-7,-5,4,10,accent)
   }
  }
  c.restore()
@@ -1864,7 +1968,7 @@ function drawFrost(x,y,r,left,duration=frostDuration){
  c.restore()
 }
 function drawUnit(e){
- const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=[18,23,22,28,18,23,22,23,29,29,29,21][k];
+ const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=[20,23,22,21,20,23,22,23,29,29,29,21][k];
  oval(x+3,y+5,r+2,r*.85,'#25162968');
  if(freeze)ring(x,y,r+3,'#affaff',5);
  if(e.exposed>0)for(const side of [-1,1]){
@@ -1879,16 +1983,11 @@ function drawUnit(e){
  if(e.shield>0)ring(x,y,r+4,'#2874e6',4);
  const rush=k===11?wheelRush(e)&&!freeze&&!(e.slow>0):
   !reduced&&scoutRush(e)&&!(e.slow>0)?Math.sin(Math.PI*(e.age%3)/.7):0;
- const phase=k===11?e.d/16:k===0||k===4?e.d/76:time;
+ const phase=k===11?e.d/16:infantry(k)?e.d/76:time;
  unitArt(k,x,y,Math.atan2(q.y-y,q.x-x),phase,rush);
  if(e.slow>0&&k!==7)drawFrost(x,y,r,e.slow,e.slowTime);
  if(time-e.flash<.075)ring(x,y,r+1,'#fff6bc',3);
- // Clear the scarf on southbound stretches and ease the bar across each bend.
- let v=y-r-11;
- if(k===4){
-  const before=routePoint(e.d-24,e.lane),after=routePoint(e.d+24,e.lane);
-  v-=14*Math.max(0,y-before.y,after.y-y)/24
- }
+ const v=y-r-11;
  const health=Math.max(0,Math.min(1,e.h/e.max));
  const fill=health<=.25?'#ff7565':boss(k)?'#ffc654':health<=.5?'#edb567':'#e5e5ca';
  rect(x-r-1,v-1,r*2+2,8,'#182332');
@@ -2087,7 +2186,7 @@ function emblem(k,isUnit=false,level=1){
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=112;
   c=icon.getContext('2d');c.translate(56,56);
-  if(isUnit){const zoom=boss(k)?1.75:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
+  if(isUnit){const zoom=boss(k)?1.75:infantry(k)?2.47:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
   else{const scale=level===1?1.54:1.28;c.scale(scale,scale);paintTower(k,level,0,0,0,false,false)}
   c=old;emblems.set(key,icon.toDataURL())
  }
@@ -2241,7 +2340,7 @@ function paintLinkEffects(){
 }
 function paintRunLighting(run){
  if(!trialStage(map))return;
- const sites=pads.map((p,i)=>({...p,type:types[run?.pads?.[i]?.type]?run.pads[i].type:-1}));
+ const sites=savedSites(run).map((p,i)=>({...p,type:types[run?.pads?.[i]?.type]?run.pads[i].type:-1}));
  const network=[];
  if(Array.isArray(run?.links))for(const pair of run.links.slice(0,linkLimit)){
   if(!Array.isArray(pair))continue;
@@ -2270,12 +2369,25 @@ function draw(){
  let {x,y}=view,r=stats(view).radius;oval(x,y,r,r,'#a2efff24');c.strokeStyle='#cefaff';c.lineWidth=2;c.stroke()
  }
  for(const l of links)renderLink(l);
+ if(choice>=0||linkSource){
+  for(const p of buildCells)if(vacant(p)&&!pads.some(q=>q.x===p.x&&q.y===p.y)){
+   rect(p.x-28,p.y-28,56,56,'#7cffe524');
+   rect(p.x-8,p.y-2,16,4,'#dafff4c4');rect(p.x-2,p.y-8,4,16,'#dafff4c4')
+  }
+ }
+ if(selected?.type===-1){
+  const {x,y}=selected;
+  rect(x-29,y-29,58,58,'#60efd73a');c.lineWidth=3;c.strokeStyle='#adfff1';c.strokeRect(x-28,y-28,56,56)
+ }
  for(let p of pads){
  let {x,y,type:k}=p;
- if(k>=0){paintTower(k,p.level,x,y,p.angle,p===selected,p);continue}
- let border=p===selected||choice>=0&&!linkSource?'#ffcf62':nightStage(map)?'#617793':'#eef6ea';
- oval(x,y+4,32,32,'#10231e66');oval(x,y,31,31,border);oval(x,y,28,28,'#344756');
- tile(13,12,x,y,44+Math.sin(time*3)*3)
+ if(k>=0){
+  if(p.water)rect(x-28,y-28,56,56,'#435562');
+  c.save();c.translate(x,y);c.scale(.76,.76);paintTower(k,p.level,0,0,p.angle,p===selected,p);c.restore();continue
+ }
+ let border=p===selected||choice>=0&&!linkSource?'#83ebdf':nightStage(map)?'#617793':'#eef6ea';
+ oval(x,y+3,23,23,'#10231e66');oval(x,y,22,22,border);oval(x,y,20,20,'#344756');
+ tile(13,12,x,y,34+Math.sin(time*3)*3)
  }
  for(const p of pads){
   const hot=p===lavaPad()&&waveTime<10,locked=closedPad(p);
@@ -2291,7 +2403,10 @@ function draw(){
 
  for(const e of enemies){
   if(e.d<length-70){drawUnit(e);continue}
-  c.save();c.beginPath();c.rect(0,0,path.at(-1).x-28+opening*22,600);c.clip();
+  const door=path.at(-1),a=garageAngle();
+  c.save();c.translate(door.x,door.y);c.rotate(a);
+  c.beginPath();c.rect(-1200,-1200,1172+opening*22,2400);c.clip();
+  c.rotate(-a);c.translate(-door.x,-door.y);
   c.globalAlpha=Math.min(1,Math.max(0,(length-e.d)/18));drawUnit(e);c.restore()
  }
  garageDoor(opening,distance<120);
