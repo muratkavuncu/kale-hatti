@@ -88,7 +88,7 @@ button,select{touch-action:manipulation}
 #options::backdrop{background:#06101aca}
 #options .vol{justify-content:center}
 #options button{margin:6px 0;width:100%}
-#full,#settings{padding:8px 11px;font-size:18px}
+#settings{padding:8px 11px;font-size:18px}
 #game footer{display:none}
 #game #map{max-width:28cqw;min-width:0}
 #game #record,#game #storage{display:none}
@@ -109,7 +109,7 @@ button,select{touch-action:manipulation}
  #game #intel{padding:5px}
  #game #go,#game #spell{font-size:14px}
  #game .stats{gap:12px}
- #game #settings,#home #full{font-size:17px;min-width:36px}
+ #game #settings{font-size:17px;min-width:36px}
 }
 @container (max-height:570px){
  #game section{grid-template-columns:minmax(0,1fr) clamp(184px,29cqw,285px)}
@@ -680,33 +680,15 @@ button:before{
  #game #cards .action svg{width:13px}
 }
 
-/* Per-tower decisions */
+/* Tower progression */
 #game #cards button.tree{--light:#79582a;--base:#48331d;--rim:#d99c43;--shade:#352211;justify-content:center;color:#ffe2a1}
-#game #cards button.tree.ready{--light:#ffd774;--base:#e59a37;--rim:#ffe7a2;--shade:#884b14;color:#30200c}
 #game #cards .tree span{white-space:nowrap}
 #towerTree{width:min(480px,92cqw);max-height:96cqh;padding:12px 16px;border-radius:17px;color:#eef8ff;border:1px solid #62829d;background:linear-gradient(150deg,#233e51,#0e1f2d);box-shadow:0 16px 52px #020911aa}
 #towerTree::backdrop{background:#051220c9}
 #towerTree header{display:flex;align-items:center;justify-content:space-between;margin:0}
 #towerTree h3{font:900 18px system-ui;letter-spacing:0;color:#ffe2a1}
 #towerTree form button{padding:0}
-#treeStatus,#treeTip{color:#bfd2e2;font-size:13px}
 #treeTip{color:#ffdb8c;text-align:center}
-#branchRows{display:grid;gap:8px;margin:12px 0}
-#branchRows>div{display:grid;grid-template-columns:46px 1fr 1fr;align-items:center;gap:7px}
-#branchRows b{font-size:14px;text-align:center}
-#branchRows button{display:grid;gap:2px;padding:7px 3px;line-height:1.15}
-#branchRows button span{font-size:13px;font-weight:600}
-#branchRows .available{background:linear-gradient(#345e78,#183a56);border-color:#78c7ed}
-#branchRows .available strong{color:#ffdc92}
-#branchRows button:disabled{opacity:.72;color:#bfd2df}
-#branchRows .chosen:disabled{background:linear-gradient(#22604e,#123f35);border-color:#52dba8;color:#cbffec;opacity:1}
-#branchRows .chosen strong:before{content:'✓ '}
-@container (max-height:430px){
- #towerTree{padding:5px 12px}
- #towerTree p{margin:1px 0}
- #branchRows{gap:4px;margin:4px 0}
- #branchRows button{padding:3px}
-}
 @container (max-height:375px){
  #home footer a{white-space:nowrap}
  #home #grid.guide+#notice{font-size:13px;line-height:1.1}
@@ -760,7 +742,7 @@ button:before{
 @container (max-height:382px){
  #game #cards.tactics{grid-template-columns:repeat(3,minmax(0,1fr))}
  #game #cards.tactics .action{padding:1px;gap:1px}
- #game #cards.tactics .actLabel svg,#game #cards.tactics .tree .newPick{display:none}
+ #game #cards.tactics .actLabel svg{display:none}
  #game #cards.tactics .action b{padding:0;font-size:13px}
  #game #cards.tactics .action .currency{display:none}
  #game #cards.tactics .maxed .actLabel{font-size:0}
@@ -782,18 +764,12 @@ button:before{
 #home #grid.guide button{line-height:1.2}
 #home #grid.guide button span{font-weight:800}
 #home #grid.guide .gem{margin-right:5px}
-#home #grid.guide button:nth-child(n+9){border-color:#b3935c}
 #home #grid.guide small{white-space:normal}
 #perkDialog{width:min(470px,94cqw);padding:10px 16px 14px;color:#f5faff;background:linear-gradient(155deg,#233f53,#102130);border-radius:18px;border:1px solid #6e90a9;box-shadow:0 16px 48px #020a12bb}
 #perkDialog::backdrop{background:#051220cc}
 #perkDialog .perkHead,#perkDialog .perkFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
 #perkDialog h3{font:900 19px system-ui;color:#ffdb8b;letter-spacing:0;margin:0}
 #perkDialog form button{padding:0}
-#perkStatus{margin:2px 0 10px;color:#c2dcec;font-size:14px}
-#perkOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-#perkOptions button{display:grid;align-content:center;gap:6px;padding:10px 6px;min-height:86px;border-color:#638ea9;background:linear-gradient(#2d536d,#192f46);font:600 14px/1.25 system-ui}
-#perkOptions strong{font-size:16px;color:#ffe5a4}
-#perkOptions button[aria-pressed=true]{background:linear-gradient(#276952,#153d31);border-color:#66e6b2}
 #perkPower{font-size:14px}
 #perkAdvance{background:linear-gradient(#ffe091,#edaa43);color:#382106;font-weight:900}
 #game #spell.lesson,#game #go.lesson{border-color:#ffdc82;box-shadow:inset 0 0 0 2px #ffdc82,0 0 10px #ffc65059}
@@ -807,21 +783,13 @@ button:before{
  #home #grid.guide .gem{display:none}
  #home #grid.guide button{padding:1px;line-height:1.07}
 }
-@container (max-height:300px){
- #perkDialog{padding:4px 12px 6px}
- #perkOptions button{padding:4px;min-height:72px}
- #perkOptions,#perkStatus{margin-bottom:4px}
-}
-
 #receipt{box-sizing:border-box;white-space:normal;text-align:center}
 @container (max-width:660px){
  #game .waveTools #spell{letter-spacing:-.3px;padding-inline:0}
- #home #grid.guide .longLabel{display:none}
 }
 @container ((min-height:310px) and (max-height:355px)) or ((min-height:310px) and (max-width:690px)){
  #home #grid.guide button{flex-direction:column;gap:1px}
  #home #grid.guide button .gem{display:block;flex:none;width:26px;height:26px;margin:0}
- #home #grid.guide .longLabel{display:none}
 }
 
 #game #options .audioPair{display:grid;grid-template-columns:1fr 1fr;gap:7px;grid-column:auto}
@@ -830,4 +798,344 @@ button:before{
 @container (max-height:400px){
  #game #options[open]{width:min(490px,95cqw)}
  #game #options .audioPair button{font-size:13px}
+}
+
+/* Fullscreen stays in reach both in the menu and during a wave. */
+#home header #full,#game header #gameFull{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+ min-width:44px;width:44px;height:44px;padding:0;font-size:14px;white-space:nowrap;
+ color:#d6f8ff;border-color:#5794af;background:linear-gradient(160deg,#315d72,#142f44)
+}
+#home header #full{width:120px}
+#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{
+ color:#ffe7ab;border-color:#dfa557;background:linear-gradient(160deg,#70522d,#352717)
+}
+.screenToggle svg{flex:none;pointer-events:none}
+.screenToggle:not([aria-pressed=true]) path:last-child,.screenToggle[aria-pressed=true] path:first-child{display:none}
+@container (max-height:310px) or (max-width:559px){
+ #home header #full{width:44px}
+ #full span{display:none}
+}
+#screenHelp{
+ width:min(368px,90cqw);padding:16px;text-align:center;color:#f4f1de;
+ background:linear-gradient(155deg,#22394a,#0e1b29 64%);border:1px solid #5d859d;border-radius:16px;
+ box-shadow:0 14px 38px #020b1488
+}
+#screenHelp::backdrop{background:#06101aca}
+#screenTitle{color:#ffda90;font-size:17px;letter-spacing:.3px}
+#screenHint{color:#dae8ee;margin:10px 0 14px;font-size:15px}
+#screenHelp button{width:100%;min-height:44px;color:#28200e;background:linear-gradient(#ffe297,#f3b444);border-color:#ffde92}
+
+/* Permanent weapon paths */
+#weaponShelf{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1.5cqh,14px)}
+#weaponShelf h3,#weaponTitle{display:flex;align-items:center;gap:7px;color:#ffe3a4;letter-spacing:0;font-size:clamp(16px,1.7cqw,22px)}
+#weaponShelf h3{min-height:clamp(20px,5.5cqh,44px)}
+#weaponShelf h3 svg{color:#ffcb66}
+#weaponList{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:clamp(5px,1cqw,12px)}
+#home #weaponList button{
+ display:grid;grid-template-columns:40% 1fr;grid-template-rows:1fr 1fr;gap:7px 6%;align-items:center;text-align:left;
+ padding:4px 8%;border-color:#415f74;background:radial-gradient(ellipse at 12% 50%,color-mix(in srgb,var(--tone) 13%,transparent),transparent 70%),linear-gradient(145deg,#203849,#112334);
+ box-shadow:inset 0 1px #ffffff16,0 2px 4px #03101c66
+}
+#weaponList .emblem{grid-row:1/3;width:100%;height:auto;max-height:100%;object-fit:contain;min-height:0;float:none;margin:0;filter:drop-shadow(0 3px 3px #030b1988)}
+.familyName{font-size:clamp(14px,1.5cqw,20px);align-self:end}
+.skillBalance{align-self:start;color:var(--tone);font-size:clamp(13px,1.2cqw,16px);white-space:nowrap}
+#home #weaponList button:focus-visible,#home #weaponList button:hover{border-color:var(--tone)}
+@container (max-width:1000px) or (max-height:480px){
+ #home #weaponList button{padding:2px 5%;gap:5px 4%;grid-template-columns:38% 1fr}
+ #weaponList .emblem{max-height:17cqh}
+ #weaponShelf h3{font-size:15px}
+}
+@container (max-height:375px){
+ #home #weaponShelf:not([hidden])+.brief>div{display:none}
+}
+@container (max-width:690px) or (max-height:310px){
+ #home #weaponList button{padding:1px 4%;grid-template-columns:34% 1fr;gap:4px 5%}
+ .familyName{font-size:13px}
+ #weaponList{gap:4px}
+}
+@container (max-height:300px){
+ #weaponShelf h3{display:none}
+}
+@container (min-height:620px) and (min-width:940px){
+ #home #weaponList button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.6cqh,13px)}
+ #weaponList .emblem{width:clamp(64px,14cqh,120px);height:auto}
+ .familyName,.skillBalance{align-self:center}
+}
+#weaponTree{
+ width:min(490px,92cqw);max-height:96cqh;padding:12px 18px 16px;color:#edf7ff;
+ background:linear-gradient(150deg,#213d51,#0d1e2f);border:1px solid #64839a;border-radius:17px;
+ box-shadow:0 16px 48px #020a12bb
+}
+#weaponTree::backdrop{background:#04101bd4}
+.weaponHead{display:flex;align-items:center;gap:12px}
+#weaponTitle{color:var(--tone);font-size:20px;margin-right:auto}
+#weaponTitle .emblem{width:44px;height:44px;margin:0}
+#weaponTree form button{padding:0}
+/* One progression display for permanent and in-game upgrades. */
+.progressSteps{display:grid;gap:7px;margin:12px 0;position:relative}
+.progressSteps:before{content:"";position:absolute;top:10%;bottom:10%;left:21px;width:2px;background:#526e84}
+.progressSteps>div{
+ display:grid;position:relative;align-items:center;gap:9px;grid-template-columns:26px 1fr auto 48px;
+ min-height:48px;padding:5px 8px;border:1px solid #354e61;border-radius:10px;
+ color:#afc2d2;background:linear-gradient(125deg,#162a3b,#102232);font-size:15px
+}
+.progressSteps b{
+ display:grid;place-items:center;border-radius:50%;width:26px;height:26px;
+ background:#0c1d2c;color:#a3b8ca;font-size:14px;border:1px solid #415968
+}
+.progressSteps span{font-weight:750;color:var(--tone,#ffda90)}
+.progressSteps small{justify-self:end;font-size:14px;white-space:nowrap;color:#d4bc8a;font-weight:800}
+.progressSteps .upNext{border-color:#aa864c;color:#ffe8bd;background:linear-gradient(120deg,#443a2b,#192b38)}
+.progressSteps .upNext b{color:#39290d;background:#ffd270;border-color:#ffdf87}
+.progressSteps .earned{border-color:#377765;color:#dcfff3;background:linear-gradient(120deg,#1e4a43,#132e35)}
+.progressSteps .earned b{background:#206253;border-color:#59ae92;color:#cdffe9}
+.progressSteps .earned small{color:#91f5c9;font-size:17px}
+#perkDialog{max-height:96cqh;width:min(510px,94cqw)}
+#perkSteps>div{grid-template-columns:26px 63px 1fr 38px;min-height:39px;font-size:14px}
+#perkSteps span{color:inherit;font-size:13px;font-weight:550}
+#perkPower{color:#ffdb88}
+#perkAdvance:disabled{opacity:1;background:#223442;color:#9baebe;border-color:#3b5267}
+#weaponTip{text-align:center;color:#c6dae5;font-size:14px;line-height:1.2;margin:0}
+@container (max-height:430px){
+ #towerTree,#weaponTree,#perkDialog{padding:6px 12px}
+ #towerTree p{margin:1px 0}
+ .progressSteps{gap:5px;margin:6px 0}
+ .progressSteps>div{min-height:41px;font-size:14px;padding:3px 8px}
+ #perkSteps>div{min-height:30px;padding-block:2px}
+ #weaponTip{font-size:13px}
+}
+@container (max-height:320px){
+ #perkDialog{padding:3px 10px}
+ #perkSteps{gap:2px;margin:2px 0}
+ #perkSteps>div{padding-block:0;min-height:23px;font-size:13px}
+ #perkSteps b{width:20px;height:20px;justify-self:center;font-size:13px}
+ #perkSteps small{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #weaponTree[open]{animation:timedEntry .2s ease-out}
+ #weaponList .emblem{transition:transform .18s ease-out}
+ #weaponList button:active .emblem{transform:scale(.94)}
+}
+/* Shared, independent stat controls in the menu and on a deployed tower. */
+#game #cards button.tree.ready{--light:#ffd774;--base:#e59a37;--rim:#ffe7a2;--shade:#884b14;color:#30200c}
+#weaponTree,#towerTree{width:min(510px,95cqw);max-height:97cqh}
+#towerTree header,.weaponHead{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+#treeName{margin-right:auto}
+#treePoints,#weaponStars{font-size:15px;white-space:nowrap}
+#game #treeReset,#home #weaponReset{font-size:13px;padding:4px 9px;color:#c5dfed;white-space:nowrap}
+.statRows{display:grid;gap:7px;margin:12px 0}
+#game #branchRows button,#home #weaponRows button{
+ display:grid;grid-template-columns:118px 50px 1fr 78px;gap:8px;align-items:center;text-align:left;
+ min-height:50px;padding:4px 7px 4px 12px;line-height:1.1;color:#eff8ff;font-size:14px;
+ border:1px solid #45647a;background:linear-gradient(145deg,#253f53,#112539)
+}
+.statRows strong,.statValue{white-space:nowrap}
+.statValue{font-weight:500;justify-self:center;color:#b8cfde;font-variant-numeric:tabular-nums}
+.statValue em{font-style:normal;font-weight:750;color:var(--tone,#ffd780)}
+.statRows button b{
+ display:grid;place-items:center;min-height:32px;border-radius:7px;color:#d7fff0;font-size:13px;
+ border:1px solid #52ba9c;background:linear-gradient(#267057,#195041)
+}
+#game #branchRows button:disabled,#home #weaponRows button:disabled{opacity:1;color:#d1e2ec;background:#152c3d;border-color:#354e5f}
+.statRows button:disabled b{color:#96adbf;border-color:#3c5566;background:#203649}
+.statRows button:enabled:hover{filter:brightness(1.16)}
+.statTrack{display:flex;gap:3px}
+.statTrack i{flex:1;height:6px;border-radius:3px;background:#091925;box-shadow:0 1px #ffffff1c}
+.statTrack i.filled{background:var(--tone,#ffcf78)}
+#treeTip{font-size:13px;line-height:1.2;margin:0}
+@container (max-height:430px){
+ #weaponTree,#towerTree{padding:6px 12px}
+ .statRows{gap:4px;margin:6px 0}
+ #game #branchRows button,#home #weaponRows button{min-height:44px;font-size:13px}
+}
+@container (max-height:295px){
+ #weaponTree,#towerTree{padding:2px 10px}
+ .statRows{gap:1px;margin:2px 0}
+ #treeTip{line-height:1.08}
+}
+@container (max-width:505px){
+ #game #branchRows button,#home #weaponRows button{grid-template-columns:110px 1fr 65px;padding-inline:4px;gap:2px}
+ .statTrack{display:none}
+}
+
+/* Place and year share a single line even in the compact landscape menu. */
+#home .placeTitle{white-space:nowrap;letter-spacing:-.03em}
+#home #frontYear{font:800 max(13px,.62em) system-ui;color:#f1c475;letter-spacing:.015em;vertical-align:.07em}
+#home #episode{letter-spacing:.035em;color:#bad4df}
+#home #grid.stages small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home #grid.stages .stageLocked small{max-width:calc(100% - 18px)}
+@container (min-width:741px) and (max-width:1060px){
+ #home .placeTitle{font-size:clamp(20px,2.55cqw,27px)}
+}
+
+/* Icon-led interface. Labels remain available as titles and accessible names. */
+.ico{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.i-burst,.i-group{stroke-width:5.5}
+.i-up,.i-down,.i-check,.i-rate,.i-repair{stroke-width:3}
+.i-play,.i-early,.i-point,.i-heart{fill:currentColor}
+.i-coin{color:#ffcf5e}
+.chip{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap}
+#home #details{display:flex;gap:1em;color:#c9dbe5}
+#home #progress .chip{margin-right:.8em}
+.chip .i-wave,#wave .ico,.waveMark .ico{color:#8fe4f2}
+.chip .i-heart{color:#ff7b74}
+.chip .i-power,.statRows .i-power{color:#ffb061}
+.chip .i-radius,.statRows .i-radius{color:#7ee3c0}
+.chip .i-rate,.statRows .i-rate{color:#93c9ff}
+.chip .i-dps{color:#ff8560}
+.chip .i-chill,.statRows .i-chill{color:#8be9ff}
+.chip .i-blast,.chip .i-flight,.chip .i-burst{color:#d8b9ff}
+.chip .i-strong{color:#f5c665}
+#game #hint:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:start;gap:.35em 1.1em;white-space:nowrap}
+#game #hint.warn,#game #cards.linkMenu+#hint{display:block}
+.perkStat .ico{color:var(--hue);font-size:1.15em}
+.statRows strong{display:flex;align-items:center;gap:6px}
+.statRows b .ico{width:18px;height:18px}
+.duel{display:inline-flex;align-items:center;gap:2px}
+.duel.good>.ico{color:#6fe6ad}
+.duel.bad>.ico{color:#ff8a7d}
+.duel .emblem,#home #grid.guide .duel .gem{display:block;float:none;width:26px;height:26px;margin:0;transform:none}
+#treeTip{display:flex;justify-content:center;gap:22px}
+#treeTip .duel .emblem{width:30px;height:30px}
+#home #grid.guide .traits{display:inline-flex;gap:8px;margin-right:auto}
+#home #grid.guide small{align-items:center;gap:10px;font-size:15px}
+#home #grid.guide+#notice:not(:empty){display:flex;align-items:center;justify-content:center;gap:18px;font-size:16px;height:30px}
+#home #grid.guide+#notice .traits{display:inline-flex;gap:14px}
+
+/* Incoming units use the same drawings as the battlefield. */
+#game #intel{display:flex;flex-direction:column;gap:5px;padding:6px;margin-top:auto;background:#0a1824;border:1px solid #2c4a5d;border-radius:10px;line-height:1}
+#game #intel:empty{display:none}
+.waveRow{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;min-width:0}
+.waveRow+.waveRow{border-top:1px solid #ffffff14;padding-top:5px;opacity:.68}
+.waveMark{display:flex;align-items:center;gap:2px;min-width:32px;color:#cfeaf3;font-size:13px}
+.foe{position:relative;display:inline-block;width:38px;height:34px}
+.foe .emblem{display:block;float:none;margin:0;width:34px;height:34px;transform:none}
+.foe i{position:absolute;right:0;bottom:-1px;font:800 13px system-ui;color:#fff;text-shadow:0 0 3px #04101b,0 0 3px #04101b,0 1px 2px #04101b}
+.foe.chief{border-radius:50%;box-shadow:inset 0 0 0 1.5px #e8bd62;width:36px;height:36px}
+.foe.chief .emblem{width:36px;height:36px}
+
+/* One engraved gold plate for the main action. Everything selected is dark with a gold rim. */
+#home #launch,#game #go:not(:disabled),#veil #next,#game #veil.paused #next,#perkAdvance:not(:disabled),#screenHelp button{
+ border:1px solid #452b10;border-radius:12px;color:#35200a;font-weight:900;text-shadow:0 1px #fff3c680;
+ background:
+  linear-gradient(108deg,transparent 44%,#fffbe5b0 50%,transparent 56%) 120% 0/320% 100% no-repeat,
+  radial-gradient(ellipse 60% 85% at 50% 0,#fff4cc,transparent 75%) 0 0/100% 100% no-repeat,
+  linear-gradient(#f4d78f,#dcae54 52%,#c18a36 54%,#d7a44b) 0 0/100% 100% no-repeat;
+ box-shadow:inset 0 0 0 1px #fff0bd,inset 0 0 0 3px #a9752d,inset 0 0 0 4px #ffe9ab73,0 2px #6d431a,0 4px 0 #2d1b0b,0 8px 18px #0007
+}
+#home #launch:hover,#game #go:not(:disabled):hover,#veil #next:hover,#perkAdvance:not(:disabled):hover{filter:brightness(1.07) saturate(1.05)}
+#home #launch:active,#game #go:not(:disabled):active,#veil #next:active,#perkAdvance:not(:disabled):active{
+ transform:translateY(3px);box-shadow:inset 0 0 0 1px #fff0bd,inset 0 0 0 3px #a9752d,inset 0 3px 8px #5a360f88,0 1px #2d1b0b
+}
+#home #launch:before,#game #go:not(:disabled):before,#veil #next:before,#perkAdvance:before,#screenHelp button:before{background:none;box-shadow:none}
+#game .waveTools button{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:clamp(15px,1.4cqw,20px)}
+#game .waveTools .ico{width:1.3em;height:1.3em}
+#game .waveTools #go .i-foe{color:#ffae91}
+#home nav button.active,#grid.stages button.active,#grid.guide button.active,#game #cards button.active{
+ color:#ffe9b8;border-color:#d9ae5a!important;
+ background:radial-gradient(ellipse at 50% 0,#e0b15a2e,transparent 72%),linear-gradient(#26405a,#14273a);
+ box-shadow:inset 0 0 0 1px #0a1623,inset 0 0 0 2px #e9c67a59,0 0 12px #e9b54a33
+}
+#home nav button.active svg{color:#f2c565}
+.ready .perkPrice{
+ color:#ffe3a1;background:linear-gradient(#2b455a,#152a3c);border-color:#d9ae5a;
+ box-shadow:inset 0 0 0 1px #0a1623,0 2px #08131e
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes rimPulse{50%{border-color:#ffe6a6;box-shadow:inset 0 0 0 1px #0a1623,0 0 10px #f0bc5566}}
+ .shop .ready .perkPrice{animation:rimPulse 2.7s ease-in-out infinite}
+}
+#game #cards button.tree.ready{--light:#2f4a60;--base:#172c3f;--rim:#d9ae5a;--shade:#0a1623;color:#ffe3a1}
+.progressSteps .upNext{border-color:#d9ae5a;color:#ffe9b8;background:linear-gradient(120deg,#26405a,#14273a)}
+.progressSteps .upNext b{color:#ffe3a1;background:#152a3c;border-color:#d9ae5a}
+#progressBar{background:linear-gradient(90deg,#a9752d,#f1d08a);box-shadow:none}
+#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{color:#ffe3a1;border-color:#d9ae5a;background:linear-gradient(160deg,#2b455a,#152a3c)}
+
+/* Header: the fullscreen control keeps the same top right corner on both screens. */
+#home header #full,#game header #gameFull{width:44px;flex:0 0 44px;order:99}
+#home header #menuSound{width:44px;flex:0 0 44px;padding:0}
+#game header #homeBtn,#game header #pause,#game header #settings{width:44px;min-width:44px;flex:0 0 44px;padding:0}
+#game header #speed{flex:0 0 44px;width:44px;padding:0}
+#home header button .ico,#game header button .ico{width:21px;height:21px}
+#game header{justify-content:flex-start}
+#game header .stats{margin-inline:auto}
+#game #wave{display:inline-flex;align-items:center;gap:4px}
+#game #options .audioPair .ico{width:24px;height:24px}
+
+/* Tower actions */
+#game #cards .action{gap:6px}
+#game #cards .action .ico,#game #cards .action .actLabel svg{display:block;width:20px;height:20px}
+#game #cards .action b{display:inline-flex;align-items:center;gap:3px}
+#game #cards .action b .ico{width:14px;height:14px}
+#game #cards .action strong{font-size:15px}
+#game #cards button b>.ico{width:1em;height:1em;margin-right:2px}
+#game #cards.tactics .action b:before{content:none}
+#game #cards.tactics .maxed .actLabel:after{content:none}
+#game #cards .linkPair{display:flex;align-items:center;gap:8px}
+#game #cards .linkPair .emblem{width:34px;height:34px;margin:0;position:static;float:none}
+#game #cards .linkPair span{display:inline-flex;margin:0}
+#game #cards .linkPair .traits{gap:8px;margin-left:auto}
+#veil #score{font-size:18px}
+@container (max-height:740px) or (max-width:970px){
+ #game #cards button.action:not(.cancel){flex-direction:row}
+ #game aside:has(#hint:not(:empty)) #intel,#game aside:has(#cards button:nth-child(5)) #intel,#game aside:has(.tactics) #intel{display:none}
+ #game #cards.tactics .action{flex-direction:row}
+}
+@container (max-height:430px) or (max-width:740px){
+ #game header .stats{min-width:0;flex:0 1 190px}
+ .foe,.foe .emblem{width:30px;height:28px}
+ .foe .emblem{width:28px}
+ .foe.chief,.foe.chief .emblem{width:30px;height:30px}
+ #game #hint:not(:empty){gap:3px 10px}
+ #home #details{justify-content:center;gap:.8em}
+}
+@container (min-width:800px) and (max-height:430px){
+ .foe,.foe .emblem{width:36px;height:33px}
+ .foe .emblem{width:33px}
+ .foe.chief,.foe.chief .emblem{width:34px;height:34px}
+}
+@container (max-height:375px){
+ .waveRow+.waveRow{display:none}
+ #game #intel{padding:3px 5px}
+}
+@container (min-height:741px) and (min-width:971px){
+ .waveMark{min-width:38px;font-size:15px}
+ .foe,.foe .emblem,.foe.chief,.foe.chief .emblem{width:44px;height:44px}
+ .foe i{font-size:14px}
+ #home #grid.guide button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:8px;align-content:center;padding:8px 14px}
+ #home #grid.guide button>.gem{grid-row:1/3;align-self:center;width:62px;height:62px;margin:0}
+ #home #grid.guide button>span{align-self:end;font-size:17px}
+ #home #grid.guide button>small{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0;align-self:start}
+ #home #grid.guide small .traits{flex-basis:100%}
+}
+#game #cards.tactics .action{flex-direction:row}
+@container (max-height:382px){
+ #game #cards.tactics .action{gap:3px}
+ #game #cards.tactics .action b .ico{display:none}
+}
+@container (min-height:741px) and (min-width:971px){
+ #home #grid.guide button>small{gap:6px 4px}
+ #home #grid.guide button{column-gap:10px;padding:8px 10px}
+}
+@container (max-height:285px){
+ #game #intel{padding:1px 4px}
+ .waveRow{gap:0 3px}
+ .foe,.foe .emblem,.foe.chief,.foe.chief .emblem{width:25px;height:23px}
+ #game aside:has(.linkMenu) #intel{display:none}
+ #treeTip .duel .emblem{width:22px;height:22px}
+}
+@container (max-height:310px){
+ #game #intel{padding:1px 4px}
+ .foe,.foe .emblem,.foe.chief,.foe.chief .emblem{width:25px;height:23px}
+}
+@container (max-height:285px){
+ #treeTip{gap:14px}
+ #treeTip .duel .emblem{width:17px;height:17px}
+}
+@container (max-height:860px){
+ #game aside:has(#hint:not(:empty)) .waveRow+.waveRow{display:none}
+}
+@container (max-height:430px){
+ #intel:has(.waveRow:first-child .foe:nth-of-type(6)) .waveRow+.waveRow{display:none}
 }

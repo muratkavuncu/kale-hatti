@@ -15,10 +15,10 @@ const cues={
  link0:[.19,.205,0,'link'],link1:[.2,.24,0,'link'],link2:[.2,.24,0,'link'],link3:[.18,.23,0,'link'],
  shield:[.345,.55,0,'ability'],jam:[.32,.55,0,'ability'],split:[.39,.4,0,'ability'],crash:[.44,.5,0,'ability']
 };
-// A unit group shares a footprint. The last three voices belong to Siper, Yankı and Bölücü.
+// A unit group shares a footprint. Indices match unitsDB, including the three late bosses and Cirit.
 const movement=[
  [.135,1.46],[.105,2.52],[.123,2.06],[.14,2.32],[.13,1.31],[.123,2.1],
- [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16]
+ [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16],[.123,1.6]
 ];
 const instruments=['drum','rim','lute','reed'];
 const environments=['pine','shore','night','gale','forge'];
@@ -119,7 +119,7 @@ const ranks={
  hit0:[-.037,'rim',1.32,.025],hit1:[.035,'iceHit',1.16,.041],
  hit2:[-.053,'drum',.83,.056],hit3:[.027,'burst',1.23,.038]
 };
-function effect(key,x=480,rank=1){
+function effect(key,x=480,rank=1,burst=72){
  if(muted||!audio||!volume||!cues[key]||typeof clips==='undefined')return;
  initMix();
  const now=audio.currentTime,[gain,spacing,count,group='ui']=cues[key];
@@ -136,7 +136,7 @@ function effect(key,x=480,rank=1){
  const rate=(count ? .975+Math.random()*.05:1)+(tier?profile[0]*tier:0);
  for(let i=0;i<repeats;i++){
   const id=count?key+(index+i)%count:key;
-  const dt=i*(key==='hit3'?.055:.072)/(speed===2?2:1);
+  const dt=i*(key==='hit3'?.055:burst/1000)/(speed===2?2:1);
   const pos=key==='hit3'?480+(x-480)*.79+(i?143:-143):x;
   const pitch=key==='hit3'?(i?1.075:.94):(i===1?.974:1);
   playVoice(id,group,gain*scale*(i ? .85:1),rate*pitch,pos,now+dt)
@@ -207,7 +207,8 @@ function updateScore(){
 }
 function syncVolume(){
  for(const id of ['menuSound','sound']){
-  $(id).textContent=muted?'Ses kapalı':'Ses açık';
+  $(id).innerHTML=icon(muted?'mute':'sound');
+  $(id).title=muted?'Ses kapalı':'Ses açık';$(id).setAttribute('aria-label',$(id).title);
   $(id).setAttribute('aria-pressed',String(!muted))
  }
  for(const id of ['menuVolume','gameVolume']){
@@ -215,7 +216,8 @@ function syncVolume(){
   $(id+'Value').textContent='%'+(muted?0:volume)
  }
  if($('music')){
-  $('music').textContent=musicEnabled?'Müzik açık':'Müzik kapalı';
+  $('music').innerHTML=icon(musicEnabled?'music':'musicOff');
+  $('music').title=musicEnabled?'Müzik açık':'Müzik kapalı';$('music').setAttribute('aria-label',$('music').title);
   $('music').setAttribute('aria-pressed',String(musicEnabled))
  }
  if(muted)quietVoices('all');

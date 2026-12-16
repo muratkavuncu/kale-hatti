@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kale Hattı • Üs Savunması</title>
+<title>Kale Hattı · Orhun’dan Dumlupınar’a</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="kale.svg">
 <style>
@@ -23,39 +23,54 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
 <link rel="stylesheet" href="menu.css">
 <div id="playArea"><output id="receipt" aria-live="polite"></output><main id="home">
-<header><h1><img src="logo.svg" alt="Kale Hattı" width="530" height="80"></h1>
+<header><h1><img src="logo.svg" alt="Kale Hattı" title="Orhun’dan Dumlupınar’a" width="530" height="80"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
-<label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" aria-label="Tam ekran" hidden>⛶</button></header>
+<label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
 <section><article>
 <canvas id="preview" width="960" height="600" aria-label="Seçili cephenin haritası"></canvas>
-<div class="brief"><div><small id="episode"></small><h2 id="menuName"></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
+<div id="weaponShelf" hidden>
+ <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M4 19l8-7 8 7"/></svg>Silahlar</h3>
+ <div id="weaponList"></div>
+</div>
+<div class="brief"><div><small id="episode"></small><h2 class="placeTitle"><span id="menuName"></span> <span id="frontYear"></span></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
 </article>
 <div><nav aria-label="Karargâh"><button id="tab0"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h3v20H3zM7 3h14l-4 5 4 5H7z"/></svg>Cepheler</button><button id="tab1"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 9l10-7 10 7v5L12 7 2 14zm0 9 10-7 10 7v5l-10-7-10 7z"/></svg>Yükseltmeler</button><button id="tab2"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2Q22 3 22 12l1 2h-3l-1 6-4 2v-7H9v7l-4-2-1-6H1zM10 4v6h4V4z"/></svg>Düşmanlar</button></nav>
 <div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
 </section>
+<dialog id="weaponTree" aria-labelledby="weaponTitle" aria-describedby="weaponTip">
+ <div class="weaponHead"><h3 id="weaponTitle"></h3><b id="weaponStars" aria-live="polite"></b><button id="weaponReset" class="statReset" aria-label="Silah puanlarını geri al">↺ Sıfırla</button><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
+ <div id="weaponRows" class="statRows"></div>
+ <p id="weaponTip" role="status"></p>
+</dialog>
 <dialog id="perkDialog" aria-labelledby="perkTitle">
  <div class="perkHead"><h3 id="perkTitle"></h3><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
- <p id="perkStatus"></p><div id="perkOptions"></div>
+ <div id="perkSteps" class="progressSteps"></div>
  <div class="perkFoot"><strong id="perkPower"></strong><button id="perkAdvance"></button></div>
 </dialog>
 <footer><b id="wallet"></b><a href="License.txt"><span>Görsel · </span>Kenney / CC0 ↗</a></footer>
 </main>
 <main id="game" hidden>
-<header><button id="homeBtn">‹ Ana menü</button><select id="map" aria-label="Harita"></select>
+<header><button id="homeBtn" aria-label="Ana menü" title="Ana menü"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg></button><select id="map" aria-label="Harita"></select>
 <div class="stats"><i id="life"></i><b id="gold"></b><span id="wave"></span></div>
-<button id="speed">1×</button><button id="pause">Ⅱ Duraklat</button><button id="settings" aria-label="Ayarlar">⚙</button></header>
+<button id="speed">1×</button><button id="pause"></button><button id="settings" aria-label="Ayarlar">⚙</button><button id="gameFull" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
 <section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
 <div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
-<aside><h3 id="heading">KULELER</h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
-<small id="intel"></small><div class="waveTools"><button id="spell">❄ Buzul</button><button id="go"></button></div></aside></section>
-<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><div class="audioPair"><button id="sound">Ses kapalı</button><button id="music">Müzik açık</button></div><button id="reset">↻ Baştan başla</button><button id="expand" hidden>Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
+<aside><h3 id="heading"></h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
+<div id="intel" role="img"></div><div class="waveTools"><button id="spell"></button><button id="go"></button></div></aside></section>
+<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><div class="audioPair"><button id="sound">Ses kapalı</button><button id="music">Müzik açık</button></div><button id="reset">↻ Baştan başla</button><button id="expand">Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
 <dialog id="restartPrompt" aria-labelledby="restartTitle">
  <h3 id="restartTitle">Cepheyi baştan başlat?</h3>
  <p>Bu cephedeki mevcut tur silinecek. Kazandığın yıldızlar korunacak.</p>
  <div><button id="keepRun" autofocus>Vazgeç</button><button id="restartRun">Baştan başla</button></div>
 </dialog>
 <dialog id="towerTree" aria-labelledby="treeName">
- <header><h3 id="treeName"></h3><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
- <p id="treeStatus"></p><div id="branchRows"></div><p id="treeTip"></p>
+ <header><h3 id="treeName"></h3><b id="treePoints" aria-live="polite"></b><button id="treeReset" class="statReset" aria-label="Kule puanlarını geri al">↺ Sıfırla</button><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
+ <div id="branchRows" class="statRows"></div><p id="treeTip"></p>
 </dialog>
-</main></div><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>
+</main>
+<dialog id="screenHelp" aria-labelledby="screenTitle" aria-describedby="screenHint">
+ <h3 id="screenTitle">Tam ekran</h3>
+ <p id="screenHint"></p>
+ <form method="dialog"><button autofocus>Tamam</button></form>
+</dialog>
+</div><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>
