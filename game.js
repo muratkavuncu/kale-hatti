@@ -2084,16 +2084,6 @@ function drawRank(level,x,y,age){
  }
  c.restore()
 }
-// The plate sits below the tower and moves above it while the barrel points down.
-// The gap between both limits stops it from flickering around one angle.
-const rankAbove=new WeakSet();
-function rankSide(pad,angle){
- if(!pad)return 1;
- const down=-Math.cos(angle);
- if(down>.45)rankAbove.add(pad);
- else if(down<.1)rankAbove.delete(pad);
- return rankAbove.has(pad)?-1:1
-}
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
@@ -2101,6 +2091,22 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  c.scale(size,size);
  oval(0,4,33,32,'#10231e66');
  towerBase(level,color);
+ if(focus){
+  c.lineWidth=2.5;c.strokeStyle='#ebffff';c.beginPath();
+  if(level===1)c.arc(0,0,34,0,2*Math.PI);
+  else{
+   const q=level===2?14:24;
+   for(const [u,v] of [[-q,-35],[q,-35],[35,-q],[35,q],[q,35],[-q,35],[-35,q],[-35,-q]])c.lineTo(u,v);
+   c.closePath()
+  }
+  c.stroke()
+ }
+ // The plate is fixed to the base, so the turret and its barrel pass over it.
+ if(pad!==false){
+  c.save();c.scale(1/size,1/size);
+  drawRank(level,0,size*31,pad?time-rankUpAt.get(pad):Infinity);
+  c.restore()
+ }
  c.save();c.rotate(angle);
  const shot=pad&&!reduced&&firing.get(pad);
  const age=shot?time-shot.at:Infinity;
@@ -2116,18 +2122,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  if(level>1)towerCore(k,level,color);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side);
  c.restore();
- if(focus){
-  c.lineWidth=2.5;c.strokeStyle='#ebffff';c.beginPath();
-  if(level===1)c.arc(0,0,34,0,2*Math.PI);
-  else{
-   const q=level===2?14:24;
-   for(const [u,v] of [[-q,-35],[q,-35],[35,-q],[35,q],[q,35],[-q,35],[-35,q],[-35,-q]])c.lineTo(u,v);
-   c.closePath()
-  }
-  c.stroke()
- }
- c.restore();
- if(pad!==false)drawRank(level,x,y+rankSide(pad,angle)*size*31,pad?time-rankUpAt.get(pad):Infinity)
+ c.restore()
 }
 const emblems=new Map();
 function emblem(k,isUnit=false){
