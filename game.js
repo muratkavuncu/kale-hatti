@@ -347,7 +347,6 @@ const branches=[
 ];
 const rankName=['','I','II','III'];
 function renderTree(p){
- $('towerTree').style.setProperty?.('--tone',types[p.type][1]);
  $('treeName').textContent=types[p.type][0]+' '+rankName[p.level];
  $('treeTip').innerHTML=[15,-15].map(v=>'<span class="duel '+(v>0?'good':'bad')+'">'+icon(v>0?'up':'down')+unitsDB.map((u,k)=>matchup[p.type][k]===v?'<span title="'+u[0]+'">'+emblem(k,true)+'</span>':'').join('')+'</span>').join('');
  $('treeTip').setAttribute('aria-label',[15,-15].map(v=>(v>0?'Güçlü: ':'Zayıf: ')+unitsDB.filter((_,k)=>matchup[p.type][k]===v).map(u=>u[0]).join(', ')).join('. '));
@@ -1899,10 +1898,10 @@ function drawUnit(e){
 }
 // Each outline describes half of the rotating body, from front to rear.
 const shells=[
- [[13,-5,18,0,18,12,11,19],[12,-9,21,-2,22,10,12,22],[10,-12,20,-5,24,7,19,15,10,23]],
- [[16,-10,16,5,8,14],[16,-11,21,-4,17,9,8,17],[13,-10,22,-3,19,10,10,17,0,21]],
- [[11,-6,18,1,18,12,11,18],[14,-9,22,-2,23,12,15,21],[16,-11,24,-3,25,10,18,19,10,22]],
- [[17,-11,17,10,11,16],[18,-15,22,-8,22,10,11,21],[18,-16,24,-7,22,13,10,22]]
+ [[13,-5,18,0,18,12,11,19],[12,-9,21,-2,21,11,12,19],[9,-13,17,-9,17,-5,23,-2,23,12,12,18]],
+ [[16,-10,16,5,8,14],[17,-11,21,-4,16,10,8,17],[15,-14,22,-8,19,8,10,14,0,18]],
+ [[11,-6,18,1,18,12,11,18],[14,-9,21,-2,21,12,14,19],[16,-12,24,-3,24,9,15,18]],
+ [[17,-11,17,10,11,16],[18,-15,21,-8,21,10,11,19],[19,-17,24,-10,24,8,13,18]]
 ];
 const shellTones=[
  ['#19af74','#1bb37b','#20b983'],['#4b89b3','#468db9','#4292bd'],
@@ -2001,48 +2000,20 @@ function towerShell(k,level,col,metal){
  }
 }
 const towerLights=['#64d6ae','#82cde6','#ef8b70','#c096e4'];
-function towerBase(level,color){
- const dark='#0c1927',steel='#607b91',top='#9aafbd';
- c.save();c.lineJoin='round';
- // A fixed footing underneath the rotating shell. Keep the light on the upper edge.
- if(level===1){
-  oval(0,2,31,31,dark);oval(0,0,28,28,'#8195a3');
-  oval(0,0,24,24,'#304455');
-  c.restore();return
- }else{
-  const q=level===2?13:19;
-  function plate(r,y,fill){
-   poly(fill,-q,y-r,q,y-r,r,y-q,r,y+q,q,y+r,-q,y+r,-r,y+q,-r,y-q)
-  }
-  plate(32,2,dark);plate(30,0,level===2?'#8ca2b0':top);plate(27,0,'#304455');
-  if(level===3)for(const sx of [-1,1])for(const sy of [-1,1]){
-   c.save();c.scale(sx,sy);
-   poly(dark,11,32,32,11,33,23,23,33);
-   poly(steel,16,30,30,16,30,22,22,30);
-   poly(color,19,30,30,19,30,23,23,30);
-   c.restore()
-  }
- }
-
- for(const side of [-1,1]){
-  c.save();c.scale(side,1);
-  const x=25;
-  poly(dark,x-2,-9,x+4,-6,x+4,6,x-2,9);
-  rect(x,-5,3,10,color);
-
-  c.restore()
- }
- c.restore()
+function towerBase(radius){
+ // Grow the footprint while keeping the rim width and shading constant.
+ oval(0,3,radius+2,radius+1,'#10231e66');
+ oval(0,1.7,radius,radius,'#0c1927');
+ oval(0,0,radius-2.5,radius-2.5,'#8195a3');
+ oval(0,0,radius-6,radius-6,'#304455')
 }
 function towerCore(k,level,color){
  const tier=level-1,ink='#102132';
  c.save();c.translate(0,[7,2,5,12][k]);
  if(k===0){
-  poly(ink,-10,-4-3*tier,0,-1-3*tier,10,-4-3*tier,10,1+3*tier,0,4+3*tier,-10,1+3*tier);
-  for(let i=0;i<level;i++){
-   const y=6*i-3*tier;
-   poly(color,-8,y-3,0,y,8,y-3,8,y,0,y+3,-8,y)
-  }
+  const w=6+tier*2;
+  poly(ink,3-w,-6,w-3,-6,w,1,0,6,-w,1);
+  poly(color,5-w,-3,w-5,-3,w-3,0,0,3,3-w,0)
  }else if(k===1){
   const r=6+2*tier;
   poly(ink,0,-r-2,r,0,0,r+2,-r,0);
@@ -2088,26 +2059,11 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
  const size=level===1?.84:level===2?.98:1.11;
- c.scale(size,size);
- oval(0,4,33,32,'#10231e66');
- towerBase(level,color);
- if(focus){
-  c.lineWidth=2.5;c.strokeStyle='#ebffff';c.beginPath();
-  if(level===1)c.arc(0,0,34,0,2*Math.PI);
-  else{
-   const q=level===2?14:24;
-   for(const [u,v] of [[-q,-35],[q,-35],[35,-q],[35,q],[q,35],[-q,35],[-35,q],[-35,-q]])c.lineTo(u,v);
-   c.closePath()
-  }
-  c.stroke()
- }
- // The plate is fixed to the base, so the turret and its barrel pass over it.
- if(pad!==false){
-  c.save();c.scale(1/size,1/size);
-  drawRank(level,0,size*31,pad?time-rankUpAt.get(pad):Infinity);
-  c.restore()
- }
- c.save();c.rotate(angle);
+ const baseRadius=26+4*(level-1);
+ towerBase(baseRadius);
+ if(focus)ring(0,0,baseRadius+3,'#b5fff5',2);
+ if(pad!==false)drawRank(level,0,baseRadius+2,pad?time-rankUpAt.get(pad):Infinity);
+ c.save();c.rotate(angle);c.scale(size,size);
  const shot=pad&&!reduced&&firing.get(pad);
  const age=shot?time-shot.at:Infinity;
  if(age>=0&&age<.28){
@@ -2125,14 +2081,14 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  c.restore()
 }
 const emblems=new Map();
-function emblem(k,isUnit=false){
+function emblem(k,isUnit=false,level=1){
  if(!atlas)return '';
- const key=(isUnit?'unit':'tower')+k;
+ const key=(isUnit?'unit':'tower'+level+'-')+k;
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=112;
   c=icon.getContext('2d');c.translate(56,56);
   if(isUnit){const zoom=boss(k)?1.75:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
-  else{c.scale(1.54,1.54);paintTower(k,1,0,0,0,false,false)}
+  else{const scale=level===1?1.54:1.28;c.scale(scale,scale);paintTower(k,level,0,0,0,false,false)}
   c=old;emblems.set(key,icon.toDataURL())
  }
  return '<img class="gem emblem" alt="" src="'+emblems.get(key)+'">'
@@ -2148,7 +2104,7 @@ function towerPreview(p){
   c.save();c.translate(x,42);c.scale(.84,.84);
   paintTower(p.type,i,0,0,0,i===p.level);c.restore();
   c.textAlign='center';c.font='bold 13px system-ui';
-  c.fillStyle=i===p.level?'#ffda80':'#c0d0dc';
+  c.fillStyle=i===p.level?'#8cefe1':'#c0d0dc';
   c.fillText(rankName[i],x,102)
  }
  c.restore();c=old

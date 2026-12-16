@@ -385,7 +385,7 @@ function loadWeaponPicks(){
 }
 let weaponPicks=weaponTrees.map(()=>[]);
 function syncWeaponCard(k){
- const b=$('weaponList').children[k],[name,color]=types[k];
+ const b=$('weaponList').children[k],name=types[k][0],color=towerLights[k];
  const left=weaponCapacity(starsTotal())-weaponPicks[k].length;
  b.style.setProperty?.('--tone',color);
  b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+
@@ -419,6 +419,18 @@ function statPanel(k,pad=null){
  const reset=$(battle?'treeReset':'weaponReset');
  const preview=list=>battle?stats({...pad,picks:list}):stats({type:k,level:1},list,true);
  const current=preview(picks);
+ const root=$(battle?'branchRoot':'weaponRoot');
+ const keys=Object.keys(statSteps[k]);
+ $(battle?'towerTree':'weaponTree').style.setProperty?.('--tone',towerLights[k]);
+ // Each path ends at the centre of a row. No branch depends on another.
+ const paths=[],lit=[];
+ keys.forEach((key,i)=>{
+  const y=(i+.5)*100/keys.length;
+  const path='M45 50H76V'+y+'H100';
+  // Draw powered lines last so a shared section always stays lit.
+  (statCount(k,picks,key,battle)?lit:paths).push(path)
+ });
+ root.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+paths.join('')+'"/><path class="lit" d="'+lit.join('')+'"/></svg><span>'+emblem(k,false,pad?.level||1)+'</span>';
  function apply(list,key){
   if(battle){
    if(selected!==pad||pad.type!==k||over)return;
@@ -437,14 +449,15 @@ function statPanel(k,pad=null){
  reset.disabled=!picks.length;
  reset.onclick=()=>{if(picks.length)apply([])};
  box.replaceChildren();
- for(const key of Object.keys(statSteps[k])){
+ for(const key of keys){
   const count=statCount(k,picks,key,battle),max=count===3;
   const row=document.createElement('button'),next=picks.concat(key);
   const after=max?'':statValue(preview(next),key);
-  const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':'')+'"></i>').join('');
+  const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&left?'available':'')+'"></i>').join('');
   row.disabled=!left||max;
-  row.innerHTML='<strong>'+icon(key)+statLabels[key]+'</strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
-    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):icon('up'))+'</b>';
+  if(max)row.className='complete';
+  row.innerHTML='<strong>'+icon(key)+'<span>'+statLabels[key]+'</span></strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
+    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):icon('up')+'1'+icon('point'))+'</b>';
   row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', 1 puan'));
   row.onclick=()=>{if(!row.disabled)apply(next,key)};
   box.append(row)
@@ -452,8 +465,7 @@ function statPanel(k,pad=null){
 }
 function openWeaponTree(k){
  const dialog=$('weaponTree'),total=starsTotal();
- dialog.style.setProperty?.('--tone',types[k][1]);
- $('weaponTitle').innerHTML=emblem(k)+types[k][0];
+ $('weaponTitle').textContent=types[k][0];
  $('weaponTip').innerHTML=total>=55?'':icon('point')+total+' / '+(weaponCapacity(total)*5)+' ★';
  statPanel(k);effect('page');dialog.showModal()
 }

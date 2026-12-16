@@ -9,19 +9,19 @@ main{width:min(1240px,97cqw);padding:20px 0}header,footer,.stats,nav{display:fle
 header{margin-bottom:16px}h1{font:900 26px Georgia;margin:0 auto 0 0;color:#ffe09a;letter-spacing:2px}small,p{color:#b3c4cc}small{display:block;font:13px system-ui;margin-top:4px}
 button,select,.stats{font:700 15px system-ui;border:1px solid #435667;background:#233344;color:inherit;border-radius:11px;padding:11px 14px;cursor:pointer}
 .stats{cursor:default;background:#101c28;gap:21px}b{color:#ffce65}i{color:#ff8382;font-style:normal}
-button:hover:not(:disabled),button.active{background:#394f61;border-color:#ffd17c}button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled),button.active{background:#394f61;border-color:#6ed8d0}button:disabled{opacity:.5;cursor:default}
 section{display:grid;grid-template-columns:1fr 270px;gap:16px}article{position:relative;align-self:center}
 canvas{width:100%;display:block;border-radius:18px;box-shadow:0 0 0 2px #425364,0 16px 40px #04091277;cursor:pointer;touch-action:manipulation}
 aside{border:1px solid #354859;background:#14202d;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
 h3{margin:0;font-size:13px;letter-spacing:2px;color:#a1b6c7}#cards{display:grid;gap:8px}#cards button{text-align:left;padding:11px}#cards b{float:right}.gem{float:left;margin-right:8px;width:40px;height:40px;border-radius:50%;background:#132432 url(Tilesheet/towerDefense_tilesheet@2.png) no-repeat;background-size:920px 520px;border-bottom:2px solid}
-p{font-size:14px;line-height:1.5;margin:4px 0}#go,#next{margin-top:auto;background:#ffcc70;color:#28200e;border-color:#ffe5b2;font-size:17px;box-shadow:0 3px #ac702c}
+p{font-size:14px;line-height:1.5;margin:4px 0}#go,#next{margin-top:auto;background:#55d5c2;color:#06232a;border-color:#90f3df;font-size:17px;box-shadow:0 3px #ac702c}
 footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;inset:0;border-radius:18px;background:#091120cc;display:grid;place-content:center;text-align:center}#veil[hidden]{display:none}h2{font: bold 32px Georgia;color:#ffe09a}
 @container (max-width:950px){section{grid-template-columns:1fr}aside{padding:10px}#cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}header{gap:6px}button,select,.stats{padding:8px;font-size:13px}h1{font-size:20px}.stats{gap:10px}main{padding:10px 0}#cards button{padding:7px}}
 #intel{background:#0c1925;border-radius:8px;padding:8px;color:#ffda90;line-height:1.5}#intel:empty{display:none}
-.vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#ffd47d}.vol input{width:108px;accent-color:#ffcc70;min-height:32px;cursor:pointer}.vol span{min-width:36px}
+.vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=2bf142cf1b">
+<link rel="stylesheet" href="menu.css?v=9d54695218">
 <div id="playArea"><output id="receipt" aria-live="polite"></output><main id="home">
 <header><h1><img src="logo.svg?v=5f4dac53ef" alt="Kale Hattı" title="Orhun’dan Dumlupınar’a" width="530" height="80"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
@@ -39,7 +39,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 </section>
 <dialog id="weaponTree" aria-labelledby="weaponTitle" aria-describedby="weaponTip">
  <div class="weaponHead"><h3 id="weaponTitle"></h3><b id="weaponStars" aria-live="polite"></b><button id="weaponReset" class="statReset" aria-label="Silah puanlarını geri al" title="Sıfırla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
- <div id="weaponRows" class="statRows"></div>
+ <div class="treeBoard"><div id="weaponRoot" class="treeRoot" aria-hidden="true"></div><div id="weaponRows" class="statRows"></div></div>
  <p id="weaponTip" role="status"></p>
 </dialog>
 <dialog id="perkDialog" aria-labelledby="perkTitle">
@@ -65,7 +65,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 </dialog>
 <dialog id="towerTree" aria-labelledby="treeName">
  <header><h3 id="treeName"></h3><b id="treePoints" aria-live="polite"></b><button id="treeReset" class="statReset" aria-label="Kule puanlarını geri al" title="Sıfırla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
- <div id="branchRows" class="statRows"></div><p id="treeTip"></p>
+ <div class="treeBoard"><div id="branchRoot" class="treeRoot" aria-hidden="true"></div><div id="branchRows" class="statRows"></div></div><p id="treeTip"></p>
 </dialog>
 </main>
 <dialog id="screenHelp" aria-labelledby="screenTitle" aria-describedby="screenHint">
@@ -73,4 +73,4 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=b4122fe507"></script><script src="audio-bank.js?v=f7f2b92f60"></script><script src="sound.js?v=60e49c8c00"></script><script src="game.js?v=795d09baa3"></script></html>
+</div><script src="campaign.js?v=db767f28ec"></script><script src="audio-bank.js?v=f7f2b92f60"></script><script src="sound.js?v=60e49c8c00"></script><script src="game.js?v=eb64a72fba"></script></html>

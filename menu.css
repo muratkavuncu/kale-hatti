@@ -11,11 +11,10 @@ body{background-color:#0a131d;background-image:linear-gradient(90deg,#7aaad207 1
 #episode{color:#ffcf7b;letter-spacing:3px;font-weight:800}
 #details{font-size:15px}
 .brief{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0}
-#launch{background:#ffcc70;box-shadow:0 3px #a06726;color:#28200e;border:0;padding:16px 21px;font-size:17px}
-#launch:hover,#go:hover,#next:hover{background:#ffe8a8}
+#launch{padding:16px 21px;font-size:17px}
+#launch:hover,#go:hover,#next:hover{background:#a3f8e8}
 #home nav{margin-bottom:14px;gap:6px}
 #home nav button{flex:auto;background:transparent;border-color:transparent;color:#bdcdda;white-space:nowrap}
-#home nav .active{color:#ffda8d;border-color:#79633c;background:#393325}
 #grid{display:grid;gap:9px}
 .stages{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stages button{position:relative;text-align:left;padding:8px 11px;background:#192937;border:1px solid #354756}
@@ -23,7 +22,6 @@ body{background-color:#0a131d;background-image:linear-gradient(90deg,#7aaad207 1
 .stages small{margin:1px 0;white-space:nowrap;font-size:13px}
 .stages b{font-size:13px;letter-spacing:2px}
 .stages em{position:absolute;top:10px;right:10px;font-size:13px;color:#8be0b2}
-#grid button.active{border-color:#ffda8d;box-shadow:inset 4px 0 #ffcc70;background:#3e392d}
 .shop button,.guide>div{text-align:left;background:#192937;border:1px solid #354756;padding:17px;border-radius:12px}
 .shop button:disabled{opacity:.78}
 .shop b{float:right}.shop .gem,.guide .gem{margin-right:12px}
@@ -32,7 +30,7 @@ body{background-color:#0a131d;background-image:linear-gradient(90deg,#7aaad207 1
 .guide small{line-height:1.4}
 #notice{margin-top:14px}
 .track{background:#344456;border-radius:6px;overflow:hidden;height:5px;min-width:110px;margin-top:6px}
-#progressBar{height:100%;background:#ffc176}
+#progressBar{height:100%}
 #home footer{margin-top:24px;border-top:1px solid #ffffff20;padding-top:16px}
 #home a{color:#a9bdc9;text-decoration:none;font-size:13px;margin-left:auto}
 #home a:hover{text-decoration:underline}
@@ -232,7 +230,7 @@ button,select{touch-action:manipulation}
 }
 
 /* Reserve space for changing labels so neighbouring controls never move. */
-#receipt{position:fixed;left:50%;top:clamp(44px,9cqh,80px);transform:translateX(-50%);background:#081820f5;border:1px solid #f5c357;box-shadow:0 5px 18px #031c2880;color:#ffdc86;padding:8px 14px;border-radius:14px;font-weight:750;font-size:14px;pointer-events:none;opacity:0;z-index:10;white-space:nowrap}
+#receipt{position:fixed;left:50%;top:clamp(44px,9cqh,80px);transform:translateX(-50%);background:#081820f5;border:1px solid #f5c357;box-shadow:0 5px 18px #031c2880;color:#93f6e7;padding:8px 14px;border-radius:14px;font-weight:750;font-size:14px;pointer-events:none;opacity:0;z-index:10;white-space:nowrap}
 #home,#game,#options{font-variant-numeric:tabular-nums}
 #menuSound{flex:0 0 116px;white-space:nowrap}
 #home .vol,#options .vol{flex-shrink:0}
@@ -245,23 +243,23 @@ button,select{touch-action:manipulation}
 #home #launch{min-width:191px}
 #home #notice{height:2.8em;flex:none}
 #home nav button{flex:1 1 0}
-#home .stages button.active strong{color:#ffdc82}
+#home .stages button.active strong{color:#93f6e7}
 #home .shop b{color:#ffd471;padding:2px 5px;background:#483919;border-radius:6px}
 #home .shop button:disabled{opacity:.88}
 #game #cards button:not(:has(.gem)) b{white-space:nowrap}
-#game #cards button:has(.gem).active{box-shadow:inset 3px 0 #ffca64}
+#game #cards button:has(.gem).active{box-shadow:inset 3px 0 #66e2ce}
 #game #gold,#wallet{color:#ffda86}
 #game #spell:not(:disabled){background:linear-gradient(110deg,#155e79,#203e5c);border-color:#6acfe8;color:#d2faff}
-#game #go:disabled{color:#ffe4a9;background:#273a49;border-color:#41505d;box-shadow:0 3px #0e1b26;opacity:1}
+#game #go:disabled{color:#bfceda;background:#273a49;border-color:#41505d;box-shadow:0 3px #0e1b26;opacity:1}
 #progressBar{transition:width .35s}
 button{transition:background-color .14s,border-color .14s,box-shadow .14s,filter .14s}
-button:not(:disabled):active{filter:brightness(1.28);box-shadow:inset 0 0 0 2px #fff7b785}
+button:not(:disabled):active{filter:brightness(1.28);box-shadow:inset 0 0 0 2px #c5fff985}
 @keyframes panelGlow{from{opacity:.62;filter:brightness(1.38)}to{opacity:1;filter:brightness(1)}}
 @keyframes gain{0%{color:white;text-shadow:0 0 12px #fff2ae}100%{text-shadow:none}}
 @keyframes shine{0%,65%{background-position:120% 0}100%{background-position:-20% 0}}
 @media(prefers-reduced-motion:no-preference){
  #options[open],#veil:not([hidden]),#grid button.active,#cards button.active,#ranks:not([hidden]),#grid.shop button,#grid.guide button{animation:panelGlow .24s ease-out}
- #launch,#go:not(:disabled),#next{background-image:linear-gradient(105deg,transparent 38%,#fff9cf99 49%,transparent 60%);background-size:320% 100%;animation:shine 4s ease-in-out infinite}
+ #launch,#go:not(:disabled),#next{background-image:linear-gradient(105deg,transparent 38%,#d6fff899 49%,transparent 60%);background-size:320% 100%;animation:shine 4s ease-in-out infinite}
  #grid button.active b,#veil b,#wallet{animation:gain .4s ease-out}
 }
 @container (max-height:720px) or (max-width:970px){
@@ -310,31 +308,28 @@ body{background-color:#08111b;background-image:linear-gradient(90deg,#8bcaef07 1
 #home h1{color:#ffdc88;text-shadow:0 2px #583b17,0 0 22px #ffc76230}
 button,select,.stats,#game aside,#options{box-shadow:inset 0 1px #ffffff16,0 2px 4px #020b1466}
 button{position:relative}
-button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offset:1px}
+button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offset:1px}
 #game aside,#options{background:linear-gradient(155deg,#22394a,#0e1b29 64%);border-color:#426174}
 #home nav{background:#091823aa;border-radius:12px;box-shadow:inset 0 1px 4px #03121b}
-#home nav .active{background:linear-gradient(#524734,#332d23);box-shadow:inset 0 -2px #ffc963;color:#ffe097}
 #grid button,#cards button{background:linear-gradient(120deg,#203847,#152432);border-color:#395568}
 #grid.stages button{background:linear-gradient(125deg,var(--tint),transparent 70%),linear-gradient(#1d3140,#142433)}
 #grid .routeMark{position:absolute;width:40%;height:48%;top:10%;right:7%;opacity:.47;pointer-events:none}
 #grid .routeMark path{fill:none;stroke:var(--tone);stroke-width:54;stroke-linejoin:round;stroke-linecap:round}
-#grid .routeMark circle{fill:#ffda83}
+#grid .routeMark circle{fill:#9af4ef}
 #grid button.active .routeMark{opacity:1}
-#grid button.active .routeMark path{stroke:#ffdc86}
-#grid button.active,#game #cards .active{background:linear-gradient(120deg,#614929,#2d2c29);border-color:#ffce69!important;box-shadow:inset 3px 0 #ffcc69,inset 0 0 12px #feb94929,0 0 11px #ffbc4320}
-#grid .active small{color:#fff3cd}
+#grid button.active .routeMark path{stroke:#93f6e7}
+#grid .active small{color:#d1fff8}
 #grid.stages button:has(em) .routeMark{right:19%}
 @container (max-height:570px) or (max-width:970px){#grid .routeMark{display:none}}
 @container (max-height:430px) and (min-width:800px){#grid.stages .routeMark{display:block;height:54%;width:29%;left:32%;top:23%;opacity:.65}}
 #game #go:disabled:after,#spell:after{
  content:"";position:absolute;pointer-events:none;bottom:1px;left:5%;width:90%;height:3px;border-radius:4px;
- background:linear-gradient(to right,var(--ink,#ffca68) var(--fill,0%),#0003 var(--fill,0%))
+ background:linear-gradient(to right,var(--ink,var(--aqua)) var(--fill,0%),#0003 var(--fill,0%))
 }
 
-#grid.guide button.active .emblem,#cards button.active .emblem{filter:drop-shadow(0 0 5px #ffca62aa)}
-#progressBar{background:linear-gradient(90deg,#db903a,#ffe697);box-shadow:0 0 9px #ffbf61}
+#grid.guide button.active .emblem,#cards button.active .emblem{filter:drop-shadow(0 0 5px #53e6cf99)}
 #game #cards button:has(.gem){box-shadow:inset 3px 0 var(--tier),inset 0 1px #ffffff18}
-#cards button:nth-child(1){--tier:#ffb947}
+#cards button:nth-child(1){--tier:#64d6ae}
 #cards button:nth-child(2){--tier:#6adfff}
 #cards button:nth-child(3){--tier:#ff7352}
 #cards button:nth-child(4){--tier:#c894ff}
@@ -348,8 +343,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 #spell{--ink:#80ebff}
 #game #spell.charging{background:#142f44;color:#bcdeee;opacity:1}
 #game #spell:not(:disabled):after,#game #go:disabled:not(.running):after{display:none}
-#game #go.running{--ink:#ffc76a}
-#game #go:not(:disabled),#home #launch,#next{background-color:#ffd072;box-shadow:inset 0 2px #fff0ae,0 3px #a06726,0 5px 16px #ffac2729}
+#game #go.running{--ink:var(--aqua)}
 #veil{background:radial-gradient(ellipse at center,#0d2236f5,#051322d6);box-shadow:inset 0 0 0 1px #92cdde55}
 #veil.victory{background:radial-gradient(ellipse at 50% 40%,#564425ea,#0b1c2af5 69%);box-shadow:inset 0 0 0 2px #edc26c88}
 #veil.defeat{background:radial-gradient(ellipse at center,#442329ef,#0d1322ed)}
@@ -370,7 +364,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
  @keyframes salute{0%{rotate:-12deg;scale:.86}60%{rotate:5deg;scale:1.08}100%{rotate:0deg;scale:1}}
  #grid.guide button.active .gem,#cards button.active .gem{animation:salute .35s ease-out}
  #veil.victory .earned{animation-duration:.48s}
- #game #settings:hover{color:#ffda83}
+ #game #settings:hover{color:#9af4ef}
  #spell:enabled,#go:enabled,#launch,#next{transition:filter .15s,box-shadow .15s}
  #game #settings:active{color:white}
  .routeMark{transition:opacity .2s}
@@ -400,7 +394,6 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 .perkTrack i{flex:1;background:#091723;border-radius:2px;box-shadow:inset 0 1px 2px #060f18,0 1px #ffffff1a}
 .perkTrack i.filled{background:var(--hue);box-shadow:inset 0 1px #ffffff66,0 0 7px var(--wash)}
 .perkPrice{display:grid;place-items:center;font-size:.88em;line-height:1;white-space:nowrap;border-radius:9px;height:clamp(28px,6cqh,46px);font-weight:850;background:#102131;color:#eac484;border:1px solid #465865}
-.ready .perkPrice{background:linear-gradient(#ffe49c,#ffbe51);border-color:#ffe79c;color:#41270e;box-shadow:0 3px #995a26,0 2px 14px #ffbf4733}
 .mastered .perkPrice{color:#92f6cc;border-color:#458275;background:#153734}
 #home #grid.shop .mastered{border-color:#498974}
 @container (max-height:570px) or (max-width:970px){
@@ -427,8 +420,6 @@ button:focus-visible,select:focus-visible{outline:2px solid #ffe49a;outline-offs
 @media(prefers-reduced-motion:no-preference){
  @keyframes perkRise{0%{transform:scale(.74);filter:brightness(1.9)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
  @keyframes fillSlot{from{transform:scaleX(.03);background:#fff}to{transform:scaleX(1);background:var(--hue)}}
- @keyframes goldPulse{50%{box-shadow:0 3px #995a26,0 0 17px #ffc65f66}}
- .shop .ready .perkPrice{animation:goldPulse 2.7s ease-in-out infinite}
  .shop .bought .perkBadge{animation:perkRise .44s ease-out}
  .shop .bought .filled:last-of-type,.shop .bought .filled:has(+i:not(.filled)){transform-origin:left;animation:fillSlot .45s ease-out}
  .shop .bought .perkStat span{animation:gain .65s ease-out}
@@ -505,11 +496,6 @@ button:before{
 #home nav button:not(.active),#home header button:not([aria-pressed=true]),#game header button:not([aria-pressed=true]),#options button:not([aria-pressed=true]):not(#dismiss):not(#reset){
  background:linear-gradient(165deg,#2b455a,#192b3b);border-color:#48647a;color:#d9e9f4
 }
-#home nav .active,#grid.stages button.active,#grid.guide button.active,#game #cards button.active{
- background:linear-gradient(140deg,#604928,#302a23);
- border-color:#f8c968;color:#ffdf91;
- box-shadow:inset 0 -2px #ffc354,0 0 10px #f6b64422
-}
 #home nav button{display:flex;justify-content:center;align-items:center;gap:5px;padding-inline:3px}
 #home nav svg{width:1.14em;height:1.14em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #options #reset{background:linear-gradient(160deg,#713137,#47242f);border-color:#ac5f65;color:#ffdbd4}
@@ -517,7 +503,7 @@ button:before{
  background:linear-gradient(155deg,#235e56,#113a39);border-color:#49ad94;color:#bbffe5
 }
 #home button:enabled:active:before,#game button:enabled:active:before{
- box-shadow:inset 0 3px 7px #03131d66,inset 0 0 0 1px #fff8cb99;
+ box-shadow:inset 0 3px 7px #03131d66,inset 0 0 0 1px #ccfff999;
  background:#ffffff0a
 }
 @container (max-width:790px) or (max-height:315px){#home nav svg{display:none}}
@@ -525,7 +511,7 @@ button:before{
  @keyframes tabLight{from{background-position:130% 0}to{background-position:-40% 0}}
  @keyframes tabIcon{0%{scale:.8;rotate:-9deg}55%{scale:1.12}100%{scale:1;rotate:0deg}}
  #home nav button.active:before,#grid.stages button.active:before,#grid.guide button.active:before,#cards button.active:before{
-  background:linear-gradient(115deg,transparent 36%,#fff0a840 49%,transparent 62%) -40% 0/240% 100%;
+  background:linear-gradient(115deg,transparent 36%,#abfff540 49%,transparent 62%) -40% 0/240% 100%;
   animation:tabLight .55s ease-out
  }
  #home nav button.active svg{animation:tabIcon .3s ease-out}
@@ -550,12 +536,10 @@ button:before{
 #home #menuName{font-family:system-ui,sans-serif;font-weight:900;letter-spacing:-.03em;text-shadow:0 2px #08141f}
 #home nav button{font-weight:800;text-shadow:0 1px 2px #04111e}
 #home nav button:not(.active){background:linear-gradient(#304e64,#203649 52%,#192c3c);box-shadow:inset 0 1px #ffffff20,0 2px #07121d}
-#home nav button.active{background:linear-gradient(165deg,#735734,#49371e 62%,#382919);color:#ffe5a2;box-shadow:inset 0 1px #fff1a968,inset 0 -3px #ffbd45,0 2px #59330f,0 0 12px #fcac3526}
 #home nav button svg{fill:currentColor;stroke:none;width:1.28em;height:1.28em;filter:drop-shadow(0 2px 0 #06152480)}
 #tab0 svg{color:#78dfbe}
 #tab1 svg{color:#86ceff}
 #tab2 svg{color:#ff9381}
-#home nav button.active svg{color:#ffcf62}
 #home #launch{
  display:flex;gap:.48em;align-items:center;justify-content:center;
  color:#412708;font-weight:900;text-shadow:0 1px #fff0ac;
@@ -681,12 +665,11 @@ button:before{
 }
 
 /* Tower progression */
-#game #cards button.tree{--light:#79582a;--base:#48331d;--rim:#d99c43;--shade:#352211;justify-content:center;color:#ffe2a1}
+#game #cards button.tree{--light:#354e65;--base:#1e3244;--rim:#59788c;--shade:#091b2b;justify-content:center;color:#ffe2a1}
 #game #cards .tree span{white-space:nowrap}
 #towerTree{width:min(480px,92cqw);max-height:96cqh;padding:12px 16px;border-radius:17px;color:#eef8ff;border:1px solid #62829d;background:linear-gradient(150deg,#233e51,#0e1f2d);box-shadow:0 16px 52px #020911aa}
 #towerTree::backdrop{background:#051220c9}
 #towerTree header{display:flex;align-items:center;justify-content:space-between;margin:0}
-#towerTree h3{font:900 18px system-ui;letter-spacing:0;color:#ffe2a1}
 #towerTree form button{padding:0}
 #treeTip{color:#ffdb8c;text-align:center}
 @container (max-height:375px){
@@ -771,8 +754,7 @@ button:before{
 #perkDialog h3{font:900 19px system-ui;color:#ffdb8b;letter-spacing:0;margin:0}
 #perkDialog form button{padding:0}
 #perkPower{font-size:14px}
-#perkAdvance{background:linear-gradient(#ffe091,#edaa43);color:#382106;font-weight:900}
-#game #spell.lesson,#game #go.lesson{border-color:#ffdc82;box-shadow:inset 0 0 0 2px #ffdc82,0 0 10px #ffc65059}
+#game #spell.lesson,#game #go.lesson{border-color:#93f6e7;box-shadow:inset 0 0 0 2px #93f6e7,0 0 10px #59ffd659}
 @container (max-height:680px) or (max-width:1050px){
  #home #grid.guide button{display:flex;align-items:center;justify-content:center;text-align:center}
  #home #grid.guide small{display:none}
@@ -807,9 +789,6 @@ button:before{
  color:#d6f8ff;border-color:#5794af;background:linear-gradient(160deg,#315d72,#142f44)
 }
 #home header #full{width:120px}
-#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{
- color:#ffe7ab;border-color:#dfa557;background:linear-gradient(160deg,#70522d,#352717)
-}
 .screenToggle svg{flex:none;pointer-events:none}
 .screenToggle:not([aria-pressed=true]) path:last-child,.screenToggle[aria-pressed=true] path:first-child{display:none}
 @container (max-height:310px) or (max-width:559px){
@@ -824,7 +803,7 @@ button:before{
 #screenHelp::backdrop{background:#06101aca}
 #screenTitle{color:#ffda90;font-size:17px;letter-spacing:.3px}
 #screenHint{color:#dae8ee;margin:10px 0 14px;font-size:15px}
-#screenHelp button{width:100%;min-height:44px;color:#28200e;background:linear-gradient(#ffe297,#f3b444);border-color:#ffde92}
+#screenHelp button{width:100%;min-height:44px}
 
 /* Permanent weapon paths */
 #weaponShelf{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1.5cqh,14px)}
@@ -869,8 +848,6 @@ button:before{
 }
 #weaponTree::backdrop{background:#04101bd4}
 .weaponHead{display:flex;align-items:center;gap:12px}
-#weaponTitle{color:var(--tone);font-size:20px;margin-right:auto}
-#weaponTitle .emblem{width:44px;height:44px;margin:0}
 #weaponTree form button{padding:0}
 /* One progression display for permanent and in-game upgrades. */
 .progressSteps{display:grid;gap:7px;margin:12px 0;position:relative}
@@ -886,8 +863,6 @@ button:before{
 }
 .progressSteps span{font-weight:750;color:var(--tone,#ffda90)}
 .progressSteps small{justify-self:end;font-size:14px;white-space:nowrap;color:#d4bc8a;font-weight:800}
-.progressSteps .upNext{border-color:#aa864c;color:#ffe8bd;background:linear-gradient(120deg,#443a2b,#192b38)}
-.progressSteps .upNext b{color:#39290d;background:#ffd270;border-color:#ffdf87}
 .progressSteps .earned{border-color:#377765;color:#dcfff3;background:linear-gradient(120deg,#1e4a43,#132e35)}
 .progressSteps .earned b{background:#206253;border-color:#59ae92;color:#cdffe9}
 .progressSteps .earned small{color:#91f5c9;font-size:17px}
@@ -917,46 +892,81 @@ button:before{
  #weaponList .emblem{transition:transform .18s ease-out}
  #weaponList button:active .emblem{transform:scale(.94)}
 }
-/* Shared, independent stat controls in the menu and on a deployed tower. */
-#game #cards button.tree.ready{--light:#ffd774;--base:#e59a37;--rim:#ffe7a2;--shade:#884b14;color:#30200c}
-#weaponTree,#towerTree{width:min(510px,95cqw);max-height:97cqh}
+/* Shared weapon tree. A single button covers the entire branch. */
+#weaponTree,#towerTree{
+ width:min(720px,96cqw);max-height:98cqh;padding:12px 16px;border:1px solid #54748c;
+ background:linear-gradient(145deg,#20394c,#0b1c2b 75%);color:#eef8ff
+}
 #towerTree header,.weaponHead{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
-#treeName{margin-right:auto}
-#treePoints,#weaponStars{font-size:15px;white-space:nowrap}
+#towerTree #treeName,#weaponTitle{margin:0 auto 0 0;font:850 19px system-ui;color:#ebf7ff;letter-spacing:0}
+#treePoints,#weaponStars{display:flex;align-items:center;gap:5px;font-size:16px;white-space:nowrap;color:#88f6df;background:#0c2431;border:1px solid #37616e;border-radius:8px;padding:6px 12px}
 #game #treeReset,#home #weaponReset{font-size:13px;padding:4px 9px;color:#c5dfed;white-space:nowrap}
-.statRows{display:grid;gap:7px;margin:12px 0}
+.treeBoard{
+ display:grid;grid-template-columns:22% 1fr;margin:10px 0;
+ background:linear-gradient(#86cfec09 1px,transparent 1px),linear-gradient(90deg,#86cfec09 1px,transparent 1px),#0c1e2c;
+ background-size:18px 18px;border-radius:12px;box-shadow:inset 0 0 0 1px #304d61
+}
+.treeRoot{position:relative;display:flex;align-items:center}
+.treeRoot svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#476982;stroke-linejoin:round}
+.treeRoot path{vector-effect:non-scaling-stroke;stroke-width:2}
+.treeRoot .lit{stroke:#57dac6}
+.treeRoot span{
+ position:relative;display:grid;place-items:center;width:60%;margin-left:7%;aspect-ratio:1;
+ background:radial-gradient(#284558,#091b2c);border-radius:50%;border:2px solid var(--tone);
+ box-shadow:0 0 0 4px #132d40,0 0 0 5px #476479,0 5px 16px #020a13
+}
+.treeRoot .emblem{float:none;display:block;width:94%;height:auto;margin:0;transform:none}
+.statRows{display:grid;grid-auto-rows:1fr;min-width:0}
 #game #branchRows button,#home #weaponRows button{
- display:grid;grid-template-columns:118px 50px 1fr 78px;gap:8px;align-items:center;text-align:left;
- min-height:50px;padding:4px 7px 4px 12px;line-height:1.1;color:#eff8ff;font-size:14px;
- border:1px solid #45647a;background:linear-gradient(145deg,#253f53,#112539)
+ display:grid;grid-template-columns:155px 1fr 154px 60px;gap:8px;align-items:center;text-align:left;
+ min-height:56px;padding:4px 7px 4px 10px;margin:4px 0;line-height:1.1;color:#eff8ff;font-size:14px;
+ border:1px solid #45647a;background:linear-gradient(145deg,#253f53,#112539);box-shadow:0 2px 3px #03121b66
 }
 .statRows strong,.statValue{white-space:nowrap}
-.statValue{font-weight:500;justify-self:center;color:#b8cfde;font-variant-numeric:tabular-nums}
-.statValue em{font-style:normal;font-weight:750;color:var(--tone,#ffd780)}
+.statRows strong .ico{color:#9adff4;width:21px;height:21px}
+.statValue{font-weight:500;justify-self:center;color:#c1d4e2;font-variant-numeric:tabular-nums}
+.statValue em{font-style:normal;font-weight:800;color:#86efdc}
 .statRows button b{
- display:grid;place-items:center;min-height:32px;border-radius:7px;color:#d7fff0;font-size:13px;
- border:1px solid #52ba9c;background:linear-gradient(#267057,#195041)
+ display:flex;justify-content:center;align-items:center;gap:2px;min-height:34px;border-radius:7px;color:#d8fff9;font-size:14px;
+ border:1px solid #46beab;background:linear-gradient(#197d73,#0b514f)
 }
-#game #branchRows button:disabled,#home #weaponRows button:disabled{opacity:1;color:#d1e2ec;background:#152c3d;border-color:#354e5f}
+#game #branchRows button:disabled,#home #weaponRows button:disabled{opacity:1;color:#ccdeec;background:#142b3d;border-color:#354e5f}
 .statRows button:disabled b{color:#96adbf;border-color:#3c5566;background:#203649}
-.statRows button:enabled:hover{filter:brightness(1.16)}
-.statTrack{display:flex;gap:3px}
-.statTrack i{flex:1;height:6px;border-radius:3px;background:#091925;box-shadow:0 1px #ffffff1c}
-.statTrack i.filled{background:var(--tone,#ffcf78)}
+.statRows button:disabled em{color:#a8c0d2}
+.statRows button.complete b,.statRows button.complete .statValue{color:#7bead4}
+.statRows button:enabled:hover{filter:brightness(1.14)}
+.statTrack{display:flex;align-items:center;justify-content:space-between;position:relative;margin:0 4px}
+.statTrack:before{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:#51738a}
+.statTrack i{width:15px;height:15px;rotate:45deg;border-radius:3px;background:#0c1d2a;border:2px solid #516f87;box-shadow:0 0 0 2px #13283a}
+.statTrack .filled{border-color:#98f5e3;background:#4dd1bc;box-shadow:0 0 8px #39d9b94a}
+.statTrack .available{border-color:#64e3cd}
+.statTrack .available:after{content:"";position:absolute;inset:3px;background:#9efbe9}
 #treeTip{font-size:13px;line-height:1.2;margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .statTrack .available:after{animation:nodeLight 1.7s ease-in-out infinite}
+ @keyframes nodeLight{50%{opacity:.3}}
+}
 @container (max-height:430px){
  #weaponTree,#towerTree{padding:6px 12px}
- .statRows{gap:4px;margin:6px 0}
- #game #branchRows button,#home #weaponRows button{min-height:44px;font-size:13px}
+ .treeBoard{margin:6px 0}
+ #game #branchRows button,#home #weaponRows button{min-height:44px;margin:2px 0}
 }
 @container (max-height:295px){
  #weaponTree,#towerTree{padding:2px 10px}
- .statRows{gap:1px;margin:2px 0}
+ .treeBoard{margin:1px 0}
+ #game #branchRows button,#home #weaponRows button{margin:0}
  #treeTip{line-height:1.08}
 }
-@container (max-width:505px){
- #game #branchRows button,#home #weaponRows button{grid-template-columns:110px 1fr 65px;padding-inline:4px;gap:2px}
- .statTrack{display:none}
+@container (max-width:690px){
+ .treeBoard{grid-template-columns:18% 1fr}
+ #game #branchRows button,#home #weaponRows button{grid-template-columns:135px 1fr 139px 49px;font-size:13px;padding-inline:5px;gap:4px}
+ .statTrack i{width:12px;height:12px}
+ .statTrack .available:after{inset:2px}
+ .statRows strong .ico{width:17px;height:17px}
+}
+@container (max-width:525px){
+ #game #branchRows button,#home #weaponRows button{grid-template-columns:24px 1fr 132px 46px}
+ .statRows strong span{display:none}
 }
 
 /* Place and year share a single line even in the compact landscape menu. */
@@ -1015,42 +1025,41 @@ button:before{
 .foe.chief{border-radius:50%;box-shadow:inset 0 0 0 1.5px #e8bd62;width:36px;height:36px}
 .foe.chief .emblem{width:36px;height:36px}
 
-/* One engraved gold plate for the main action. Everything selected is dark with a gold rim. */
+/* Primary actions and selection share a cool patina. */
+:root{--aqua:#72e9d5;--lit-edge:#59cabb;--lit-ink:#cbfff6}
 #home #launch,#game #go:not(:disabled),#veil #next,#game #veil.paused #next,#perkAdvance:not(:disabled),#screenHelp button{
- border:1px solid #452b10;border-radius:12px;color:#35200a;font-weight:900;text-shadow:0 1px #fff3c680;
- background:
-  linear-gradient(108deg,transparent 44%,#fffbe5b0 50%,transparent 56%) 120% 0/320% 100% no-repeat,
-  radial-gradient(ellipse 60% 85% at 50% 0,#fff4cc,transparent 75%) 0 0/100% 100% no-repeat,
-  linear-gradient(#f4d78f,#dcae54 52%,#c18a36 54%,#d7a44b) 0 0/100% 100% no-repeat;
- box-shadow:inset 0 0 0 1px #fff0bd,inset 0 0 0 3px #a9752d,inset 0 0 0 4px #ffe9ab73,0 2px #6d431a,0 4px 0 #2d1b0b,0 8px 18px #0007
+ border:1px solid #5ef1d8;border-radius:12px;color:#042830;font-weight:900;text-shadow:0 1px #bdf9f280;
+ background:linear-gradient(108deg,transparent 44%,#e2fffc88 50%,transparent 56%) 120% 0/320% 100% no-repeat,
+ linear-gradient(#76edda,#46cebc 57%,#35bdad);
+ box-shadow:inset 0 1px #c3fff7,inset 0 -2px #117d7f,0 2px #0a4a53,0 4px 0 #081e2a,0 7px 14px #020b1266
 }
-#home #launch:hover,#game #go:not(:disabled):hover,#veil #next:hover,#perkAdvance:not(:disabled):hover{filter:brightness(1.07) saturate(1.05)}
+#home #launch:hover,#game #go:not(:disabled):hover,#veil #next:hover,#perkAdvance:not(:disabled):hover{filter:brightness(1.07)}
 #home #launch:active,#game #go:not(:disabled):active,#veil #next:active,#perkAdvance:not(:disabled):active{
- transform:translateY(3px);box-shadow:inset 0 0 0 1px #fff0bd,inset 0 0 0 3px #a9752d,inset 0 3px 8px #5a360f88,0 1px #2d1b0b
+ transform:translateY(3px);box-shadow:inset 0 3px 8px #11555e88,0 1px #081e2a
 }
 #home #launch:before,#game #go:not(:disabled):before,#veil #next:before,#perkAdvance:before,#screenHelp button:before{background:none;box-shadow:none}
 #game .waveTools button{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:clamp(15px,1.4cqw,20px)}
 #game .waveTools .ico{width:1.3em;height:1.3em}
 #game .waveTools #go .i-foe{color:#ffae91}
 #home nav button.active,#grid.stages button.active,#grid.guide button.active,#game #cards button.active{
- color:#ffe9b8;border-color:#d9ae5a!important;
- background:radial-gradient(ellipse at 50% 0,#e0b15a2e,transparent 72%),linear-gradient(#26405a,#14273a);
- box-shadow:inset 0 0 0 1px #0a1623,inset 0 0 0 2px #e9c67a59,0 0 12px #e9b54a33
+ color:var(--lit-ink);border-color:var(--lit-edge)!important;
+ background:radial-gradient(ellipse at 50% 0,#50dccc2e,transparent 72%),linear-gradient(#26405a,#14273a);
+ box-shadow:inset 0 0 0 1px #0a1623,inset 0 0 0 2px #68e7d659,0 0 12px #43decf33
 }
-#home nav button.active svg{color:#f2c565}
+#home nav button.active svg{color:var(--aqua)}
 .ready .perkPrice{
- color:#ffe3a1;background:linear-gradient(#2b455a,#152a3c);border-color:#d9ae5a;
+ color:var(--lit-ink);background:linear-gradient(#2b455a,#152a3c);border-color:var(--lit-edge);
  box-shadow:inset 0 0 0 1px #0a1623,0 2px #08131e
 }
 @media(prefers-reduced-motion:no-preference){
- @keyframes rimPulse{50%{border-color:#ffe6a6;box-shadow:inset 0 0 0 1px #0a1623,0 0 10px #f0bc5566}}
+ @keyframes rimPulse{50%{border-color:#a4fff2;box-shadow:inset 0 0 0 1px #0a1623,0 0 10px #51dcc466}}
  .shop .ready .perkPrice{animation:rimPulse 2.7s ease-in-out infinite}
 }
-#game #cards button.tree.ready{--light:#2f4a60;--base:#172c3f;--rim:#d9ae5a;--shade:#0a1623;color:#ffe3a1}
-.progressSteps .upNext{border-color:#d9ae5a;color:#ffe9b8;background:linear-gradient(120deg,#26405a,#14273a)}
-.progressSteps .upNext b{color:#ffe3a1;background:#152a3c;border-color:#d9ae5a}
-#progressBar{background:linear-gradient(90deg,#a9752d,#f1d08a);box-shadow:none}
-#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{color:#ffe3a1;border-color:#d9ae5a;background:linear-gradient(160deg,#2b455a,#152a3c)}
+#game #cards button.tree.ready{--light:#2f4a60;--base:#172c3f;--rim:var(--lit-edge);--shade:#0a1623;color:var(--lit-ink)}
+.progressSteps .upNext{border-color:var(--lit-edge);color:var(--lit-ink);background:linear-gradient(120deg,#26405a,#14273a)}
+.progressSteps .upNext b{color:var(--lit-ink);background:#152a3c;border-color:var(--lit-edge)}
+#progressBar{background:linear-gradient(90deg,#1a918a,#69e2d2);box-shadow:none}
+#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{color:var(--lit-ink);border-color:var(--lit-edge);background:linear-gradient(160deg,#2b455a,#152a3c)}
 
 /* Header: the fullscreen control keeps the same top right corner on both screens. */
 #home header #full,#game header #gameFull{width:44px;flex:0 0 44px;order:99}
