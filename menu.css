@@ -1225,3 +1225,58 @@ button:before{
 }
 
 @container (max-height:280px){#home #weaponShelf{gap:1px}#home #weaponList{row-gap:2px}#home #shelfTitle{min-height:15px}}
+
+/* Full-bleed title, with separate live controls for landscape and rotated phones. */
+#playArea{position:relative}
+#titleScreen{
+ position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#112537;
+ --gutter:clamp(12px,4.2cqh,44px);--square:clamp(44px,8cqh,64px)
+}
+.battleBackdrop,#titleScreen:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.battleBackdrop{object-fit:cover;object-position:50% 24%;z-index:-2}
+#titleScreen:after{
+ content:"";z-index:-1;background:linear-gradient(to top,#05111ee0,#03122330 21%,transparent 43%),
+ radial-gradient(ellipse at 50% 34%,#0d243b47,transparent 50%)
+}
+#titleScreen h1{position:absolute;left:50%;top:28%;translate:-50% -50%;margin:0;width:min(52cqw,97cqh,850px);filter:drop-shadow(0 5px 1px #03141eaa) drop-shadow(0 10px 18px #0008)}
+#titleScreen h1 img{display:block;width:100%;height:auto}
+#titleScreen button,#titleSettings button{
+ min-height:44px;min-width:44px;display:inline-flex;gap:.58em;align-items:center;justify-content:center;
+ background:linear-gradient(160deg,#30495ce8,#0b2135eb);color:#eaf7ff;border:1px solid #7597ae;
+ font:780 clamp(14px,2.3cqh,19px) system-ui;line-height:1;box-shadow:inset 0 1px #cbffff29,0 3px #07131e,0 6px 14px #01081270;
+ border-radius:12px;touch-action:manipulation;padding:0 15px
+}
+#titleScreen button{position:absolute;height:var(--square)}
+#titleScreen #titleGear,#titleScreen #titleFull{right:max(var(--gutter),env(safe-area-inset-right));width:var(--square);padding:0}
+#titleGear,#otherGames{bottom:max(var(--gutter),env(safe-area-inset-bottom))}
+#titleFull{top:max(var(--gutter),env(safe-area-inset-top))}
+#titleScreen #otherGames{left:max(var(--gutter),env(safe-area-inset-left));opacity:.8;color:#b3c9d8;cursor:default}
+#titleScreen .ico,#titleFull svg{width:clamp(21px,4cqh,30px);height:clamp(21px,4cqh,30px)}
+#titleScreen #begin{
+ left:50%;top:55%;translate:-50% -50%;height:clamp(50px,12.8cqh,84px);width:clamp(166px,24cqw,318px);
+ font:950 clamp(21px,5.25cqh,34px) system-ui;text-transform:uppercase;letter-spacing:.035em;gap:.45em;
+ border:2px solid #a1ffef;color:#063139;text-shadow:0 1px #d6fffd88;
+ background:linear-gradient(115deg,transparent 42%,#e9fffe7a 50%,transparent 58%) 120% 0/300% 100%,linear-gradient(#84f7e4,#48d4bc 55%,#32baa8);
+ box-shadow:inset 0 1px #efffff,inset 0 -3px #139288,0 4px #0a5455,0 7px #061921,0 9px 25px #020912bf
+}
+#titleScreen #begin svg{fill:currentColor;stroke-width:1.5;width:1em;height:1em}
+#titleScreen button:enabled:hover,#titleSettings button:hover{filter:brightness(1.1)}
+#titleScreen button:enabled:active,#titleSettings button:active{transform:translateY(3px) scale(.98)}
+#titleBack{cursor:pointer;display:flex;align-items:center;min-height:44px}
+#titleSettings{width:min(360px,88cqw);padding:14px 18px;border:1px solid #587a90;border-radius:16px;background:linear-gradient(150deg,#233d51,#0c1d2e);color:#f1fafc}
+#titleSettings::backdrop{background:#02101cc4;backdrop-filter:blur(5px)}
+#titleSettings form,#titleSettings .vol,.titleAudio{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#titleSettings h3{font:850 20px system-ui;margin:0}
+#titleSettings form button{padding:0}
+#titleSettings .vol{margin:12px 0 16px}
+#titleSettings input{flex:1;min-height:44px;accent-color:#63dccc}
+.titleAudio button{flex:1}
+#titleSettings button[aria-pressed=true],#titleScreen #titleFull[aria-pressed=true]{color:#b9ffef;background:linear-gradient(#206157,#123d40);border-color:#4bc7b3}
+@container (max-aspect-ratio:17/10){.battleBackdrop{object-fit:fill}}
+@media(prefers-reduced-motion:no-preference){
+ #titleScreen #begin{animation:shine 5s ease-in-out infinite}
+ #titleScreen h1{animation:titleArrive .58s cubic-bezier(.2,.85,.36,1)}
+ #titleScreen button{transition:filter .16s,transform .1s}
+ #titleSettings[open]{animation:timedEntry .22s ease-out}
+ @keyframes titleArrive{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+}

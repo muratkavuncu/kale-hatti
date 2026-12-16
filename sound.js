@@ -211,7 +211,7 @@ function syncVolume(){
   $(id).title=muted?'Ses kapalı':'Ses açık';$(id).setAttribute('aria-label',$(id).title);
   $(id).setAttribute('aria-pressed',String(!muted))
  }
- for(const id of ['menuVolume','gameVolume']){
+ for(const id of ['menuVolume','gameVolume','titleVolume']){
   $(id).value=muted?0:volume;
   $(id+'Value').textContent='%'+(muted?0:volume)
  }
@@ -219,6 +219,12 @@ function syncVolume(){
   $('music').innerHTML=icon(musicEnabled?'music':'musicOff');
   $('music').title=musicEnabled?'Müzik açık':'Müzik kapalı';$('music').setAttribute('aria-label',$('music').title);
   $('music').setAttribute('aria-pressed',String(musicEnabled))
+ }
+ for(const [id,active,label] of [['titleSound',!muted,'Ses'],['titleMusic',musicEnabled,'Müzik']]){
+  const b=$(id);
+  if(!b)continue;
+  b.innerHTML=icon(id==='titleMusic'?(active?'music':'musicOff'):(active?'sound':'mute'))+label;
+  b.setAttribute('aria-pressed',String(active))
  }
  if(muted)quietVoices('all');
  if(audio&&master)master.gain.setTargetAtTime(muted?0:volume/100,audio.currentTime,.012);
@@ -235,7 +241,7 @@ function setupAudio(){
   const n=Number(localStorage.getItem('kh-volume'));
   if(n>0&&n<=100)volume=n
  }catch{}
- for(const id of ['menuVolume','gameVolume']){
+ for(const id of ['menuVolume','gameVolume','titleVolume']){
   $(id).oninput=e=>{
    const v=Number(e.target.value);
    muted=v===0;if(v>0)volume=v;

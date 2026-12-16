@@ -2528,7 +2528,7 @@ function showStats(){
 }
 function setupFullscreen(){
  const root=document.documentElement,help=$('screenHelp');
- const controls=[$('full'),$('gameFull'),$('expand')];
+ const controls=[$('full'),$('gameFull'),$('expand'),$('titleFull')];
  const appleTouch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  function current(){return document.fullscreenElement||document.webkitFullscreenElement}
@@ -2643,18 +2643,39 @@ function setupDisplay(){
  matchMedia('(max-width:660px) and (max-height:660px)').addEventListener('change',syncStageOptions);
  portraitView.addEventListener('change',invalidate);
 }
+function setupTitle(){
+ const screen=$('titleScreen'),settings=$('titleSettings'),back=$('titleBack');
+ if(!screen)return;
+ function toggleTitle(on){
+  screen.hidden=!on;
+  $('home').hidden=on;
+ }
+ $('begin').disabled=false;
+ $('begin').onclick=()=>{
+  if(screen.hidden)return;
+  toggleTitle(false);effect('page');
+  $('tab'+page).focus({preventScroll:true})
+ };
+ back.onclick=()=>{toggleTitle(true);effect('page')};
+ back.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();back.click()}};
+ $('titleGear').onclick=()=>{settings.showModal();effect('page')};
+ $('titleSound').onclick=toggleAudio;
+ $('titleMusic').onclick=()=>$('music').click();
+ dismissOnBackdrop(settings);
+ toggleTitle(true)
+}
 function boot(){
  setupDisplay();
  field.width=1920;field.height=1200;ctx.scale(2,2);
  setupAudio();
  if(typeof location!=='undefined'&&location.hash==='#demo'){
-  home=false;$('game').hidden=false;$('home').hidden=true;start();
+  $('titleScreen').hidden=true;home=false;$('game').hidden=false;$('home').hidden=true;start();
   for(let [id,type] of [[0,0],[2,1],[4,2],[6,3]])Object.assign(pads[id],{type,level:1,spent:types[type][2],delay:0,angle:0});
   demo=true;coins=65;wave=3;$('go').click();
   for(let i=0;i<510;i++)tick(1/60);
   draw()
  }else{
-  setupMenu()
+  setupMenu();if(typeof window!=='undefined')setupTitle()
  }
  invalidate()
 }
