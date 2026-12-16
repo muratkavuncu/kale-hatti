@@ -1139,3 +1139,23 @@ button:before{
 @container (max-height:430px){
  #intel:has(.waveRow:first-child .foe:nth-of-type(6)) .waveRow+.waveRow{display:none}
 }
+
+/* Icon sentences in toasts and progression rows. */
+.toast{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;white-space:nowrap}
+.toast .emblem{display:block;float:none;width:28px;height:28px;margin:0;transform:none}
+.spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.i-no{color:#ff8a7d;stroke-width:3}
+.i-chest,.i-early{color:#ffcf5e}
+.i-to{opacity:.75}
+.chip.short{color:#ffa99d}
+#receipt .i-radius{color:#7ee3c0}
+#receipt .i-chill,#perkDialog .i-chill{color:#8be9ff}
+#receipt .i-dps{color:#ff8560}
+#perkSteps .traits{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+#perkSteps .traits .emblem{display:block;float:none;width:24px;height:24px;margin:0;transform:none}
+#perkSteps .traits .emblem+.emblem{margin-left:-6px}
+#perkTitle{display:flex;align-items:center;gap:8px}
+#perkPower,#perkAdvance{display:inline-flex;align-items:center;gap:8px}
+#perkAdvance{justify-content:center;min-width:84px}
+#veil #next{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px}
+#veil #next .ico,#expand .ico,#dismiss .ico,#reset .ico{width:24px;height:24px}

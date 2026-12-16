@@ -180,20 +180,21 @@ function completeLesson(id){
  if(id==='ice')$('spell').classList?.remove('lesson')
 }
 const biomeHint={
- storm:'Preveze fırtınası · Menzil %15 azalır',
- lava:'Plevne ateşi · İşaretli yuva 6 sn kapanır',
- ice:'Aziziye ayazı · Kara birlikleri %15 hızlanır'
+ storm:['Preveze fırtınası · Menzil %15 azalır',()=>chip('radius','−%15')],
+ lava:['Plevne ateşi · İşaretli yuva 6 sn kapanır',()=>chip('dps','')+chip('slot','')+chip('no','6 sn')],
+ ice:['Aziziye ayazı · Kara birlikleri %15 hızlanır',()=>emblem(0,true)+chip('rate','+%15')]
 };
 function showFrontRule(){
- if(!classicRun&&!demo&&biomeHint[scenes[map][4]])receipt(biomeHint[scenes[map][4]],3000)
+ const rule=!classicRun&&!demo&&biomeHint[scenes[map][4]];
+ if(rule)receipt(rule[0],3000,rule[1]())
 }
 function teachWave(lane){
  if(demo||classicRun)return;
  if(forks[map]&&!lessons.has('fork')){
   if(!hinted.has('fork')){
-   hinted.add('fork');receipt('Çift giriş · Oku izle',3000)
+   hinted.add('fork');receipt('Çift giriş · Oku izle',3000,icon('fork')+icon('rate'))
   }else if(lane!==wave%2){
-   receipt('Giriş değişti',2500);
+   receipt('Giriş değişti',2500,icon('fork')+icon('swap'));
    completeLesson('fork')
   }
   return
@@ -202,13 +203,13 @@ function teachWave(lane){
   const target=resources.find(canTargetChest);
   if(target){
    guideTarget=target;hinted.add('chest');
-   receipt('Altın için işaretli sandığa dokun',2600);return
+   receipt('Altın için işaretli sandığa dokun',2600,icon('chest')+icon('to')+icon('coin'));return
   }
  }
  if(!lessons.has('ice')&&!hinted.has('ice')&&cool<=0&&enemies.length>=4&&waveTime>=5){
   hinted.add('ice');guideTarget=null;
   $('spell').classList?.add('lesson');
-  receipt('Altay · Birlikleri durdur',2600)
+  receipt('Altay · Birlikleri durdur',2600,icon('chill')+emblem(0,true)+chip('pause','3 sn'))
  }
 }
 let classicRun=false,waveTime=0;
@@ -260,7 +261,9 @@ function finish(win){
  if(win){
   $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')
  }
- $('next').textContent=win?(map<maps.length-1?'Sonraki cephe':'Ana menü'):'Tekrar oyna';
+ if(!win)setIcon($('next'),'retry','Tekrar oyna');
+ else if(map<maps.length-1)setIcon($('next'),'play','Sonraki cephe, '+maps[map+1][0],maps[map+1][0]);
+ else setIcon($('next'),'home','Ana menü');
  quietVoices('end');effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
 }
 // Repeated updates keep the existing nodes while the visible state is unchanged.
@@ -296,7 +299,7 @@ function hud(){
  $('gold').textContent='● '+coins;$('life').textContent='♥ '+hp;$('wave').innerHTML=icon('wave')+wave+'/'+waveCount();$('wave').setAttribute('aria-label','Dalga '+wave+' / '+waveCount());
  $('speed').textContent=speed+'×';setIcon($('pause'),paused?'play':'pause',paused?'Devam et':'Duraklat');
  $('veil').hidden=!paused&&!over;
- if(paused){$('title').textContent='Duraklatıldı';$('score').textContent='';$('next').textContent='Devam et'}
+ if(paused){$('title').textContent='Duraklatıldı';$('score').textContent='';setIcon($('next'),'play','Devam et')}
  const bonus=earlyBonus();
  $('go').disabled=(active&&!bonus)||paused||over;
  if(over)setIcon($('go'),hp?'check':'foe','Oyun bitti');
@@ -395,11 +398,11 @@ const towerActions={
 const glyphButton=kind=>'<span class="actLabel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+towerActions[kind][1]+'"/></svg></span>';
 function linkPrompt(p){
  const targets=pads.filter(q=>linkPlan(p,q));
- return links.length===linkLimit||targets.length?'':'Uygun kule yok'
+ return links.length===linkLimit||targets.length?'':'<span class="chip" role="img" aria-label="Uygun kule yok">'+icon('link')+icon('no')+'</span>'
 }
 function linkMenu(p,box,button){
  $('heading').innerHTML=icon('link')+links.length+'/'+linkLimit;
- $('hint').textContent=linkPrompt(p);
+ $('hint').innerHTML=linkPrompt(p);
  box.className='linkMenu';
  for(const rule of pairRules.filter(r=>r.types.includes(p.type))){
   const partner=rule.types.find(k=>k!==p.type);
@@ -421,23 +424,25 @@ function closeLink(plan){
  }
  panel();save()
 }
+const linkLimitNote=()=>receipt('Hat sınırı dolu',1550,chip('link',links.length+'/'+linkLimit)+icon('no'));
+const coinShort=n=>'<span class="chip short" aria-label="'+n+' altın daha gerekiyor">'+icon('coin')+'−'+n+'</span>';
 function pickLinkEnd(q){
  const a=linkSource;
  if(!q||q===a)return closeLink(null);
  const old=between(a,q);
  if(old){
   links.splice(links.indexOf(old),1);nightMask=null;effect('unlink',q.x);
-  receipt('Hat '+links.length+'/'+linkLimit);
+  receipt('Hat '+links.length+'/'+linkLimit,1550,chip('link',links.length+'/'+linkLimit));
   return closeLink(null)
  }
- if(links.length>=linkLimit)return receipt('Hat sınırı dolu');
- if(dist(a,q)>linkReach)return receipt('Kule çok uzakta');
- if(!roadCuts(a,q).length)return receipt('Hat yolu kesmeli');
+ if(links.length>=linkLimit)return linkLimitNote();
+ if(dist(a,q)>linkReach)return receipt('Kule çok uzakta',1550,icon('link')+icon('radius')+icon('no'));
+ if(!roadCuts(a,q).length)return receipt('Hat yolu kesmeli',1550,icon('link')+'yolu kesmeli');
  if(q.type<0){
   selected=q;choice=-1;panel();return
  }
  const plan=attachLink(a,q);
- if(!plan)return receipt('Bu iki kule uyumsuz');
+ if(!plan)return receipt('Bu iki kule uyumsuz',1550,emblem(a.type)+icon('no')+emblem(q.type));
  closeLink(plan)
 }
 function addTactics(p,button){
@@ -448,13 +453,13 @@ function addTactics(p,button){
   change.innerHTML=label();
   change.setAttribute('aria-label','Hedef önceliği · '+next);change.title=next;
   effect('switch');glint(change,'#94eaff');
-  receipt(next)
+  receipt(next,1550,label()+icon('foe'))
  },false,true);
  change.className='action priority';change.title=priorityNames[p.priority||0];
  change.setAttribute('aria-label','Hedef önceliği · '+priorityNames[p.priority||0]);
  const connected=links.some(l=>l.a===p||l.b===p);
  const link=button(icon('link')+'<strong>'+links.length+'/'+linkLimit+'</strong>',()=>{
-  if(links.length===linkLimit&&!connected)return receipt('Hat sınırı dolu');
+  if(links.length===linkLimit&&!connected)return linkLimitNote();
   linkSource=p;effect('focus',p.x);panel()
  },false,true);
  link.className='action link'+(connected?' connected':'');
@@ -480,7 +485,7 @@ function panel(){
  $('heading').textContent=a[0]+' '+rankName[p.level];
  note(towerInfo(p,p.level<3));
  if(p.level<3)action('upgrade',s.cost,()=>{
- if(coins<s.cost)return note((s.cost-coins)+' altın daha gerekiyor.');
+ if(coins<s.cost)return note(coinShort(s.cost-coins));
  coins-=s.cost;p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70',rankName[p.level],54);effect('upgrade',p.x);panel();shower($('ranks'));glint($('heading'))
  });else {action('maxed',null,()=>{})}
  action('sell','+'+refund,()=>{effect('sell',p.x);clearTower(p);collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;p.type=-1;delete p.picks;rankUpAt.delete(p);firing.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
@@ -493,9 +498,9 @@ function panel(){
  if(linkSource&&!pairRule(linkSource.type,i))return;
  button('<b>'+icon(p&&choice===i?'check':'coin')+cost+'</b>'+emblem(i)+name+'<small title="'+desc+'">'+chip(...towerTraits[i])+'</small>',()=>{
  if(p&&choice!==i){choice=i;effect('focus',p.x);panel();return}
- if(coins<cost){effect('deny');return receipt((cost-coins)+' altın daha gerekiyor.')}
+ if(coins<cost){effect('deny');return receipt((cost-coins)+' altın daha gerekiyor.',1550,coinShort(cost-coins))}
  if(p){
-  if(closedPad(p)){effect('deny');return receipt('Lav soğuyunca kurabilirsin')}
+  if(closedPad(p)){effect('deny');return receipt('Lav soğuyunca kurabilirsin',1550,icon('dps')+icon('slot')+icon('no'))}
   coins-=cost;nightMask=null;
   Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});
   pulse(p.x,p.y,types[i][1],'',50);effect('build',p.x);
@@ -608,7 +613,7 @@ $('go').onclick=()=>{
  if(paused||over||wave>=waveCount()||active&&!bonus)return;
  if(bonus){
   coins+=35+bonus;
-  receipt('+'+(35+bonus)+' altın')
+  receipt('+'+(35+bonus)+' altın',1550,chip('coin','+'+(35+bonus)))
  }
  active=true;waveTime=0;wave++;timer=0;queue=roster(wave);gates=assignGates(queue,wave);effect(bonus?'early':'wave');hud();save()
 };
@@ -1570,9 +1575,10 @@ function canTargetChest(r){
 function orderResource(r){
  if(r.focus){effect('tap');clearFocus();invalidate();save();return}
  if(!canTargetChest(r)){
-  effect('deny');receipt(pads.some(p=>p.type>=0)?'Menzil dışında':'Önce kule kur');return
+  effect('deny');const armed=pads.some(p=>p.type>=0);
+  receipt(armed?'Menzil dışında':'Önce kule kur',1550,armed?icon('chest')+icon('radius')+icon('no'):icon('slot')+icon('to')+icon('chest'));return
  }
- if(!active)receipt('Önce dalgayı başlat');
+ if(!active)receipt('Önce dalgayı başlat',1550,icon('play')+icon('to')+icon('chest'));
  clearFocus();
  completeLesson('chest');effect('pin',r.x);r.focus=true;choice=-1;selected=null;
  pulse(r.x,r.y,'#ffda69','',42);panel();save()
@@ -2078,6 +2084,16 @@ function drawRank(level,x,y,age){
  }
  c.restore()
 }
+// The plate sits below the tower and moves above it while the barrel points down.
+// The gap between both limits stops it from flickering around one angle.
+const rankAbove=new WeakSet();
+function rankSide(pad,angle){
+ if(!pad)return 1;
+ const down=-Math.cos(angle);
+ if(down>.45)rankAbove.add(pad);
+ else if(down<.1)rankAbove.delete(pad);
+ return rankAbove.has(pad)?-1:1
+}
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
@@ -2111,7 +2127,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
   c.stroke()
  }
  c.restore();
- if(pad!==false)drawRank(level,x,y+size*31,pad?time-rankUpAt.get(pad):Infinity)
+ if(pad!==false)drawRank(level,x,y+rankSide(pad,angle)*size*31,pad?time-rankUpAt.get(pad):Infinity)
 }
 const emblems=new Map();
 function emblem(k,isUnit=false){
@@ -2354,8 +2370,10 @@ function frame(now){
  if(!paused&&!over&&(active||sparks.length||tracks.length||remains.length||linkArcs.length))invalidate();
  else last=null
 }
-function receipt(label,ms=1550){
+// Icons are for sight; the sentence is announced to screen readers.
+function receipt(label,ms=1550,html=''){
  const node=$('receipt');node.textContent=label;
+ if(html)node.innerHTML='<span class="toast" aria-hidden="true">'+html+'</span><span class="spoken">'+label+'</span>';
  if(!home){
   const box=gameBox(field);
   node.style.left=box.left+box.width*.5+'px';
@@ -2455,7 +2473,7 @@ function setupFullscreen(){
    button.setAttribute('aria-label',label);
    button.setAttribute('aria-pressed',String(on))
   }
-  $('expand').textContent=label
+  $('expand').innerHTML=icon('full')
  }
  function showHelp(){
   if(help.open)return;

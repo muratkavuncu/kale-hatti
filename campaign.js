@@ -34,6 +34,15 @@ const glyphs={
  turn:'M4 20V10a5 5 0 0 1 5-5h10M14 1l5 4-5 4',
  group:'M7 8h.01M17 8h.01M12 16h.01',
  check:'M4 13l5 6L20 5',
+ to:'M3 12h17M14 6l6 6-6 6',
+ no:'M5 5l14 14M19 5L5 19',
+ chest:'M3 20V9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v11zM3 12h18M12 10v5',
+ fork:'M2 5h6l6 7h8M2 19h6l6-7M18 8l4 4-4 4',
+ swap:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
+ home:'M3 11l9-8 9 8M6 10v10h12V10',
+ retry:'M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5',
+ full:'M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6',
+ slow:'M5 5l7 7-7 7M13 5v14M19 5v14',
  up:'M6 15l6-7 6 7',
  down:'M6 9l6 7 6-7'
 };
@@ -248,10 +257,10 @@ function perkBadge(i,n){
  </svg>`
 }
 const tactics=[
- [['Surre','Kırılan her sandıktan 4 ek altın'],['Menzilhane','Erken çağrıya 10 ek altın']],
- [['Turan','Tam canlı hedefe ilk vuruş %30 güçlü'],['Hilal','Son %25 canda vuruşlar %30 güçlü']],
- [['Hürkuş','Fatih patlaması havayı da vurur'],['Şahi','Tüm kuleler zırhı deler']],
- [['Taarruz','Altay sürerken %25 ek kule hasarı'],['Sakarya','Altay bitince yerde 2 sn %50 yavaşlama']]
+ [['Surre','Kırılan her sandıktan 4 ek altın',()=>chip('chest','')+chip('coin','+4')],['Menzilhane','Erken çağrıya 10 ek altın',()=>chip('early','')+chip('coin','+10')]],
+ [['Turan','Tam canlı hedefe ilk vuruş %30 güçlü',()=>chip('heart','%100')+chip('power','+%30')],['Hilal','Son %25 canda vuruşlar %30 güçlü',()=>chip('heart','%25')+chip('power','+%30')]],
+ [['Hürkuş','Fatih patlaması havayı da vurur',()=>emblem(2)+chip('blast','')+icon('to')+chip('air','')],['Şahi','Tüm kuleler zırhı deler',()=>[0,1,2,3].map(k=>emblem(k)).join('')+chip('crack','')]],
+ [['Taarruz','Altay sürerken %25 ek kule hasarı',()=>chip('chill','')+chip('power','+%25')],['Sakarya','Altay bitince yerde 2 sn %50 yavaşlama',()=>chip('chill','')+icon('to')+chip('slow','%50 · 2 sn')]]
 ];
 function loadTactics(){
  let saved;
@@ -273,18 +282,20 @@ function progressStep(box,i,n,label,value,locked=''){
 function openPerk(i){
  effect('page');
  const n=levels[i],left=starsTotal()-starsUsed(),dialog=$('perkDialog'),box=$('perkSteps'),advance=$('perkAdvance');
- const {name,stat,value}=perks[i];
- $('perkTitle').textContent=name+' · '+stat;
- $('perkPower').textContent=i===3?'Altay '+(25-2*n)+(n<5?' → '+(23-2*n):'')+' sn':n===5?'Tam seviye':'Kullanılabilir '+left+' ★';
+ const {name,stat,glyph,value}=perks[i];
+ $('perkTitle').innerHTML=name+' '+icon(glyph);$('perkTitle').setAttribute('aria-label',name+', '+stat);
+ 
+ $('perkPower').innerHTML=(i===3?chip('chill',(25-2*n)+(n<5?' → '+(23-2*n):'')+' sn')+' ':'')+(n===5?icon('check'):left+' ★');
+ $('perkPower').setAttribute('aria-label',(i===3?'Altay bekleme süresi '+(25-2*n)+(n<5?', sonraki '+(23-2*n):'')+' saniye, ':'')+(n===5?'tam seviye':left+' yıldız kullanılabilir'));
  box.replaceChildren();
  for(let j=0;j<5;j++){
   const extra=tactics[i].find((_,side)=>tacticLevel(i,side)===j+1);
-  progressStep(box,j,n,value(j+1),extra?.[1]||'',(j+1)+' ★');
-  if(extra)box.children[j].title=extra[0]
+  progressStep(box,j,n,value(j+1),extra?'<span class="traits" role="img" aria-label="'+extra[1]+'">'+extra[2]()+'</span>':'',(j+1)+' ★');
+  if(extra)box.children[j].title=extra[0]+' · '+extra[1]
  }
  advance.hidden=n===5;
  advance.disabled=n===5||left<n+1;
- advance.textContent='Yükselt · '+(n+1)+' ★';
+ advance.innerHTML=icon('up')+(n+1)+' ★';advance.setAttribute('aria-label','Yükselt, '+(n+1)+' yıldız');
  advance.onclick=()=>{
   if(levels[i]!==n||advance.disabled)return;
   if(buy(i))dialog.close();

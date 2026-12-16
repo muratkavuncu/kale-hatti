@@ -38,7 +38,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
 </section>
 <dialog id="weaponTree" aria-labelledby="weaponTitle" aria-describedby="weaponTip">
- <div class="weaponHead"><h3 id="weaponTitle"></h3><b id="weaponStars" aria-live="polite"></b><button id="weaponReset" class="statReset" aria-label="Silah puanlarını geri al">↺ Sıfırla</button><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
+ <div class="weaponHead"><h3 id="weaponTitle"></h3><b id="weaponStars" aria-live="polite"></b><button id="weaponReset" class="statReset" aria-label="Silah puanlarını geri al" title="Sıfırla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
  <div id="weaponRows" class="statRows"></div>
  <p id="weaponTip" role="status"></p>
 </dialog>
@@ -57,14 +57,14 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
 <aside><h3 id="heading"></h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
 <div id="intel" role="img"></div><div class="waveTools"><button id="spell"></button><button id="go"></button></div></aside></section>
-<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><div class="audioPair"><button id="sound">Ses kapalı</button><button id="music">Müzik açık</button></div><button id="reset">↻ Baştan başla</button><button id="expand">Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
+<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><div class="audioPair"><button id="sound">Ses kapalı</button><button id="music">Müzik açık</button></div><button id="reset" aria-label="Baştan başla" title="Baştan başla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><button id="expand">Tam ekran</button><button id="dismiss" aria-label="Oyuna dön" title="Oyuna dön"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></dialog>
 <dialog id="restartPrompt" aria-labelledby="restartTitle">
  <h3 id="restartTitle">Cepheyi baştan başlat?</h3>
  <p>Bu cephedeki mevcut tur silinecek. Kazandığın yıldızlar korunacak.</p>
  <div><button id="keepRun" autofocus>Vazgeç</button><button id="restartRun">Baştan başla</button></div>
 </dialog>
 <dialog id="towerTree" aria-labelledby="treeName">
- <header><h3 id="treeName"></h3><b id="treePoints" aria-live="polite"></b><button id="treeReset" class="statReset" aria-label="Kule puanlarını geri al">↺ Sıfırla</button><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
+ <header><h3 id="treeName"></h3><b id="treePoints" aria-live="polite"></b><button id="treeReset" class="statReset" aria-label="Kule puanlarını geri al" title="Sıfırla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
  <div id="branchRows" class="statRows"></div><p id="treeTip"></p>
 </dialog>
 </main>
