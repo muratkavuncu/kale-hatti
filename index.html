@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kale Hattı • Üs Savunması</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="kale.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233543,#0c121b 75%);color:#f4f1de;font:16px system-ui;min-height:100vh;display:grid;place-items:center}
-main{width:min(1240px,97vw);padding:20px 0}header,footer,.stats,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+main{width:min(1240px,97cqw);padding:20px 0}header,footer,.stats,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header{margin-bottom:16px}h1{font:900 26px Georgia;margin:0 auto 0 0;color:#ffe09a;letter-spacing:2px}small,p{color:#b3c4cc}small{display:block;font:13px system-ui;margin-top:4px}
 button,select,.stats{font:700 15px system-ui;border:1px solid #435667;background:#233344;color:inherit;border-radius:11px;padding:11px 14px;cursor:pointer}
 .stats{cursor:default;background:#101c28;gap:21px}b{color:#ffce65}i{color:#ff8382;font-style:normal}
@@ -15,13 +16,13 @@ aside{border:1px solid #354859;background:#14202d;border-radius:16px;padding:16p
 h3{margin:0;font-size:13px;letter-spacing:2px;color:#a1b6c7}#cards{display:grid;gap:8px}#cards button{text-align:left;padding:11px}#cards b{float:right}.gem{float:left;margin-right:8px;width:40px;height:40px;border-radius:50%;background:#132432 url(Tilesheet/towerDefense_tilesheet@2.png) no-repeat;background-size:920px 520px;border-bottom:2px solid}
 p{font-size:14px;line-height:1.5;margin:4px 0}#go,#next{margin-top:auto;background:#ffcc70;color:#28200e;border-color:#ffe5b2;font-size:17px;box-shadow:0 3px #ac702c}
 footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;inset:0;border-radius:18px;background:#091120cc;display:grid;place-content:center;text-align:center}#veil[hidden]{display:none}h2{font: bold 32px Georgia;color:#ffe09a}
-@media(max-width:950px){section{grid-template-columns:1fr}aside{padding:10px}#cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}header{gap:6px}button,select,.stats{padding:8px;font-size:13px}h1{font-size:20px}.stats{gap:10px}main{padding:10px 0}#cards button{padding:7px}}
+@container (max-width:950px){section{grid-template-columns:1fr}aside{padding:10px}#cards{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}header{gap:6px}button,select,.stats{padding:8px;font-size:13px}h1{font-size:20px}.stats{gap:10px}main{padding:10px 0}#cards button{padding:7px}}
 #intel{background:#0c1925;border-radius:8px;padding:8px;color:#ffda90;line-height:1.5}#intel:empty{display:none}
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#ffd47d}.vol input{width:108px;accent-color:#ffcc70;min-height:32px;cursor:pointer}.vol span{min-width:36px}
-@media(max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
+@container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
 <link rel="stylesheet" href="menu.css">
-<output id="receipt" aria-live="polite"></output><div id="turn"><span>⟳</span><strong>Telefonunu yatay çevir</strong></div><main id="home">
+<div id="playArea"><output id="receipt" aria-live="polite"></output><main id="home">
 <header><h1><img src="logo.svg" alt="Kale Hattı" width="530" height="80"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
 <label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" aria-label="Tam ekran" hidden>⛶</button></header>
@@ -32,7 +33,12 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <div><nav aria-label="Karargâh"><button id="tab0"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h3v20H3zM7 3h14l-4 5 4 5H7z"/></svg>Cepheler</button><button id="tab1"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 9l10-7 10 7v5L12 7 2 14zm0 9 10-7 10 7v5l-10-7-10 7z"/></svg>Yükseltmeler</button><button id="tab2"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2Q22 3 22 12l1 2h-3l-1 6-4 2v-7H9v7l-4-2-1-6H1zM10 4v6h4V4z"/></svg>Düşmanlar</button></nav>
 <div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
 </section>
-<footer><b id="wallet"></b><a href="License.txt">Görsel ve ses · Kenney / CC0 ↗</a></footer>
+<dialog id="perkDialog" aria-labelledby="perkTitle">
+ <div class="perkHead"><h3 id="perkTitle"></h3><form method="dialog"><button aria-label="Kapat">✕</button></form></div>
+ <p id="perkStatus"></p><div id="perkOptions"></div>
+ <div class="perkFoot"><strong id="perkPower"></strong><button id="perkAdvance"></button></div>
+</dialog>
+<footer><b id="wallet"></b><a href="License.txt"><span>Görsel · </span>Kenney / CC0 ↗</a></footer>
 </main>
 <main id="game" hidden>
 <header><button id="homeBtn">‹ Ana menü</button><select id="map" aria-label="Harita"></select>
@@ -41,6 +47,15 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
 <div id="veil" hidden><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></article>
 <aside><h3 id="heading">KULELER</h3><canvas id="ranks" width="504" height="220" hidden aria-label="Kulenin üç seviyesi"></canvas><div id="cards"></div><p id="hint"></p>
-<small id="intel"></small><button id="spell">❄ Buzul</button><button id="go"></button></aside></section>
-<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><button id="sound">Ses kapalı</button><button id="reset">↻ Baştan başla</button><button id="expand" hidden>Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
-</main><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>
+<small id="intel"></small><div class="waveTools"><button id="spell">❄ Buzul</button><button id="go"></button></div></aside></section>
+<dialog id="options"><div style="margin-right:auto"><small id="record"></small><small id="storage"></small></div><label class="vol"><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue"></span></label><div class="audioPair"><button id="sound">Ses kapalı</button><button id="music">Müzik açık</button></div><button id="reset">↻ Baştan başla</button><button id="expand" hidden>Tam ekran</button><button id="dismiss">Oyuna dön</button></dialog>
+<dialog id="restartPrompt" aria-labelledby="restartTitle">
+ <h3 id="restartTitle">Cepheyi baştan başlat?</h3>
+ <p>Bu cephedeki mevcut tur silinecek. Kazandığın yıldızlar korunacak.</p>
+ <div><button id="keepRun" autofocus>Vazgeç</button><button id="restartRun">Baştan başla</button></div>
+</dialog>
+<dialog id="towerTree" aria-labelledby="treeName">
+ <header><h3 id="treeName"></h3><form method="dialog"><button aria-label="Kapat">✕</button></form></header>
+ <p id="treeStatus"></p><div id="branchRows"></div><p id="treeTip"></p>
+</dialog>
+</main></div><script src="campaign.js"></script><script src="audio-bank.js"></script><script src="sound.js"></script><script src="game.js"></script></html>

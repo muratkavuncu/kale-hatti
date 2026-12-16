@@ -1,31 +1,62 @@
 'use strict';
-// Gain, minimum spacing in seconds, alternate recording count.
+// gain, minimum interval (real seconds), alternate takes, mix group
 const cues={
- tap:[.43,.06],build:[.56,.09],upgrade:[.55,.14],sell:[.48,.09],
- start:[.53,.2],wave:[.56,.2],frost:[.56,.3],breach:[.58,.26],
- clear:[.54,.3],win:[.69,1],loss:[.67,1],boss:[.65,.8],
- down:[.31,.14,2],hit0:[.18,.06,2],hit1:[.23,.15,2],
- hit2:[.29,.20,2],hit3:[.27,.19,2]
+ tap:[.26,.045],page:[.32,.075],pin:[.34,.065],focus:[.26,.055],switch:[.27,.052],
+ deny:[.31,.22],pause:[.32,.1],resume:[.32,.1],
+ build:[.46,.09],upgrade:[.47,.14],perk:[.42,.12],sell:[.39,.11],
+ chest:[.49,.15],connect:[.42,.12],unlink:[.38,.12],
+ start:[.49,.6],wave:[.43,.32],early:[.44,.33],clear:[.41,.4],
+ win:[.6,1],loss:[.59,1],boss:[.54,.9],breach:[.51,.23],frost:[.56,.45],thaw:[.28,.35],
+ hit0:[.19,.105,3,'launch'],hit1:[.19,.124,3,'launch'],
+ hit2:[.33,.173,3,'launch'],hit3:[.235,.176,3,'launch'],
+ down:[.17,.131,3,'impact'],fall:[.19,.23,0,'impact'],wreck:[.245,.192,0,'impact'],
+ wood:[.15,.16,0,'impact'],iceHit:[.13,.171,0,'impact'],ember:[.235,.185,0,'impact'],
+ burst:[.185,.151,0,'impact'],break:[.225,.245,0,'impact'],
+ link0:[.19,.205,0,'link'],link1:[.2,.24,0,'link'],link2:[.2,.24,0,'link'],link3:[.18,.23,0,'link'],
+ shield:[.345,.55,0,'ability'],jam:[.32,.55,0,'ability'],split:[.39,.4,0,'ability'],crash:[.44,.5,0,'ability']
 };
-let lastCue={},variant={},buffers={},mixContext,master,volume=70;
+// A unit group shares a footprint. The last three voices belong to Siper, Yankı and Bölücü.
+const movement=[
+ [.135,1.46],[.105,2.52],[.123,2.06],[.14,2.32],[.13,1.31],[.123,2.1],
+ [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16]
+];
+const instruments=['drum','rim','lute','reed'];
+const environments=['pine','shore','night','gale','forge'];
+function environmentOf(id){
+ const kind=scenes[id][4];
+ if(['moon','crystal'].includes(kind))return 'night';
+ if(['harbor','lake','marsh'].includes(kind))return 'shore';
+ if(['storm','ice','sky','peaks','dunes','mesa','canyon'].includes(kind))return 'gale';
+ if(['lava','ore','factory','core','trench'].includes(kind))return 'forge';
+ return 'pine'
+}
+const voiceLimits={ambient:1,launch:12,impact:5,link:3,motion:2,ability:3,ui:7,score:10};
+let lastCue={},variant={},buffers={},mixContext,master,fieldFilter,musicGain,fieldGain,voices;
+let volume=70,musicEnabled=true,scoreBeat=0,nextBeat=0,underIce=false,lastIntensity=-1;
 function initMix(){
  if(mixContext===audio)return;
- mixContext=audio;lastCue={};variant={};buffers={};
+ mixContext=audio;lastCue={};variant={};buffers={};voices=new Set();
+ nextBeat=scoreBeat=0;underIce=false;lastIntensity=-1;
  master=audio.createGain();master.gain.value=muted?0:volume/100;
  const limiter=audio.createDynamicsCompressor();
- limiter.threshold.value=-12;limiter.ratio.value=6;limiter.knee.value=8;
- limiter.attack.value=.003;limiter.release.value=.18;
- master.connect(limiter).connect(audio.destination)
+ limiter.threshold.value=-10;limiter.ratio.value=8;limiter.knee.value=6;
+ limiter.attack.value=.002;limiter.release.value=.14;
+ master.connect(limiter).connect(audio.destination);
+ fieldFilter=audio.createBiquadFilter();fieldFilter.type='lowpass';
+ fieldFilter.frequency.value=10400;fieldFilter.Q.value=-4;
+ fieldGain=audio.createGain();musicGain=audio.createGain();
+ fieldFilter.connect(fieldGain).connect(master);
+ musicGain.connect(master)
 }
 function getClip(id){
  if(buffers[id])return buffers[id];
  const raw=atob(clips[id]);
  const buffer=audio.createBuffer(1,raw.length/2,24000),samples=buffer.getChannelData(0);
  for(let i=0;i<samples.length;i++){
-  let v=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);
+  const v=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);
   samples[i]=(v>=32768?v-65536:v)/32768
  }
- buffers[id]=buffer;return buffer
+ return buffers[id]=buffer
 }
 function wakeAudio(){
  if(muted||typeof window==='undefined')return;
@@ -36,44 +67,143 @@ function wakeAudio(){
   if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
  }catch{muted=true;syncVolume()}
 }
-// Pitch and a quiet second layer keep the original cue recognizable.
-const rankSound={
- hit0:[-.039,.83,.012], hit1:[.041,1.49,.029],
- hit2:[-.048,.67,.018], hit3:[.032,1.26,.034]
+// Each source owns a short envelope. Prune by clock too, in case a frame delays onended.
+function voiceCount(group){
+ let count=0;
+ for(const v of voices){
+  if(v.end<=audio.currentTime)voices.delete(v);
+  else if(v.group===group)count++
+ }
+ return count
+}
+function playVoice(id,group,gain,rate,x,when=audio.currentTime){
+ if(voiceCount(group)>=voiceLimits[group])return;
+ const source=audio.createBufferSource(),level=audio.createGain();
+ source.buffer=getClip(id);source.playbackRate.value=rate;
+ const bus=group==='ui'?master:group==='score'?musicGain:fieldFilter;
+ source.connect(level);level.gain.value=gain;
+ if(x!==480&&audio.createStereoPanner){
+  const pan=audio.createStereoPanner();
+  pan.pan.value=Math.min(.53,Math.max(-.53,(x-480)/880));
+  level.connect(pan).connect(bus)
+ }else level.connect(bus);
+ const set=voices,voice={source,level,group,end:when+source.buffer.duration/rate};
+ set.add(voice);source.onended=()=>set.delete(voice);
+ source.start(when)
+}
+function quietVoices(scope='field'){
+ const onlyScore=scope==='score';
+ if(!audio||!voices)return;
+ const t=audio.currentTime;
+ for(const v of voices){
+  if(onlyScore&&v.group!=='score')continue;
+  if(scope!=='all'&&v.group==='ui')continue;
+  if(scope==='end'&&v.group==='ability')continue;
+  v.level.gain.setTargetAtTime(0,t,.009);v.source.stop(t+.055);
+  voices.delete(v)
+ }
+ nextBeat=scoreBeat=0;lastIntensity=-1;
+ if(!onlyScore){
+  delete lastCue.ambient;underIce=false;fieldFilter.frequency.setTargetAtTime(10400,t,.04);
+  fieldGain.gain.setTargetAtTime(1,t,.05)
+ }
+}
+function iceMix(on){
+ if(!audio||!fieldFilter||underIce===on)return;
+ underIce=on;
+ fieldFilter.frequency.setTargetAtTime(on?920:10400,audio.currentTime,on?.027:.11);
+ fieldGain.gain.setTargetAtTime(on?.58:1,audio.currentTime,.05)
+}
+// A single admission decision for the whole volley keeps both pods and all three ticks audible.
+const ranks={
+ hit0:[-.037,'rim',1.32,.025],hit1:[.035,'iceHit',1.16,.041],
+ hit2:[-.053,'drum',.83,.056],hit3:[.027,'burst',1.23,.038]
 };
 function effect(key,x=480,rank=1){
- if(muted||!audio||!cues[key]||typeof clips==='undefined'||!volume)return;
+ if(muted||!audio||!volume||!cues[key]||typeof clips==='undefined')return;
  initMix();
- const now=audio.currentTime,[gain,spacing,count]=cues[key];
+ const now=audio.currentTime,[gain,spacing,count,group='ui']=cues[key];
  if(now-(lastCue[key]??-10)<spacing)return;
- const combat=!!count;
- const profile=rankSound[key],tier=profile?Math.max(0,Math.min(2,rank-1)):0;
- if(combat&&now-(lastCue.impact??-10)<.042)return;
- if(combat)lastCue.impact=now;
+ if(group==='impact'&&now-(lastCue.impact??-10)<.046)return;
+ const repeats=key==='hit0'?3:key==='hit3'?2:1;
+ const busy=voiceCount('launch');
+ if(group==='launch'&&busy+repeats>voiceLimits.launch)return;
+ const scale=group==='launch'||group==='impact'?1/Math.sqrt(1+busy*.115):1;
+ if(group==='impact')lastCue.impact=now;
  lastCue[key]=now;
- const index=variant[key]||0;
- const source=audio.createBufferSource(),level=audio.createGain();
- source.buffer=getClip(count?key+index:key);
- if(combat){
-  variant[key]=(index+1)%count;
-  source.playbackRate.value=.988+Math.random()*.024+(tier?profile[0]*tier:0)
+ const index=variant[key]||0,profile=ranks[key];
+ const tier=profile?Math.max(0,Math.min(2,rank-1)):0;
+ const rate=(count ? .975+Math.random()*.05:1)+(tier?profile[0]*tier:0);
+ for(let i=0;i<repeats;i++){
+  const id=count?key+(index+i)%count:key;
+  const dt=i*(key==='hit3'?.055:.072)/(speed===2?2:1);
+  const pos=key==='hit3'?480+(x-480)*.79+(i?143:-143):x;
+  const pitch=key==='hit3'?(i?1.075:.94):(i===1?.974:1);
+  playVoice(id,group,gain*scale*(i ? .85:1),rate*pitch,pos,now+dt)
  }
- if(tier){
-  const accent=audio.createBufferSource(),env=audio.createGain();
-  accent.buffer=source.buffer;accent.playbackRate.value=profile[1];
-  const start=now+profile[2],end=start+(key==='hit0'?.065:.17);
-  env.gain.setValueAtTime(.085*tier,start);
-  env.gain.exponentialRampToValueAtTime(.0001,end);
-  accent.connect(env).connect(level);accent.start(start);accent.stop(end)
+ if(count)variant[key]=(index+1)%count;
+ if(tier)playVoice(profile[1],'impact',gain*scale*tier*.15,profile[2],x,now+profile[3])
+}
+function movementSound(k,x,preview=false){
+ if(muted||!audio||!volume||!movement[k])return;
+ initMix();
+ const now=audio.currentTime,key='move'+k,[gain,spacing]=movement[k];
+ if(preview){
+  for(const v of voices)if(v.group==='motion'){
+   v.level.gain.setTargetAtTime(0,now,.01);v.source.stop(now+.05);voices.delete(v)
+  }
+  playVoice(key,'motion',gain*2.2,1,x);return
  }
- level.gain.value=gain;
- source.connect(level);
- if(combat&&audio.createStereoPanner){
-  const pan=audio.createStereoPanner();
-  pan.pan.value=Math.min(.48,Math.max(-.48,(x-480)/1000));
-  level.connect(pan).connect(master)
- }else level.connect(master);
- source.start(now)
+ if(now-(lastCue.motion??-10)<.39||now-(lastCue[key]??-10)<spacing)return;
+ lastCue.motion=lastCue[key]=now;
+ playVoice(key,'motion',gain,.96+Math.random()*.08,x)
+}
+// Two four-bar phrases. The frame loop schedules a short lookahead on the audio clock.
+// No timer, audio loop or background animation is needed between waves.
+const phrases=[
+ [0,null,7,12,14,null,12,7, -2,null,5,10,null,5,10,5],
+ [-5,null,2,7,10,null,7,2, -3,null,4,9,7,null,4,null],
+ [0,null,7,12,null,14,17,14, -2,5,null,10,12,null,10,5],
+ [-5,2,7,null,10,7,2,null, -3,null,4,9,12,null,7,null]
+];
+function scoreStep(beat,at,intensity,night){
+ const bar=beat>>3,step=beat%8,part=phrases[beat>>4],root=part[bar%2?8:0];
+ const note=part[beat%16];
+ const play=(id,gain,pitch,x)=>playVoice(id,'score',gain,2**(pitch/12),x,at);
+ if(!step){
+  play('reed',.103,root,393);
+  play('drum',.13,night?-4:0,480)
+ }
+ if(step===4||intensity>0&&step===6||intensity===2&&step===3)
+  play('drum',step===4?.093:.069,step===4?4:-3,501);
+ if(intensity>0&&(step===2||step===6||intensity===2&&step===7))
+  play('rim',.042,step===2?-3:0,bar%2?261:699);
+ if(note!=null&&(intensity||step%2===0||step===3))
+  play('lute',step===0?.092:.067,note+(night?0:-12),step%3?651:316)
+}
+function updateScore(){
+ if(!audio||muted||!volume||!active||home||paused||over||!voices)return;
+ iceMix(freeze>0);
+ const now=audio.currentTime;
+ if(!freeze&&now>=(lastCue.ambient??-10)+9){
+  lastCue.ambient=now;
+  playVoice(environmentOf(map),'ambient',.072,.95+Math.random()*.1,map%2?280:690)
+ }
+ if(!musicEnabled)return;
+ const tension=enemies.some(e=>boss(e.k))||wave===waveCount()?2:wave>waveCount()/2||enemies.length>=6?1:0;
+ const intensity=underIce?-1:tension;
+ if(lastIntensity!==intensity){
+  musicGain.gain.setTargetAtTime(underIce?.21:1,now,.11);
+  lastIntensity=intensity
+ }
+ if(nextBeat<=0)nextBeat=now+.07;
+ if(nextBeat<now)nextBeat=now+.012;
+ const night=nightStage(map);
+ while(nextBeat<now+.135){
+  scoreStep(scoreBeat,nextBeat,tension,night);
+  scoreBeat=(scoreBeat+1)%64;
+  nextBeat+=30/((night?82:92)+tension*7)
+ }
 }
 function syncVolume(){
  for(const id of ['menuSound','sound']){
@@ -84,6 +214,11 @@ function syncVolume(){
   $(id).value=muted?0:volume;
   $(id+'Value').textContent='%'+(muted?0:volume)
  }
+ if($('music')){
+  $('music').textContent=musicEnabled?'Müzik açık':'Müzik kapalı';
+  $('music').setAttribute('aria-pressed',String(musicEnabled))
+ }
+ if(muted)quietVoices('all');
  if(audio&&master)master.gain.setTargetAtTime(muted?0:volume/100,audio.currentTime,.012);
  try{localStorage.setItem('kh-sound',muted?'0':'1');localStorage.setItem('kh-volume',volume)}catch{}
 }
@@ -94,6 +229,7 @@ function toggleAudio(){
 function setupAudio(){
  try{
   muted=localStorage.getItem('kh-sound')==='0';
+  musicEnabled=localStorage.getItem('kh-music')!=='0';
   const n=Number(localStorage.getItem('kh-volume'));
   if(n>0&&n<=100)volume=n
  }catch{}
@@ -105,62 +241,17 @@ function setupAudio(){
   };
   $(id).onchange=()=>effect('tap')
  }
+ if($('music'))$('music').onclick=()=>{
+  musicEnabled=!musicEnabled;
+  if(!musicEnabled)quietVoices('score');
+  try{localStorage.setItem('kh-music',musicEnabled?'1':'0')}catch{}
+  syncVolume();effect('switch')
+ };
  syncVolume();
  if(typeof window!=='undefined'){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)quietVoices('all')});
+  window.addEventListener('pagehide',()=>quietVoices('all'));
   window.addEventListener('click',wakeAudio,true);
   window.addEventListener('touchend',wakeAudio,true)
  }
-}
-
-// Short, cached movement sounds, shared by each group of the same unit.
-const movement=[
- [ .46,.19,1.35], [ .72,.12,2.4], [ .62,.15,1.9], [ .78,.19,2],
- [ .38,.16,1.35], [ .55,.13,1.8], [ .59,.13,2.2], [ .63,.12,2.1]
-];
-function movementBuffer(k){
- const key='move'+k;
- if(buffers[key])return buffers[key];
- const duration=movement[k][0],rate=24000;
- const buf=audio.createBuffer(1,Math.round(rate*duration),rate),pcm=buf.getChannelData(0);
- let seed=871+k,bass=0,air=0;
- const sin=x=>Math.sin(2*Math.PI*x);
- for(let i=0;i<pcm.length;i++){
-  const t=i/rate,u=t/duration,noise=(seed=seed*16807%2147483647)/1073741824-1;
-  bass+=.063*(noise-bass);air+=.31*(noise-air);
-  let v;
-  if(k===0||k===4){
-   const step=t%(k===0?.235:.126);
-   v=(sin((k===0?132:207)*step-260*step*step)*.69+air*.65)*Math.exp(-step*32)*Math.min(1,step*340);
-   v+=noise*.19*Math.exp(-step*14)
-  }else if(k===1||k===7){
-   const f=k===1?190:350,phase=f*t+(k===1?-68:140)*t*t;
-   v=(sin(phase)*.34+sin(phase*2.04)*.13+air*.46+bass*.7)*(1+.14*sin(27*t));
-   if(k===7)v+=.13*sin(650*t+1.5*sin(4*t))
-  }else{
-   const rpm=[0,0,11,7,0,9,14][k],beat=t%(1/rpm),hz=[0,0,81,59,0,104,121][k];
-   v=(.36*sin(hz*t)+.19*sin(hz*2*t)+bass*.55)*(.74+.26*sin(rpm*t));
-   v+=air*.65*Math.exp(-beat*42);
-   if(k===3)v+=.24*sin(118*t+sin(3*t));
-   if(k===5)v+=.25*sin(310*t+24*t*t)*Math.exp(-t*4);
-   if(k===6)v+=.2*sin((t<.22?526:695)*t)*Math.exp(-(t%.22)*22)
-  }
-  const env=Math.min(1,t/.012,(duration-t)/.065);
-  pcm[i]=Math.tanh(v)*env*((k===1||k===7)?Math.sin(Math.PI*u):1)
- }
- return buffers[key]=buf
-}
-function movementSound(k,x){
- if(muted||!audio||!volume)return;
- initMix();
- const now=audio.currentTime,key='move'+k,[,gain,spacing]=movement[k];
- if(now-(lastCue.motion??-10)<.52||now-(lastCue[key]??-10)<spacing)return;
- lastCue.motion=lastCue[key]=now;
- const source=audio.createBufferSource(),level=audio.createGain();
- source.buffer=movementBuffer(k);source.playbackRate.value=1+(Math.random()-.5)*.06;
- source.connect(level);level.gain.value=gain;
- if(audio.createStereoPanner){
-  const pan=audio.createStereoPanner();pan.pan.value=Math.max(-.45,Math.min(.45,(x-480)/1000));
-  level.connect(pan).connect(master)
- }else level.connect(master);
- source.start(now)
 }

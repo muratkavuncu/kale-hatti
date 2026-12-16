@@ -1,0 +1,17 @@
+{
+  "name": "Kale Hattı",
+  "short_name": "Kale Hattı",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#08111b",
+  "theme_color": "#08111b",
+  "icons": [
+    {
+      "src": "kale.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
