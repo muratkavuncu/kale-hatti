@@ -374,16 +374,16 @@ button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offs
 /* Permanent upgrades */
 #grid.shop{grid-template-columns:minmax(0,1fr)}
 #home #grid.shop button{
- --hue:#ffca61;--wash:#93551c45;
+ --hue:#ddba7b;--wash:#93551c45;
  display:grid;grid-template-columns:clamp(40px,6cqw,70px) minmax(0,1fr) clamp(66px,7cqw,94px);
  gap:clamp(9px,1.3cqw,20px);align-items:center;padding:5px clamp(10px,1.4cqw,22px);
  background:radial-gradient(ellipse at 0% 50%,var(--wash),transparent 63%),linear-gradient(130deg,#1c3141,#122130);
  border-color:#42596b;box-shadow:inset 3px 0 var(--hue),inset 0 1px #ffffff12,0 2px 5px #06101a77;
  opacity:1;color:#f1f6f9;font-size:clamp(16px,1.55cqw,22px);line-height:1.1
 }
-#home #grid.shop button:nth-child(2){--hue:#ff9565;--wash:#b442273d}
-#home #grid.shop button:nth-child(3){--hue:#6ce5b9;--wash:#18936845}
-#home #grid.shop button:nth-child(4){--hue:#79d9ff;--wash:#248cca43}
+#home #grid.shop button:nth-child(2){--hue:#e49b7b;--wash:#b442273d}
+#home #grid.shop button:nth-child(3){--hue:#8acbb0;--wash:#18936845}
+#home #grid.shop button:nth-child(4){--hue:#96c2dd;--wash:#248cca43}
 .perkBadge{width:100%;max-height:10cqh;color:var(--hue);filter:drop-shadow(0 3px 3px #00101a99)}
 .perkInfo{display:block;min-width:0;white-space:nowrap}
 .perkLevel{font-size:.7em;font-weight:800;color:var(--hue);margin-left:.7em}
@@ -418,7 +418,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offs
  .perkPrice{height:20px}
 }
 @media(prefers-reduced-motion:no-preference){
- @keyframes perkRise{0%{transform:scale(.74);filter:brightness(1.9)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+ @keyframes perkRise{0%{transform:scale(.74);filter:brightness(1.12)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
  @keyframes fillSlot{from{transform:scaleX(.03);background:#fff}to{transform:scaleX(1);background:var(--hue)}}
  .shop .bought .perkBadge{animation:perkRise .44s ease-out}
  .shop .bought .filled:last-of-type,.shop .bought .filled:has(+i:not(.filled)){transform-origin:left;animation:fillSlot .45s ease-out}
@@ -437,12 +437,12 @@ button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offs
 
 
 /* Faceted perk shields */
-.perkBadge{max-height:11cqh;filter:drop-shadow(0 2px 2px #020b18aa) drop-shadow(0 0 5px var(--wash))}
+.perkBadge{max-height:11cqh;filter:drop-shadow(0 2px 1px #17141180)}
 .perkBadge .coinFlip{transform-origin:47px 41px}
 .perkBadge .radarSweep,.perkBadge .iceBloom,.perkBadge .boltJump{transform-origin:40px 39px}
 @media(prefers-reduced-motion:no-preference){
  @keyframes mintCoin{0%{transform:translateY(5px) scaleX(.8)}38%{transform:translateY(-8px) scaleX(.12)}75%{transform:translateY(2px) scaleX(1.08)}100%{transform:none}}
- @keyframes boltCharge{0%{transform:translate(4px,-7px);opacity:.35}50%{transform:translate(-2px,3px) scale(1.1);filter:brightness(1.8)}100%{transform:none}}
+ @keyframes boltCharge{0%{transform:translate(4px,-7px);opacity:.35}50%{transform:translate(-2px,3px) scale(1.1);filter:brightness(1.1)}100%{transform:none}}
  @keyframes sweepDial{to{transform:rotate(360deg)}}
  @keyframes thaw{0%{transform:scale(.45) rotate(-60deg)}68%{transform:scale(1.1) rotate(8deg)}100%{transform:none}}
  .shop .ready .radarSweep{animation:sweepDial 6s linear infinite}

@@ -197,55 +197,55 @@ function unitBrief(i){
   '<span class="duel good">'+icon('up')+emblem(better)+'</span><span class="duel bad">'+icon('down')+emblem(worse)+'</span>'
 }
 const perks=[
- {name:'Darphane',stat:'Başlangıç altını',glyph:'coin',value:n=>225+20*n,shade:'#823705'},
- {name:'Alparslan',stat:'Kule hasarı',glyph:'power',value:n=>'%'+(100+n*5),shade:'#991b13'},
- {name:'Pîrî Reis',stat:'Ek menzil',glyph:'radius',value:n=>'+'+5*n,shade:'#006146'},
- {name:'Uluğ Bey',stat:'Atış hızı',glyph:'rate',value:n=>'%'+(100+2*n),shade:'#1349a0'}
+ {name:'Darphane',stat:'Başlangıç altını',glyph:'coin',value:n=>225+20*n,shade:'#65533b'},
+ {name:'Alparslan',stat:'Kule hasarı',glyph:'power',value:n=>'%'+(100+n*5),shade:'#70423a'},
+ {name:'Pîrî Reis',stat:'Ek menzil',glyph:'radius',value:n=>'+'+5*n,shade:'#375950'},
+ {name:'Uluğ Bey',stat:'Atış hızı',glyph:'rate',value:n=>'%'+(100+2*n),shade:'#385369'}
 ];
 function perkArt(i){
  switch(i){
  case 0:return [46,37,28].map(y=>`
   <g transform="translate(0 ${y})">
-   <path d="M12 0v8a16 6 0 0 0 32 0V0" fill="#d67818" stroke="#592606" stroke-width="2"/>
-   <path d="M17 3v7m6-6v8" stroke="#ffd65c" stroke-width="3"/>
-   <ellipse cx="28" cy="0" rx="16" ry="6" fill="#ffbc2b" stroke="#fff29b" stroke-width="2.5"/>
+   <path d="M12 0v8a16 6 0 0 0 32 0V0" fill="#a47741" stroke="#50402e" stroke-width="2"/>
+   <path d="M17 3v7m6-6v8" stroke="#d3b477" stroke-width="3"/>
+   <ellipse cx="28" cy="0" rx="16" ry="6" fill="#c79b59" stroke="#e0c58e" stroke-width="2.5"/>
   </g>`).join('')+`
   <g class="coinFlip">
-   <circle cx="47" cy="44" r="21" fill="#8e430c" stroke="#542804" stroke-width="2"/>
+   <circle cx="47" cy="44" r="21" fill="#785330" stroke="#4b3828" stroke-width="2"/>
    <circle cx="47" cy="41" r="20" fill="url(#metal0)"/>
-   <circle cx="47" cy="41" r="15.5" fill="#e68c0b" stroke="#a95600" stroke-width="2"/>
-   <path fill="#fff7b8" d="m47 27 4 9 10 1-7.5 7 2 10-8.5-5-9 5 2-10-7-7 10-1Z"/>
+   <circle cx="47" cy="41" r="15.5" fill="#bb8440" stroke="#80592e" stroke-width="2"/>
+   <path fill="#f0daaa" d="m47 27 4 9 10 1-7.5 7 2 10-8.5-5-9 5 2-10-7-7 10-1Z"/>
   </g>`;
  case 1:return `
-  <path d="m13 43 10-18-2 13 6 2-12 13 4-10ZM63 31l-6 10 7 1-13 15 4-11-5-1Z" fill="#ff6733"/>
+  <path d="m13 43 10-18-2 13 6 2-12 13 4-10ZM63 31l-6 10 7 1-13 15 4-11-5-1Z" fill="#b55c42"/>
   <g class="boltJump" stroke-linejoin="round">
-   <path d="M39 13 19 45h17l-9 25 35-37H46l12-20Z" fill="#b62e13" stroke="#5c1914" stroke-width="4"/>
-   <path d="M37 11 18 42h17l-8 25 34-37H45l12-19Z" fill="#ff9c21" stroke="#ffdb74" stroke-width="2"/>
-   <path d="M37 11 18 42l23-6 16-25Z" fill="#fff2ae"/>
-   <path d="m41 36 20-6-34 37Z" fill="#ffcc44"/>
-   <path d="M37 11 18 42l8-6 14-21 17-4Z" fill="white"/>
+   <path d="M39 13 19 45h17l-9 25 35-37H46l12-20Z" fill="#944332" stroke="#502d29" stroke-width="4"/>
+   <path d="M37 11 18 42h17l-8 25 34-37H45l12-19Z" fill="#cc7347" stroke="#dea474" stroke-width="2"/>
+   <path d="M37 11 18 42l23-6 16-25Z" fill="#ecc290"/>
+   <path d="m41 36 20-6-34 37Z" fill="#db9055"/>
+   <path d="M37 11 18 42l8-6 14-21 17-4Z" fill="#f0d4ac"/>
   </g>`;
  case 2:return `
-  <circle cx="40" cy="39" r="26" fill="#061b28" stroke="url(#metal2)" stroke-width="4"/>
-  <g stroke="#4ed5ac" fill="none" stroke-width="1.7" opacity=".68">
+  <circle cx="40" cy="39" r="26" fill="#233131" stroke="url(#metal2)" stroke-width="4"/>
+  <g stroke="#76bca5" fill="none" stroke-width="1.7" opacity=".68">
    <circle cx="40" cy="39" r="16"/><path d="M40 14v50M15 39h50"/>
   </g>
   <g class="radarSweep">
-   <path fill="#0ea775" d="M40 39V15a24 24 0 0 1 24 24Z"/>
-   <path fill="#6bffc8" d="m40 39 21-12 3 12Z"/>
-   <path d="M40 39h24" stroke="white" stroke-width="3"/>
+   <path fill="#329575" d="M40 39V15a24 24 0 0 1 24 24Z"/>
+   <path fill="#84ceb1" d="m40 39 21-12 3 12Z"/>
+   <path d="M40 39h24" stroke="#c6e1d5" stroke-width="3"/>
   </g>
-  <circle cx="40" cy="39" r="4" fill="#ecfff3"/>
-  <circle cx="29" cy="48" r="3.5" fill="#8bffd6"/>
-  <circle cx="52" cy="26" r="4" stroke="#116449" stroke-width="2" fill="#ffffbd"/>
-  <path d="M40 10v8m0 42v8M11 39h8m42 0h8" stroke="#ecfff5" stroke-width="3"/>`;
+  <circle cx="40" cy="39" r="4" fill="#d0e5d6"/>
+  <circle cx="29" cy="48" r="3.5" fill="#9ad8ba"/>
+  <circle cx="52" cy="26" r="4" stroke="#356252" stroke-width="2" fill="#e5ddaf"/>
+  <path d="M40 10v8m0 42v8M11 39h8m42 0h8" stroke="#bedacf" stroke-width="3"/>`;
  case 3:return '<g class="iceBloom">'+Array.from({length:6},(_,j)=>`
   <g transform="rotate(${60*j} 40 39)">
-   <path d="M40 9 45 17 43 21 51 18 50 24 43 28 43 36H37V28L30 24 29 18 37 21 35 17Z" fill="#60caff"/>
-   <path d="M40 9v26h-3v-7l-7-4-1-6 8 4-2-5Z" fill="#efffff"/>
+   <path d="M40 9 45 17 43 21 51 18 50 24 43 28 43 36H37V28L30 24 29 18 37 21 35 17Z" fill="#73a6c6"/>
+   <path d="M40 9v26h-3v-7l-7-4-1-6 8 4-2-5Z" fill="#c5dce3"/>
   </g>`).join('')+`
-  <path d="m40 28 10 6v11l-10 6-10-6V34Z" fill="#208cdb" stroke="#ddffff" stroke-width="3"/>
-  <path d="m40 32 6 7-6 7-6-7Z" fill="white"/></g>`
+  <path d="m40 28 10 6v11l-10 6-10-6V34Z" fill="#467fa6" stroke="#b9d3dd" stroke-width="3"/>
+  <path d="m40 32 6 7-6 7-6-7Z" fill="#d3e6ed"/></g>`
  }
 }
 function perkBadge(i,n){
@@ -253,16 +253,16 @@ function perkBadge(i,n){
  return `<svg class="perkBadge" viewBox="0 0 80 80" aria-hidden="true">
  <defs>
   <linearGradient id="metal${i}" x2="28%" y2="100%">
-   <stop stop-color="#fffce1"/><stop offset=".32" stop-color="currentColor"/>
-   <stop offset=".57" stop-color="${shade}"/><stop offset=".84" stop-color="currentColor"/><stop offset="1" stop-color="#fff6d9"/>
+   <stop stop-color="#b7b4ac"/><stop offset=".32" stop-color="currentColor"/>
+   <stop offset=".57" stop-color="${shade}"/><stop offset=".84" stop-color="currentColor"/><stop offset="1" stop-color="#928f86"/>
   </linearGradient>
-  <radialGradient id="well${i}"><stop stop-color="${shade}"/><stop offset="1" stop-color="#081626"/></radialGradient>
+  <radialGradient id="well${i}"><stop stop-color="${shade}"/><stop offset="1" stop-color="#252627"/></radialGradient>
  </defs>
- <path d="M40 1 72 13 77 35Q76 64 40 79 4 64 3 35L8 13Z" fill="url(#metal${i})" stroke="#071621" stroke-width="2"/>
- <path d="M40 7 68 17 71 36Q70 60 40 73 10 60 9 36L12 17Z" fill="url(#well${i})" stroke="#091728" stroke-width="2"/>
- <path d="M13 37 16 19 40 10 64 19 67 37 40 27Z" fill="#fff" opacity=".09"/>
+ <path d="M40 1 72 13 77 35Q76 64 40 79 4 64 3 35L8 13Z" fill="url(#metal${i})" stroke="#21201e" stroke-width="2"/>
+ <path d="M40 7 68 17 71 36Q70 60 40 73 10 60 9 36L12 17Z" fill="url(#well${i})" stroke="#222321" stroke-width="2"/>
+ <path d="M13 37 16 19 40 10 64 19 67 37 40 27Z" fill="#fff" opacity=".055"/>
  ${perkArt(i)}
- ${n===5?'<path d="m24 62 10 4 6-7 6 7 10-4-4 10-12 6-12-6Z" fill="#ffcf57" stroke="#794019" stroke-width="1.5"/><path d="m40 63 4 6-4 5-4-5Z" fill="#fff5a2"/>':''}
+ ${n===5?'<path d="m24 62 10 4 6-7 6 7 10-4-4 10-12 6-12-6Z" fill="#c7a15c" stroke="#5d472b" stroke-width="1.5"/><path d="m40 63 4 6-4 5-4-5Z" fill="#e7d19a"/>':''}
  </svg>`
 }
 const tactics=[
