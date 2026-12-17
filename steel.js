@@ -247,13 +247,17 @@ function positionWheel(){
  box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--size',d+'px');
  game.dataset.side=x>a.width/2?'left':'right';
  game.dataset.lower=y>a.height*.54?'yes':'no';
- const count=box.children.length;
- [...box.children].forEach((btn,i)=>{
+ // Keep the DOM order for tower selection. Only move the visual slots.
+ const buttons=[...box.children],count=buttons.length;
+ const cancel=buttons.findIndex(b=>b.classList.contains('cancel'));
+ const bottom=Math.ceil(count/2);
+ if(cancel>=0)[buttons[cancel],buttons[bottom]]=[buttons[bottom],buttons[cancel]];
+ buttons.forEach((btn,i)=>{
   if(btn.matches('button:not(.action)')){
    const name=[...btn.childNodes].find(n=>n.nodeType===3);
    if(name){btn.title=name.textContent;btn.setAttribute('aria-label',btn.title+' · '+btn.querySelector('b').textContent+' altın');name.remove()}
   }
-  const angle=2*Math.PI*i/count-Math.PI/2-(count%2?Math.PI/count:Math.PI/6);
+  const angle=Math.PI/2+(i-bottom)*2*Math.PI/count;
   btn.style.setProperty('--x',Math.cos(angle)*radius+'px');
   btn.style.setProperty('--y',Math.sin(angle)*radius+'px')
  })
