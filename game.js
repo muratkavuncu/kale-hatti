@@ -250,6 +250,9 @@ let classicRun=false,waveTime=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
 // Place objects on a 16 by 10 board, keeping the original slot order for saves.
 const cellSize=60;
+// Field dimensions are in map units. Keep the heaviest base inside one cell.
+const fieldBase=[25,26.5,28],fieldGun=[.93,.97,1.01];
+const buildRadius=cellSize/2-1.5;
 const cellCenters=Array.from({length:16*10},(_,i)=>({x:(i%16+.5)*cellSize,y:(Math.floor(i/16)+.5)*cellSize}));
 const boards=new Map();
 let buildCells=[];
@@ -798,7 +801,7 @@ function paintShot(s){
  const {target:e,kind:k,side,level}=s;
  const u=Math.min(1,s.age/s.duration),dx=e.x-s.fromX,dy=e.y-s.fromY;
  const d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
- const size=.76*(level===1?.84:level===2?.98:1.11);
+ const size=fieldGun[level-1];
  const start=Math.min(d,-towerTip(k,level-1,towerKit(k,level).modules[2])*size);
  const gap=(8+level)*size;
  const travel=start+(d-start)*u,bend=side*(gap*(1-u)+22*Math.sin(Math.PI*u));
@@ -2121,11 +2124,11 @@ function drawRank(level,x,y,age){
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,level).modules){
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
- const size=level===1?.84:level===2?.98:1.11;
- const baseRadius=26+4*(level-1);
+ const size=pad?fieldGun[level-1]:level===1?.84:level===2?.98:1.11;
+ const baseRadius=pad?fieldBase[level-1]:26+4*(level-1);
  towerBase(baseRadius);
- if(focus)ring(0,0,baseRadius+3,'#b5fff5',2);
- if(pad!==false)drawRank(level,0,baseRadius+2,pad?time-rankUpAt.get(pad):Infinity);
+ if(focus)ring(0,0,pad?buildRadius:baseRadius+3,'#b5fff5',2);
+ if(pad===null)drawRank(level,0,baseRadius+2,Infinity);
  c.save();c.rotate(angle);c.scale(size,size);
  const shot=pad&&!reduced&&firing.get(pad);
  const age=shot?time-shot.at:Infinity;
@@ -2143,6 +2146,12 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,
  drawKit(k,level,modules);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side,tip);
  c.restore();
+ // Keep all chevrons visible over the enlarged housing, inside the tile.
+ if(pad){
+  c.translate(0,cellSize/2-6);
+  c.scale(.76,level===3?.6:.72);
+  drawRank(level,0,0,time-rankUpAt.get(pad))
+ }
  c.restore()
 }
 const emblems=new Map();
@@ -2259,7 +2268,7 @@ function draw(){
  }
  if(typeof drilling!=='undefined'&&drilling&&$('lesson').dataset.step==='1'&&!selected){
   const spot=pads.find(p=>p.type<0);
-  if(spot){ring(spot.x,spot.y,23,'#fcf5c6',3);tile(13,12,spot.x,spot.y,30)}
+  if(spot){ring(spot.x,spot.y,buildRadius,'#fcf5c6',3);tile(13,12,spot.x,spot.y,36)}
  }
  if(!over)entrySigns(active?gates[0]:(wave+1)%2);
  const view=selected?.type>=0?selected:buildPreview();
@@ -2268,14 +2277,20 @@ function draw(){
  }
  if(selected?.type===-1){
   const {x,y}=selected;
-  oval(x,y,25,25,'#60efd73a');ring(x,y,25,'#bbf3dc',2)
+  oval(x,y,buildRadius,buildRadius,'#60efd749');
+  ring(x,y,buildRadius-1,'#163e3c85',4);
+  if(view){
+   c.save();c.globalAlpha=.82;
+   paintTower(view.type,1,x,y,initialAim(view),false,view);
+   c.restore()
+  }
+  ring(x,y,buildRadius,'#c0ffe8',2.8)
  }
  for(const p of pads){
   const {x,y,type:k}=p;
   if(k<0)continue;
   if(p.water)oval(x,y,28,28,'#435562');
-  c.save();c.translate(x,y);c.scale(.76,.76);
-  paintTower(k,p.level,0,0,p.angle,p===selected,p);c.restore()
+  paintTower(k,p.level,x,y,p.angle,p===selected,p)
  }
  for(const p of pads){
   const hot=p===lavaPad()&&waveTime<10,locked=closedPad(p);

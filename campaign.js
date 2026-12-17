@@ -780,7 +780,8 @@ function preview(i){
  savedSites(r).forEach(({x,y},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
-   c.save();c.translate(x,y);c.scale(.76,.76);paintTower(k,r.pads[id].level,0,0,r.pads[id].angle);c.restore();return
+   const tower=r.pads[id];
+   paintTower(k,tower.level,x,y,tower.angle,false,tower)
   }
  });
  p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun,buildCells}=prior)
