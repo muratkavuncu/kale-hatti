@@ -1,6 +1,7 @@
 'use strict';
 // Interface icons share one 24 x 24 grid and inherit the surrounding text color.
 const glyphs={
+ locked:'M5 10H19V21H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  akce:'M3 7a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 7v5a9 4 0 0 0 18 0V7M3 12v5a9 4 0 0 0 18 0v-5',
  power:'M12 2l2.5 6L21 6l-3 6 3 6-6.5-2L12 22l-2.5-6L3 18l3-6-3-6 6.5 2z',
  dps:'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 2-6 1-10z',
@@ -105,26 +106,26 @@ function roadDistance(x,y,points){
 // Formation letters are stable IDs, in unitsDB order.
 const formations='putcimofsybr';
 const fronts=[
- [7, 'p9 p11 u11 p14 p13t3 p15s', [0,1,2,3,4,7,10]],
- [8, 'p10 u12 p13 u16 u10p7 t8 u13p6s', [0,1,2,3,5,7,9,10]],
- [10,'p10 t6 u13 p15 t8 p18 t9 p11t6s'],
- [9, 'i10 i12 p14 i16 t9 i19 i13p7 i14t6s'],
- [10,'p10 i12 p14 t8 i18 p18 c12 i13p10 p16t6s'],
+ [7, 'p8 p10 p12 p14 p16 p19', [0,1,2,3,4,7,10]],
+ [8, 'p10 u8 p13 u11 p16 p12u5 u12p7', [0,1,2,3,5,7,9,10]],
+ [10,'p10 t5 u11 p14 t7 p17 u12t4 p13t6'],
+ [9, 'p11 r9 u12 r13 t8 p16 r12p6 r14t5'],
+ [10,'p11 i10 u13 t8 i15 r15 p17 i12p8 i14t6'],
  [9, 'u11 u13 p14 t8 u20 i16 u22 u16t5s'],
  [10,'p11 i12 p10m4 p15 m7 t9 p14m5 m9 p10m6s'],
- [9, 'i11 r12 p13 t8 r17 m9 r20 i10r12 r16m6s'],
+ [9, 'i11 r12 c9 t8 r17 m9 r20 i10r12 c12m6s'],
  [11,'p11 u12 t7 m7 r16 t9 p13t5 t11 u12t8 t10m6s'],
- [10,'u11 i13 u16 p17 i19 u20 u14p8 r11m6 i24 u17t6y'],
- [11,'p11 u10 i15 o9 m8 o12 p16o5 o13 i11o8 o10t5s'],
- [12,'p11 r13 u15 c13 m9 c16 p14t6 c18 r13c9 o12m6 c15t6y'],
- [11,'p11 m7 o10 r15 m9 t11 p12m7 m12 o11t6 m10t6 m10t7y'],
- [12,'i11 u14 i15 p17 t10 i22 r12c8 i23 m11 i15o8 u14t7 i14m7b'],
- [11,'f10 u14 f13 m9 f16 i20 u12f9 f19 o12t6 f14t7 f14c8b'],
- [12,'u12 f12 r14 u18 m9 u23 f14m5 o14 u16f8 f15o7 i15m8 u16f10y'],
- [13,'p12 i14 t8 c15 r13m5 m10 p14t6 c20 t12 p14m8 o14c9 c15t7b'],
- [12,'p12 i14 u16 i18 f17 t10 u15o7 f20 r15t7 c14o8 f14m8 m10o9 p16t8b'],
- [13,'i12 m7 u16 o12 r12t5 f13o7 m11 u14f8 o16 p15t8 f14t8 o12m8 m10t9 i16c12b'],
- [14,'p12 u15 i17 m9 u14t5 f14o7 c19 m12 r16t7 f14m9 o13t8 u17f11 c15t9 m11t9 c14t8syb']
+ [10,'u11 i13 u16 p17 i19 u20 u14p8 r11m6 i24 u17t6s'],
+ [11,'p11 u10 i15 f9 m8 f12 p16f5 f13 i11f8 f10t5s'],
+ [12,'p11 r13 u15 c13 m9 c16 p14t6 c18 r13c9 f12m6 c15t6y'],
+ [11,'p11 m7 f10 r15 m9 t11 p12m7 m12 f11t6 m10t6 m10t7y'],
+ [12,'i11 u14 i15 p17 t10 i22 r12c8 i23 m11 i15f8 u14t7 i14m7y'],
+ [11,'o10 u14 o13 m9 o16 i20 u12o9 o19 f12t6 o14t7 o14c8s'],
+ [12,'u12 o12 r14 u18 m9 u23 o14m5 f14 u16o8 o15f7 i15m8 u16o10b'],
+ [13,'p12 i14 t8 c15 r13m5 m10 p14t6 c20 t12 p14m8 f14c9 c15t7b'],
+ [12,'p12 i14 u16 i18 o17 t10 u15f7 o20 r15t7 c14f8 o14m8 m10f9 p16t8b'],
+ [13,'i12 m7 u16 f12 r12t5 o13f7 m11 u14o8 f16 p15t8 o14t8 f12m8 m10t9 i16c12b'],
+ [14,'p12 u15 i17 m9 u14t5 o14f7 c19 m12 r16t7 o14m9 f13t8 u17o11 c15t9 m11t9 c14t8syb']
 ].map(([slots,script,indices])=>({
  slots,indices,waves:script.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
   ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat())
@@ -172,7 +173,7 @@ function expandMaps(maps){
 }
 const unitsDB=[
  // label, relative health, speed, base damage, bounty, radius, atlas column/row, description
- ['Lejyoner',1,68,1,7,16,18,10,'Kalabalık gruplar hâlinde ilerler. Fatih alan hasarı verir.'],
+ ['Lejyoner',1,68,1,7,16,18,10,'Kalabalık gruplar hâlinde ilerler. Yıldırım seri atışla etkilidir.'],
  ['Nieuport',.7,114,1,6,17,18,11,'Hızlıdır. Alan hasarından kaçar.'],
  ['Katafrakt',2.1,48,2,12,21,16,11,'Zırhını Fatih deler.'],
  ['Kızıl Er',1.35,76,2,10,18,0,0,'Dayanıklı piyade. Kaleye ulaşırsa 2 can götürür.'],
@@ -400,6 +401,11 @@ const researchKey=(k,key)=>key===specialKey(k)?'power':key;
 const partBonuses=(k,key)=>key==='power'?['power',specialKey(k)]:[key];
 const rawRank=(k,row,i)=>statCount(k,row.slice(0,i+1),statKey(k,row[i],i,false),false);
 const slotRank=(k,i)=>racks[k].slots[i]||rawRank(k,weaponPicks[k],i);
+// Campaign access persists on replays. Keep previously purchased equipment usable.
+const weaponFront=[1,2,3,4];
+function weaponOpen(k){
+ return k===0||lastUnlocked()+1>=weaponFront[k]||racks[k].rank>1||weaponPicks[k].length>0
+}
 function partOwned(k,key,rank){
  return weaponPicks[k].some((token,i)=>researchKey(k,statKey(k,token,i,false))===key&&slotRank(k,i)===rank)
 }
@@ -433,7 +439,7 @@ function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks){
 }
 function buyWeaponStep(k,rank,key=null){
  const rack=racks[k];
- if(!rack||![1,2,3].includes(rank))return false;
+ if(!rack||!weaponOpen(k)||![1,2,3].includes(rank))return false;
  if(key===null){
   if(rank!==rack.rank+1)return false
  }else if(!researchKeys.includes(key)||rank>rack.rank||partOwned(k,key,rank))return false;
@@ -515,7 +521,10 @@ function syncWeaponCard(k){
  b.style.setProperty?.('--tone',color);
  const paths=counts.map(count=>'<i style="--fill:'+count*100/3+'%"></i>').join('');
  b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+paths+'</span>';
- b.setAttribute('aria-label',name+' gelişimi · '+counts.reduce((sum,n)=>sum+n,0)+'/9')
+ const locked=!weaponOpen(k);
+ b.classList?.toggle('sealed',locked);
+ if(locked)b.innerHTML+='<b class="unseal">'+icon('locked')+' '+weaponFront[k]+'</b>';
+ b.setAttribute('aria-label',locked?name+' · '+weaponFront[k]+'. bölümde açılır':name+' gelişimi · '+counts.reduce((sum,n)=>sum+n,0)+'/9')
 }
 function armoryHeading(){
  $('shelfTitle').innerHTML=icon('up')+'Silahlar <b>'+icon('akce')+akce+' Akçe</b>'
@@ -587,7 +596,7 @@ function statPanel(k,pad=null){
   const count=countFor(key),max=count===3;
   const row=document.createElement('button'),next=battle?picks.concat(key):partsFor(k,3).concat(partBonuses(k,key));
   const after=max?'':statValue(preview(next),key);
-  const price=battle?1:prices[nextPart(k,key)-1],available=!max&&Number.isFinite(price)&&left>=price;
+  const price=battle?1:prices[nextPart(k,key)-1],available=(battle||weaponOpen(k))&&!max&&Number.isFinite(price)&&left>=price;
   const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&available?'available':'')+'"></i>').join('');
   row.disabled=!available;
   if(max)row.className='complete';

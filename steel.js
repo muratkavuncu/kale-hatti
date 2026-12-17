@@ -35,7 +35,7 @@ const padlock='<svg class="padlock" aria-hidden="true" viewBox="0 0 24 24"><path
 function renderBranches(){
  syncWallet(starsTotal()-starsUsed());
  const k=family,keys=researchKeys,rack=racks[k],rank=rankIndex+1;
- const board=$('branches');
+ const board=$('branches'),sealed=!weaponOpen(k);
  [...$('weaponList').children].forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===k);
   b.onclick=()=>{family=i;trackIndex=rankIndex=0;effect('page');renderBranches()}
@@ -49,8 +49,8 @@ function renderBranches(){
  }
  board.innerHTML=lines.join('')+'</svg>';
  for(let r=1;r<=3;r++)for(let i=-1;i<keys.length;i++){
-  const gate=i===-1,key=keys[i],owns=gate?r<=rack.rank:partOwned(k,key,r);
-  const locked=gate?r>rack.rank+1:r>rack.rank,price=(gate?rankCosts:prices)[r-1];
+  const gate=i===-1,key=keys[i],owns=!sealed&&(gate?r<=rack.rank:partOwned(k,key,r));
+  const locked=sealed||(gate?r>rack.rank+1:r>rack.rank),price=(gate?rankCosts:prices)[r-1];
   const selected=r===rank&&trackIndex===i;
   const b=document.createElement('button');
   b.className='plate '+(gate?'rankGate':'node')+(owns?' done':locked?' shut':'')+(selected?' chosen':'');
@@ -83,11 +83,11 @@ function renderBranches(){
    return title+statValue(before,id)+(owned?'':' <em>→ '+statValue(after,id)+'</em>')
   }).join('<br>')
  }
- const message=owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
+ const message=sealed?padlock+' '+weaponFront[k]+'. bölüm':owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
  $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
  const buyButton=$('research');
- buyButton.disabled=owned||(!blocked&&akce<price);
- buyButton.setAttribute('aria-label',owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');
+ buyButton.disabled=sealed||owned||(!blocked&&akce<price);
+ buyButton.setAttribute('aria-label',sealed?types[k][0]+' '+weaponFront[k]+'. bölümde açılır':owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');
  buyButton.onclick=()=>{
   if(blocked){trackIndex=-1;rankIndex=rack.rank;renderBranches();effect('pin');return}
   if(!buyWeaponStep(k,rank,gate?null:key)){buyButton.textContent='Kaydedilemedi';effect('deny');return}
@@ -101,6 +101,33 @@ function renderBranches(){
   if(!refundWeapon(k)){effect('deny');return}
   trackIndex=rankIndex=0;syncWeaponCard(k);updateBrief();renderBranches();effect('switch')
  }
+}
+// Announce actual encounters, not enemies seen in the briefing or field guide.
+const seenUnitKey='kh-encounters-v1',seenUnits=new Set();
+try{
+ const ids=JSON.parse(localStorage.getItem(seenUnitKey));
+ if(Array.isArray(ids))for(const id of ids)if(Number.isInteger(id)&&unitsDB[id])seenUnits.add(id)
+}catch{}
+function introduceUnit(k){
+ const dialog=$('encounter');
+ if(!dialog||seenUnits.has(k)||demo)return false;
+ const [name,,,damage,bounty,,,,description]=unitsDB[k];
+ const [group,,members,tint]=unitClasses.find(row=>row[2].includes(k));
+ const counter=matchup.findIndex(row=>row[k]>0);
+ dialog.style.setProperty('--team',tint);
+ $('enemyPortrait').innerHTML=emblem(k,true);
+ $('enemyName').textContent=name;
+ $('enemyClass').textContent=group+' '+rankName[members.indexOf(k)+1];
+ $('enemyNote').textContent=description;
+ $('enemyFacts').innerHTML=chip('heart','−'+damage)+chip('coin','+'+bounty)+
+  (counter>=0&&weaponOpen(counter)?'<span class="counter" aria-label="Etkili silah '+types[counter][0]+'">'+icon('up')+emblem(counter)+types[counter][0]+'</span>':'');
+ dialog.onclose=()=>{
+  seenUnits.add(k);
+  try{localStorage.setItem(seenUnitKey,JSON.stringify([...seenUnits]))}catch{}
+  last=null;invalidate()
+ };
+ dialog.showModal();
+ return true
 }
 function setupShutters(){
  const doors=$('shutters'),settings=$('titleSettings');

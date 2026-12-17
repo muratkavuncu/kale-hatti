@@ -380,3 +380,28 @@
 #playArea #home #grid.stages button b{min-width:0}
 #playArea #game #field{box-shadow:0 0 0 1px #1a241e50}
 @media(prefers-reduced-motion:reduce){#playArea button{transition:none;animation:none}}
+
+/* Campaign unlocks and first encounters */
+#playArea #weaponList button.sealed{position:relative}
+#playArea #weaponList button.sealed img,#playArea #cards .sealed img{opacity:.54;filter:grayscale(.65)}
+#playArea #weaponList .unseal{position:absolute;bottom:2px;right:5%;font-size:clamp(13px,2.7cqh,19px);display:flex;align-items:center;background:#242322e6;padding:2px 5px;border-radius:5px}
+#playArea #cards button.sealed:disabled{filter:none;background:#302f2e}
+#playArea #cards .sealed .ico,#playArea .unseal .ico{width:1em;height:1em}
+#veil .newGun{display:flex;gap:6px;align-items:center;justify-content:center;font-size:clamp(14px,3.7cqh,22px);color:#b1edb6}
+#veil .newGun .gem{width:clamp(28px,8cqh,52px);height:auto;margin:0}
+#playArea dialog#encounter[open]{width:min(86cqw,540px);margin:auto;padding:clamp(12px,3.8cqh,24px);background:var(--steel);text-align:left}
+#playArea #encounter[open]{display:grid;grid-template-columns:27% 1fr;align-items:center;gap:clamp(8px,2.8cqh,18px)}
+#enemyPortrait{display:grid;place-items:center;aspect-ratio:1;border-radius:var(--corner);background:radial-gradient(#656e72,#272c30);box-shadow:var(--bevel)}
+#encounter #enemyPortrait .gem{width:78%;height:auto;margin:0;filter:drop-shadow(0 4px 3px #0007)}
+#encounter .unitHeading{display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,3.1cqh,17px);color:var(--team)}
+#playArea #encounter h3{margin:1.3cqh 0 1cqh;text-align:left;background:none;border:none;font-size:clamp(22px,6cqh,34px);line-height:1}
+#playArea #enemyNote{font:600 clamp(14px,3.5cqh,18px)/1.22 system-ui,sans-serif;text-transform:none;margin:0;color:#eeeae3}
+#enemyFacts{grid-column:1/-1;display:flex;align-items:center;gap:3cqw;border-top:1px solid #fff3;padding-top:1.5cqh;font-size:clamp(14px,3.4cqh,19px)}
+#enemyFacts .counter{margin-left:auto;color:#aeebae;display:flex;align-items:center;gap:4px}
+#enemyFacts .counter .gem{margin:0;width:clamp(31px,8.5cqh,47px);height:auto}
+#encounter form{grid-column:1/-1;display:flex;justify-content:center}
+#playArea #encounter form button.flat.blue{
+ width:clamp(150px,26cqw,230px);height:clamp(44px,10cqh,54px);font-size:clamp(15px,4cqh,21px);
+ background:linear-gradient(#32749b,#205274);border:2px solid #161a20;box-shadow:inset 0 2px #ffffff33,inset 0 -3px #14233250
+}
+@container(max-height:340px){#enemyPortrait{width:min(100%,32cqh);justify-self:center}#playArea #encounter{grid-template-columns:23% 1fr;gap:7px}#enemyFacts{padding-top:3px}}

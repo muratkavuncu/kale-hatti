@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=5282bb7957"><link rel="stylesheet" href="steel.css?v=d27fa1dcbe">
+<link rel="stylesheet" href="menu.css?v=5282bb7957"><link rel="stylesheet" href="steel.css?v=fe7f6b0161">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="sefer.png?v=f8e0d9850f" fetchpriority="high" alt="">
@@ -52,6 +52,13 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <button id="titleSound"></button><input id="titleVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span hidden id="titleVolumeValue"></span></div>
  <div class="infoRow"><button class="plate" id="showCredits">Künye</button><button class="plate" id="showPrivacy">Gizlilik</button></div>
  <button class="plate" id="settingsReturn">Geri dön</button>
+</dialog>
+<dialog id="encounter" aria-labelledby="enemyName" aria-describedby="enemyNote">
+ <div id="enemyPortrait"></div>
+ <div><div class="unitHeading">Yeni düşman <span id="enemyClass"></span></div>
+ <h3 id="enemyName"></h3><p id="enemyNote"></p></div>
+ <div id="enemyFacts"></div>
+ <form method="dialog"><button class="flat blue" autofocus>Devam</button></form>
 </dialog>
 <dialog id="information"><form method="dialog"><button aria-label="Kapat">×</button></form><h3></h3><p></p></dialog>
 <main id="home" class="steel" hidden><div id="atlasBlue" aria-hidden="true">
@@ -121,4 +128,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=bb2cb597ae"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=85bf2eb65b"></script><script src="steel.js?v=b084caed86"></script><script src="game.js?v=b8f95944b6"></script></html>
+</div><script src="campaign.js?v=805ffa3954"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=85bf2eb65b"></script><script src="steel.js?v=8ab4e7b8b1"></script><script src="game.js?v=167720eabd"></script></html>

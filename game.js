@@ -300,12 +300,12 @@ function prepare(id,classic=false){
 let waveScale;
 // Per-stage pressure at a reference path of 2100. Split gates share the distance correction.
 const pressure=[0.758,0.815,0.947,1.053,1.146,1.084,1.173,1.079,1.37,1.09,1.249,1.277,1.242,1.142,1.141,1.318,1.377,1.371,1.43,2.024];
-// New formations include armor, bosses and hazards. Keep old pressure on saved runs.
-const formationScale=[1,1,1,.92,.79,.94,.94,.925,.84,.95,.79,.97,.86,1,.95,.74,1,.73,.81,.67];
-const campaignPressure=[1,1,.98,1.03,1.02,.91,1.08,1.15,1.2,1.17,1,1.21,1.27,1.39,1.48,1.5,1.43,1.51,1.54,1.15];
+// Health rises by front. On shorter routes space the formations out instead
+// of giving the same enemy less health than it had on the preceding front.
+const campaignHealth=[.60,.69,.78,.85,.90,.96,1.02,1.07,1.12,1.17,1.22,1.27,1.32,1.37,1.42,1.47,1.52,1.57,1.62,1.68];
+const combatDistance=()=>length-(forks[map]?.offset||0)/2;
 function routeDifficulty(){
- const route=length-(forks[map]?.offset||0)/2;
- return Math.round(100*pressure[map]*(classicRun?1:formationScale[map]*campaignPressure[map])*route/2100)/100
+ return classicRun?Math.round(100*pressure[map]*combatDistance()/2100)/100:campaignHealth[map]
 }
 function start(classic=false){
  quietVoices('all');
@@ -329,6 +329,7 @@ function finish(win){
  let payout=0;
  over=true;active=false;let stars=win?1+(hp>=8)+(hp===15):0;
  const gained=Math.max(0,stars-best());
+ const unlock=win&&!demo&&!best()&&map<3&&!weaponOpen(map+1);
  if(win&&!demo){
   payout=rewardFor(map,stars);
   if(!commitArmory(akce+payout))payout=-1;
@@ -341,6 +342,7 @@ function finish(win){
  if(win){
   $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
  }
+ if(unlock)$('score').innerHTML+='<div class="newGun">'+emblem(map+1)+types[map+1][0]+' açıldı</div>';
  if(!win)setIcon($('next'),'retry','Tekrar oyna');
  else if(needsTraining(map+1))setIcon($('next'),'up','Silah yükseltmeleri',trainingLabel(map+1));
  else if(map<maps.length-1)setIcon($('next'),'play','Sonraki cephe, '+maps[map+1][0],maps[map+1][0]);
@@ -530,6 +532,11 @@ function panel(){
  note(preview?towerInfo(preview,false):'');
  if(preview)$('heading').textContent=types[choice][0];
  types.forEach(([name,color,cost,,,,desc],i)=>{
+ if(!weaponOpen(i)&&!pads.some(t=>t.type===i)){
+  const b=button(emblem(i)+'<b>'+icon('locked')+weaponFront[i]+'</b>',()=>{});
+  b.className='sealed';b.disabled=true;b.title=name+' · '+weaponFront[i]+'. bölümde açılır';
+  b.setAttribute('aria-label',b.title);return
+ }
  button('<b>'+icon(p&&choice===i?'check':'coin')+cost+'</b>'+emblem(i)+name+'<small title="'+desc+'">'+chip(...towerTraits[i])+'</small>',()=>{
  if(p&&choice!==i){choice=i;effect('focus',p.x);panel();return}
  if(coins<cost){effect('deny');return receipt((cost-coins)+' altın daha gerekiyor.',1550,coinShort(cost-coins))}
@@ -997,6 +1004,8 @@ function tick(dt){
  enemies.push({...routePoint(d,lane),d,lane,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
  teachWave(lane);
  timer=.94-difficulty*.032-.004*map;
+ if(!classicRun)timer*=Math.max(.92,Math.min(1.14,Math.sqrt(2100/combatDistance())));
+ if(!classicRun&&queue.length&&boss(k)&&boss(queue[0]))timer+=2.6;
  if(queue.length&&(gates[0]!==lane||queue[0]!==k)&&!boss(k)&&!boss(queue[0])){
   timer+=.65;
   if(gates[0]===1&&lane===0)timer+=Math.max(0,forks[map].offset)/(unit[2]+wave*2)
@@ -2329,13 +2338,18 @@ function frame(now){
  if(home){last=null;return}
  const dt=last===null?0:Math.min(.1,(now-last)/1000);
  last=now;
- if(!paused&&!over){
-  for(let i=0;i<speed*4&&!over;i++)tick(dt/4);
+ const encounter=$('encounter');
+ if(!paused&&!over&&!encounter?.open){
+  for(let i=0;i<speed*4&&!over;i++){
+   // Stop before dequeuing the new unit. A reload can resume from the same gate.
+   if(active&&queue.length&&timer<=dt/4&&typeof introduceUnit==='function'&&introduceUnit(queue[0]))break;
+   tick(dt/4)
+  }
   if(active)updateScore();
   if(active&&(saveTime+=dt)>=2)save()
  }
  draw();
- if(!paused&&!over&&(active||sparks.length||tracks.length||remains.length))invalidate();
+ if(!encounter?.open&&!paused&&!over&&(active||sparks.length||tracks.length||remains.length))invalidate();
  else last=null
 }
 // Icons are for sight; the sentence is announced to screen readers.
