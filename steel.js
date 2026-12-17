@@ -11,7 +11,6 @@ function briefing(){
 }
 function renderCommand(){
  const root=$('home');
- $('shutters').hidden=true;
  root.dataset.page=page;
  root.dataset.arms=page===1&&!workshop?'on':'off';
  $('wallet').hidden=false;
@@ -107,6 +106,63 @@ function renderBranches(){
   trackIndex=rankIndex=0;syncWeaponCard(k);updateBrief();renderBranches();effect('switch')
  }
 }
+function setupShutters(){
+ const doors=$('shutters'),settings=$('titleSettings');
+ doors.hidden=true;
+ if(!doors.animate||!doors.showPopover)return action=>action();
+ doors.setAttribute('popover','manual');
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const travel=['translateY(-110%)','translateY(110%)'];
+ let busy=false;
+ async function slide(opening){
+  const animations=Array.from(doors.children,(panel,i)=>{
+   const frames=[{transform:travel[i]},{transform:'translateY(0)'}];
+   return panel.animate(opening?frames.reverse():frames,{
+    duration:opening?210:175,easing:opening?'cubic-bezier(.55,0,.7,.4)':'cubic-bezier(.3,.6,.45,1)'
+   })
+  });
+  await Promise.all(animations.map(a=>a.finished.catch(()=>{})))
+ }
+ async function changePage(navigate){
+  if(busy)return;
+  if(reducedMotion.matches||document.hidden)return navigate();
+  busy=true;
+  doors.hidden=false;
+  try{
+   try{
+    doors.showPopover();
+    await slide(false)
+   }catch{ return navigate() }
+   navigate();
+   // Settings or a briefing can become the newest item in the browser's top layer.
+   if(document.querySelector('dialog:modal')){
+    doors.hidePopover();doors.showPopover()
+   }
+   await new Promise(resolve=>setTimeout(resolve,85));
+   await slide(true)
+  }finally{
+   if(doors.matches(':popover-open'))doors.hidePopover();
+   doors.hidden=true;busy=false
+  }
+ }
+ const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#firstFront,#drill,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
+ // Replay just the original control once closed. Internal navigation stays synchronous.
+ document.addEventListener('click',e=>{
+  if(!e.isTrusted)return;
+  const button=e.target.closest(routes);
+  if(!busy&&(!button||button.id==='next'&&paused||button.id==='tab'+page))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!busy)changePage(()=>button.click())
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(busy){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ $('titleBack').onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();changePage(()=>$('titleBack').click())}
+ };
+ settings.addEventListener('cancel',e=>{e.preventDefault();changePage(()=>settings.close())});
+ return changePage
+}
 function setupSteel(){
  const campaign=$('campaignScreen'),mission=$('mission');
  const open=$('begin').onclick,back=$('titleBack').onclick,launch=$('launch').onclick;
@@ -139,7 +195,8 @@ function setupSteel(){
  $('showCredits').onclick=()=>explain('Kale Hattı','<a href="License.txt">Kenney · CC0</a><br><a href="ChakraPetch-OFL.txt">Chakra Petch · OFL</a>');
  $('showPrivacy').onclick=()=>explain('Gizlilik','İlerleme ve ses ayarların bu tarayıcıda saklanır.');
  $('settingsReturn').onclick=()=>$('titleSettings').close();
- $('titleSettings').addEventListener('click',e=>{if(e.target===$('titleSettings'))$('titleSettings').close()});
+ const changePage=setupShutters();
+ $('titleSettings').addEventListener('click',e=>{if(e.target===$('titleSettings'))changePage(()=>$('titleSettings').close())});
  for(const dialog of [mission,info])dismissOnBackdrop(dialog);
  try{const v=Number(localStorage.getItem('kh-score-level'));if(v>0&&v<=100)scoreVolume=v}catch{}
  $('scoreVolume').oninput=e=>{

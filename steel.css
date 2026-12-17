@@ -30,7 +30,7 @@
 #playArea :focus-visible{outline:3px solid #fff;outline-offset:-6px}
 #playArea :is(#home,#game,#campaignScreen,#titleSettings){position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden}
 #playArea .steel{background:var(--steel);box-shadow:inset 0 0 10cqh 2cqh #000c;isolation:isolate}
-#playArea .steel:before,#playArea .steel:after,#playArea #titleScreen:after,#shutters:before,#shutters:after{
+#playArea .steel:before,#playArea .steel:after,#playArea #titleScreen:after{
  content:"";position:absolute;left:0;width:100%;height:var(--rail);z-index:0;pointer-events:none;background:var(--bolt),var(--metal);
  box-shadow:inset 0 3px #8c8781,inset 0 -3px #393631,inset 0 -5px #a49f94,0 0 0 2px #151312,0 0 5cqh #080707a1
 }
@@ -94,9 +94,40 @@
 #information form{float:right}
 #information a,#information p{color:white;font-size:16px}
 #playArea #information h3{font-size:24px}
-#shutters{position:absolute;inset:0;background:#484542;display:grid;place-content:center;z-index:20}
-#shutters:before{bottom:50%}#shutters:after{top:50%}
-#shutters b{border-radius:var(--corner);position:relative;z-index:1;padding:3cqh 4cqw;background:#24272b;box-shadow:var(--bevel);font-size:4cqh}
+/* The two doors overlap one pixel to seal the seam on odd screen sizes. */
+#shutters{
+ position:absolute;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;
+ z-index:9999;overflow:hidden;touch-action:none;background:transparent;color:#fff;
+ --lip:clamp(26px,8.6cqh,80px)
+}
+#shutters:popover-open{position:fixed}
+#shutters::backdrop{background:transparent}
+@media(orientation:portrait){
+ #shutters:popover-open{inset:50% auto auto 50%;width:100dvh;height:100dvw;translate:-50% -50%;rotate:90deg}
+}
+#shutters>div{
+ position:absolute;left:0;width:100%;height:calc(50% + 1px);background:#484542;
+ box-shadow:0 0 14px #100e0d99
+}
+#shutters>div:first-child{top:0;z-index:1}
+#shutters>div:last-child{bottom:0}
+#shutters>div:before{
+ content:"";position:absolute;bottom:0;left:0;width:100%;height:var(--lip);
+ background:var(--bolt),linear-gradient(#74706b,#67635f 25% 77%,#514e4a 80%);
+ box-shadow:inset 0 2px #171513,inset 0 4px #77736e,inset 0 6px #aaa59d,inset 0 -2px #151311,inset 0 -4px #393632
+}
+#shutters>div:last-child:before{top:0;bottom:auto;transform:scaleY(-1)}
+#playArea #shutters b{
+ position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:grid;place-items:center;
+ min-width:21cqw;height:calc(var(--lip) * 1.5);padding:0 4cqh;
+ border-radius:var(--panel-corner) var(--panel-corner) 0 0;background:var(--metal);
+ box-shadow:inset 0 2px #a29e96,0 0 0 2px #161413;font-size:clamp(14px,4.25cqh,40px);
+ letter-spacing:.045em;text-shadow:0 2px 2px #000
+}
+#shutters b:before{
+ content:"";position:absolute;inset:2cqh 2cqh 1.8cqh;z-index:-1;border-radius:var(--corner) var(--corner) 2px 2px;
+ background:linear-gradient(#202327,#303338);box-shadow:inset 0 0 0 2px #110e0d,inset 0 2px 9px #080808,0 1px #a49f97
+}
 @media(orientation:portrait){#playArea #titleSettings:modal{position:fixed;inset:50% auto auto 50%;width:100dvh;height:100dvw;margin:0}}
 @container(max-height:340px){#playArea #titleSettings[open],.mix{gap:1cqh 2cqw}.banner{grid-template-columns:18% 34% 23%}#playArea #firstFront{width:100%}}
 
