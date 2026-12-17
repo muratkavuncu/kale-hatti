@@ -32,14 +32,9 @@ function renderCommand(){
  }
 }
 const padlock='<svg class="padlock" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 14v5" stroke="#252425" stroke-width="3"/></svg>';
-function chevrons(rank){
- let paths='';
- for(let j=0;j<rank;j++)paths+='<path d="M4 '+(14+(2*j-rank+1)*3)+'l10-5 10 5"/>';
- return '<svg class="stripes" viewBox="0 0 28 26" fill="none" stroke="#e4c07a" stroke-width="3" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'
-}
 function renderBranches(){
  syncWallet(starsTotal()-starsUsed());
- const k=family,keys=Object.keys(statSteps[k]),rack=racks[k],rank=rankIndex+1;
+ const k=family,keys=researchKeys,rack=racks[k],rank=rankIndex+1;
  const board=$('branches');
  [...$('weaponList').children].forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===k);
@@ -48,23 +43,23 @@ function renderBranches(){
  board.replaceChildren();
  const lines=['<svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true">'];
  for(let r=1;r<=3;r++){
-  const y=r*100-50,x=r===2?48:58;
-  lines.push('<path class="'+(r<=rack.rank?'lit':'')+'" d="M'+x+' '+y+'H'+(x+392)+'"/>');
-  if(r<3)lines.push('<path class="'+(r<rack.rank?'lit':'')+'" d="M'+x+' '+y+'L'+(106-x)+' '+(y+100)+'"/>')
+  const y=r*100-50,x=r===2?60:74;
+  lines.push('<path class="'+(r<=rack.rank?'lit':'')+'" d="M'+x+' '+y+'H'+(x+360)+'"/>');
+  if(r<3)lines.push('<path class="'+(r<rack.rank?'lit':'')+'" d="M'+x+' '+y+'L'+(134-x)+' '+(y+100)+'"/>')
  }
  board.innerHTML=lines.join('')+'</svg>';
- for(let r=1;r<=3;r++)for(let i=-1;i<4;i++){
+ for(let r=1;r<=3;r++)for(let i=-1;i<keys.length;i++){
   const gate=i===-1,key=keys[i],owns=gate?r<=rack.rank:partOwned(k,key,r);
   const locked=gate?r>rack.rank+1:r>rack.rank,price=(gate?rankCosts:prices)[r-1];
   const selected=r===rank&&trackIndex===i;
   const b=document.createElement('button');
   b.className='plate '+(gate?'rankGate':'node')+(owns?' done':locked?' shut':'')+(selected?' chosen':'');
   b.dataset.rank=r;b.dataset.step=gate?'rank':key;
-  b.style.left=((r===2?48:58)+(i+1)*98)/5+'%';
+  b.style.left=((r===2?60:74)+(i+1)*120)/5+'%';
   b.style.top=(r-.5)*100/3+'%';
-  const label=gate?'Rütbe '+rankName[r]:partNames[k][i]+' '+rankName[r]+' · '+statLabels[key];
+  const label=gate?'Rütbe '+rankName[r]:partNames[k][i]+' '+rankName[r]+' · '+partBonuses(k,key).map(id=>statLabels[id]).join(' + ');
   const cost=owns?'✓':locked?padlock:price+icon('akce');
-  b.innerHTML=(gate?chevrons(r):partImage(k,i,r))+'<b>'+(gate&&(!owns&&!locked)?'':gate?rankName[r]+' ':'')+cost+'</b>';
+  b.innerHTML=(gate?emblem(k,false,r):partImage(k,i,r))+'<b>'+cost+'</b>';
   b.title=label;b.setAttribute('aria-pressed',selected);
   b.setAttribute('aria-label',label+(owns?' · Açık':locked?' · Kilitli':' · '+price+' Akçe'));
   b.onclick=()=>{trackIndex=i;rankIndex=r-1;effect('pin');renderBranches()};
@@ -84,8 +79,11 @@ function renderBranches(){
  }else{
   modules[trackIndex]|=1<<rankIndex;
   label=partNames[k][trackIndex];
-  value='<span>'+statLabels[key]+'</span>'+statValue(before,key);
-  if(!owned)value+=' <em>→ '+statValue(stats(tower,base.concat(key),true),key)+'</em>'
+  const traits=partBonuses(k,key),after=stats(tower,base.concat(traits),true);
+  value=traits.map(id=>{
+   const title=traits.length>1?icon(id):'<span>'+statLabels[id]+'</span>';
+   return title+statValue(before,id)+(owned?'':' <em>→ '+statValue(after,id)+'</em>')
+  }).join('<br>')
  }
  const message=owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
  $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank,modules)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';

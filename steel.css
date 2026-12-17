@@ -190,13 +190,15 @@
  --tag:clamp(17px,4.6cqh,38px);padding:3px 0 var(--tag);isolation:isolate;color:#c6c5bd;
  box-shadow:inset 0 0 0 2px #191715,inset 0 0 0 3px #928b81,inset 0 0 0 5px #675f56,inset 0 0 0 6px #302d28,0 2px 4px #100f0d88
 }
-#branches .component,#branches .stripes{width:82%;height:100%;position:absolute;inset:4px 9% auto;max-height:calc(100% - var(--tag) - 5px);object-fit:contain;filter:drop-shadow(0 1px 1px #100e0d88)}
+#branches .component,#branches .rankGate .emblem{margin:0;width:82%;height:100%;position:absolute;inset:4px 9% auto;max-height:calc(100% - var(--tag) - 5px);object-fit:contain;filter:drop-shadow(0 1px 1px #100e0d88)}
 #playArea #branches button b{position:absolute;bottom:0;width:100%;border-radius:4px 4px var(--corner) var(--corner);height:var(--tag);background:#675f57;border:2px solid #171514;box-shadow:inset 0 1px #ffffff24;color:white;font-size:clamp(13px,2.65cqh,22px);display:flex;align-items:center;justify-content:center;gap:2px;line-height:1}
 #playArea #branches button .ico{width:.9em;height:.9em}
 #playArea #branches .rankGate{width:min(9.6cqw,18cqh);background:linear-gradient(#565759,#30373b)}
 #playArea #branches .done b{background:#485f45}
 #playArea #branches .shut{background:#302c29}
-#branches .shut :is(.component,.stripes){opacity:.55;filter:saturate(.52)}
+#branches .shut .component{opacity:.55;filter:saturate(.52)}
+#branches .rankGate.shut .emblem{opacity:.8;filter:saturate(.72)}
+#branches .component{transform:scale(.82)}
 #playArea #branches .shut b{background:#37332f;color:#b6b0a8}
 #playArea #branches .chosen{background:#726d62;outline:2px solid #c7dcea;outline-offset:1px}
 #playArea #branches .chosen b{background:#2c5e7b;color:white}

@@ -534,7 +534,7 @@ function panel(){
   if(closedPad(p)){effect('deny');return receipt('Lav soğuyunca kurabilirsin',1550,icon('dps')+icon('slot')+icon('no'))}
   if(!pads.includes(p))pads.push(p);
   coins-=cost;nightMask=null;
-  Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:0});
+  Object.assign(p,{type:i,level:1,spent:cost,delay:0,angle:initialAim(p)});
   pulse(p.x,p.y,types[i][1],'',50);effect('build',p.x);
   selected=null;choice=-1
  }
@@ -799,7 +799,7 @@ function paintShot(s){
  const u=Math.min(1,s.age/s.duration),dx=e.x-s.fromX,dy=e.y-s.fromY;
  const d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
  const size=.76*(level===1?.84:level===2?.98:1.11);
- const start=Math.min(d,-towerTip(k,level-1)*size);
+ const start=Math.min(d,-towerTip(k,level-1,towerKit(k,level).modules[2])*size);
  const gap=(8+level)*size;
  const travel=start+(d-start)*u,bend=side*(gap*(1-u)+22*Math.sin(Math.PI*u));
  const lift=k===2?Math.sin(Math.PI*u)*Math.min(52,d*.34):0;
@@ -1841,8 +1841,49 @@ const shellTones=[
  ['#de382b','#df4434','#e24e38'],['#7651ba','#8057bf','#895fc4']
 ];
 const firing=new WeakMap();
-function towerTip(k,tier){
- return [-31-2*tier,tier?-24-2*tier:-23,-26-3*tier,-24-3*tier][k]
+// Leave space for a fully extended barrel on the top row.
+function initialAim(p){
+ return p.y<44?(p.x<480?1:-1)*Math.PI*.72:0
+}
+function moduleRank(mask){
+ return mask>=4?3:mask>=2?2:mask?1:0
+}
+function moduleCount(mask){
+ return (mask&1)+((mask>>1)&1)+((mask>>2)&1)
+}
+function towerTip(k,tier,mask=0){
+ // The last column extends the actual barrel. Extra stages lengthen the same part.
+ const extra=mask?3+2*moduleRank(mask)+moduleCount(mask):0;
+ return [-31-2*tier,tier?-24-2*tier:-23,-26-3*tier,-24-3*tier][k]-extra
+}
+function muzzlePart(k,rank,tier=rank-1){
+ const ink='#122131',light='#bfd0d8',steel='#6b8193';
+ if(k===0){
+  const h=7+rank*2;
+  rect(-5,0,10,h,ink);rect(-3,2,6,h-4,steel);
+  rect(-4,h-2,8,1.5,light);
+  rect(-3,2,2,h-4,light);
+  for(let i=0;i<rank;i++)rect(-.5,3+3*i,3.5,1.6,ink);
+  rect(-3,h,6,2,steel)
+ }else if(k===1){
+  for(const x of [-7-tier,7+tier]){
+   rect(x-5,0,10,10+rank,ink);
+   rect(x-3,2,6,6+rank,'#62bad4');rect(x-3,2,2,6+rank,'#c7f6ff');
+   for(let i=0;i<rank;i++)rect(x-4,5+3*i,8,1.6,'#254a63')
+  }
+ }else if(k===2){
+  const w=12+tier;
+  outlined(steel,-w,2,3-w,0,w-3,0,w,2,w,11,-w,11);
+  rect(2-w,1,2*w-4,4,ink);rect(2-w,6,2*w-4,1.8,light);
+  for(let i=0;i<rank;i++)rect(4*i-2*rank,8,2,3,ink)
+ }else{
+  for(const x of [-9-tier,9+tier]){
+   const h=13+rank*2;
+   rect(x-6,0,12,h,ink);rect(x-4,1,8,h-3,'#676080');
+   rect(x-3,2,2,h-5,light);
+   for(let i=0;i<rank;i++)rect(x,3+4*i,4,2,'#cbabe7')
+  }
+ }
 }
 function prismRocket(tier){
  const ink='#111d31',fin=['#a57cda','#b68ade','#c88ee1'][tier];
@@ -1857,11 +1898,10 @@ function prismRocket(tier){
  if(tier)rect(-4,-4,8,2,ink);
  if(tier===2)rect(-2,-1,4,3,'#65389d')
 }
-function drawDischarge(k,level,age,side){
+function drawDischarge(k,level,age,side,tip){
  const life=[.055,.16,.14,.085][k],u=age/life;
  if(u>=1)return;
  const tier=level-1,gap=[0,7+tier,0,9+tier][k];
- const tip=towerTip(k,tier);
  const hue=['#ffbf39','#80efff','#ff6327','#da8aff'][k];
  c.save();c.globalAlpha*=1-u*u;
  for(const x of k===3?[side*gap]:gap?[-gap,gap]:[0]){
@@ -1881,15 +1921,14 @@ function drawDischarge(k,level,age,side){
  }
  c.restore()
 }
-function towerShell(k,level,col,metal){
+function towerShell(k,level,metal,tip,extension){
  const tier=level-1,dark='#122131',tone=shellTones[k][tier];
  const half=shells[k][tier],shape=[...half];
  for(let i=half.length-2;i>=0;i-=2)if(half[i])shape.push(-half[i],half[i+1]);
- const tip=towerTip(k,tier);
  if(k===0){
   rect(-4,tip,8,-tip,dark);
   rect(-1.7,tip+2,3.4,-tip-2,'#95b5c9');
-  rect(-5,tip,10,6,dark);rect(-3,tip+2,6,2,metal);
+  if(!extension){rect(-5,tip,10,6,dark);rect(-3,tip+2,6,2,metal)}
   const w=6+tier,y=tip+15-tier*2;
   rect(-w,y,w*2,-y,dark);rect(2-w,y+2,2*w-4,-y-2,'#49657a');
   for(let i=0;i<tier;i++)rect(2-w,y+3+i*4,2*w-4,2,metal)
@@ -1898,16 +1937,18 @@ function towerShell(k,level,col,metal){
   rect(-w,tip,2*w,-tip,dark);
   rect(3-w,tip+4,2*w-6,-tip-4,'#53657b');
   rect(3-w,tip+4,4,-tip-4,'#8297a5');
-  rect(-w-2,tip,2*w+4,10,dark);
-  rect(-w,tip+2,2*w,5,metal);
-  rect(3-w,tip+1,2*w-6,4,'#202736');
+  if(!extension){
+   rect(-w-2,tip,2*w+4,10,dark);
+   rect(-w,tip+2,2*w,5,metal);
+   rect(3-w,tip+1,2*w-6,4,'#202736')
+  }
   if(tier)rect(-w,tip+11,2*w,3,dark);
   if(tier===2)rect(3-w,tip+15,2*w-6,2,'#ffa379')
  }else if(k===1){
   for(const x of [-7-tier,7+tier]){
    rect(x-6,tip,12,-tip+2,dark);
    rect(x-3,tip+3,6,-tip-3,['#7193a8','#54819c','#386888'][tier]);
-   if(tier)rect(x-3,tip+3,6,level+1,metal)
+   if(tier&&!extension)rect(x-3,tip+3,6,level+1,metal)
   }
  }
  c.lineJoin='round';
@@ -1926,6 +1967,9 @@ function towerShell(k,level,col,metal){
   }
  }
  c.restore();
+ if(extension){
+  c.save();c.translate(0,tip+(k===3?27:0));muzzlePart(k,moduleRank(extension),tier);c.restore()
+ }
  if(k===3){
   for(const side of [-1,1]){
    c.save();c.translate(side*(9+tier),tip+18);prismRocket(tier);c.restore()
@@ -1967,20 +2011,20 @@ function towerCore(k,level,color){
 }
 // A single component drawing is shared by its research tile and the rotating turret.
 const partNames=[
- ['Namlu freni','Refleks nişangâh','Şarjör','Soğutucu'],
- ['Buz çatalı','Kristal mercek','Enerji hücresi','Kriyo tüpü'],
- ['Çelik bilezik','Top dürbünü','Yükleyici','Şarapnel kapsülü'],
- ['Kanatçık','Güdüm radarı','Besleme kızağı','İtici']
+ ['Refleks nişangâh','Şarjör','Soğutmalı namlu'],
+ ['Kristal mercek','Enerji hücresi','Çift buz namlusu'],
+ ['Top dürbünü','Yükleyici','Şarapnel namlusu'],
+ ['Güdüm radarı','Besleme ünitesi','Füze kızağı']
 ];
 const kits=new Map();
 function towerKit(k,level){
  const rack=racks[k],row=weaponPicks[k],id=3*k+level;
  const cached=kits.get(id);
  if(cached&&cached.row===row&&cached.rack===rack)return cached;
- const keys=Object.keys(statSteps[k]),modules=[0,0,0,0];
+ const modules=[0,0,0];
  row.forEach((token,i)=>{
   const rank=slotRank(k,i);
-  if(rank<=level)modules[keys.indexOf(statKey(k,token,i,false))]|=1<<(rank-1)
+  if(rank<=level)modules[researchKeys.indexOf(researchKey(k,statKey(k,token,i,false)))]|=1<<(rank-1)
  });
  const kit={row,rack,modules,bonuses:partsFor(k,level)};
  kits.set(id,kit);return kit
@@ -1990,32 +2034,6 @@ function drawModule(k,index,rank){
  const n=rank-1;
  c.save();c.lineJoin='round';c.lineCap='round';
  if(index===0){
-  if(k===0){
-   const w=7+n;rect(-w,-6,2*w,12,ink);rect(2-w,-4,2*w-4,8,steel);
-   rect(2-w,-4,3,8,edge);
-   for(let j=0;j<rank;j++)rect(-3+n-j*2,-3+3*j,7,1.7,ink)
-  }else if(k===1){
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1);
-    outlined('#528aa6',3,5,4,-4,9,-10-n,12,1,9,7);
-    poly(accent,6,1,9,-7,10,0,8,4);c.restore()
-   }
-   rect(-5,3,10,4,ink);
-   if(n)poly(accent,-2,3,0,-2-3*n,2,3)
-  }else if(k===2){
-   const w=14+n;
-   outlined(steel,-w,-3,3-w,-7,w-3,-7,w,-3,w,6,-w,6);
-   rect(3-w,-4,2*w-6,5,ink);rect(3-w,2,2*w-6,2,edge);
-   for(const side of [-1,1])rect(side*(w-2)-1,-2,2,5,accent);
-   if(n)for(let j=0;j<n;j++)rect(-5+7*j,-4,3,5,steel)
-  }else{
-   for(const side of [-1,1]){
-    c.save();c.scale(side,1);
-    outlined(accent,6,-7-n,15,1,17,8,6,5);rect(8,-1,3,5,edge);
-    if(n)poly('#684992',11,-1,14,2,14,4+n,11,4);c.restore()
-   }
-  }
- }else if(index===1){
   if(k===3){
    oval(0,0,9,9,ink);oval(0,0,6.6,6.6,'#485574');
    poly(accent,0,0,0,-6,4,-5,6,0);oval(-3,2,1.7,1.7,edge)
@@ -2033,7 +2051,7 @@ function drawModule(k,index,rank){
    rect(-10,-3,3,6,ink);rect(7,-3,3,6,ink);
    if(n===2){line(-4,-2,4,-2,edge,1.5);line(0,-6,0,2,edge,1.5)}
   }
- }else if(index===2){
+ }else if(index===1){
   const w=10+n;
   outlined('#445768',-w,-5,w,-5,w,4,w-3,7,3-w,7,-w,4);
   for(let j=0;j<rank+2;j++){
@@ -2045,36 +2063,22 @@ function drawModule(k,index,rank){
     rect(x-1.4,-3,2.8,7,accent);rect(x-1.4,-3,2.8,2,edge)
    }
   }
- }else if(k===0){
-  rect(-7,-8,14,16,ink);
-  for(let j=0;j<3+n;j++)rect(-5,-6+j*(10/(2+n)),10,1.8,j===0?edge:steel)
- }else if(k===1){
-  outlined('#4d8caa',-6,-6,-3,-10,3,-10,6,-6,6,7,3,10,-3,10,-6,7);
-  rect(-3,-5,6,10,accent);rect(-3,-4,2,6,edge);
-  for(let j=0;j<n;j++)rect(-5,-3+5*j,10,2,ink)
- }else if(k===2){
-  oval(0,0,9,9,ink);oval(0,0,6.6,6.6,'#c87948');
-  for(let i=0;i<3+n;i++){
-   const a=i*2*Math.PI/(3+n);oval(3.7*Math.cos(a),3.7*Math.sin(a),1.6,1.6,'#f4d599')
-  }
  }else{
-  outlined(steel,-4,-9,4,-9,6,1,3,3,7,9,-7,9,-3,3,-6,1);
-  rect(-5,-4,10,4,accent);rect(-4,6,8,3,ink);
-  for(let j=0;j<n;j++)rect(-4,-8+3*j,8,1.7,edge)
+  c.translate(0,-[7,6,5,9][k]);muzzlePart(k,rank)
  }
  c.restore()
 }
 function drawKit(k,level,modules){
- const side=18+(level-1)*2;
- for(let i=0;i<4;i++){
+ // Keep optics and feeds against the shell, leaving its silhouette and core clear.
+ for(let i=0;i<2;i++){
   const mask=modules[i];if(!mask)continue;
-  const rank=mask>=4?3:mask>=2?2:1;
+  const rank=moduleRank(mask);
   c.save();
-  if(i===0)c.translate(0,k===3?-6:towerTip(k,level-1)+5);
-  else if(i===2)c.translate(0,k===3?21:18);
-  else c.translate(i===1?-side:side,i===1?-2:5);
+  if(i===0)c.translate(-11-2*level,2);
+  else c.translate(0,k===3?17:14);
+  const scale=(i===0?.49:.56)+(moduleCount(mask)-1)*.04;
+  c.scale(scale,scale);
   drawModule(k,i,rank);
-  if(mask&(mask-1))for(let j=0;j<3;j++)if(mask&(1<<j))rect(-4+3*j,3,2,2,'#ffe0a0');
   c.restore()
  }
 }
@@ -2084,7 +2088,7 @@ function partImage(k,index,rank){
   const old=c,canvas=document.createElement('canvas');
   canvas.width=120;canvas.height=88;c=canvas.getContext('2d');
   try{
-   c.translate(60,44);const scale=index===0?[4.7,3.5,3.2,3][k]:index===2?4:3.6;
+   c.translate(60,44);const scale=index===1?4:index===2?[5.5,3.6,3.4,3][k]:3.6;
    c.scale(scale,scale);drawModule(k,index,rank);
    emblems.set(key,canvas.toDataURL())
   }finally{c=old}
@@ -2133,10 +2137,11 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,
    if(k===3)c.rotate(shot.side*kick*.018)
   }
  }
- towerShell(k,level,color,metal);
+ const tip=towerTip(k,level-1,modules[2]);
+ towerShell(k,level,metal,tip,modules[2]);
  if(level>1)towerCore(k,level,color);
  drawKit(k,level,modules);
- if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side);
+ if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side,tip);
  c.restore();
  c.restore()
 }
@@ -2146,10 +2151,11 @@ function emblem(k,isUnit=false,level=1,modules=null){
  if(!isUnit)modules??=towerKit(k,level).modules;
  const key=isUnit?'unit'+k:'tower'+level+'-'+k+'-'+modules.join('');
  if(!emblems.has(key)){
-  const old=c,icon=document.createElement('canvas');icon.width=icon.height=112;
-  c=icon.getContext('2d');c.translate(56,56);
+  const old=c,icon=document.createElement('canvas');icon.width=icon.height=isUnit?112:224;
+  c=icon.getContext('2d');
+  if(isUnit)c.translate(56,56);else c.translate(112,[114,120,130][level-1]);
   if(isUnit){const zoom=boss(k)?1.75:infantry(k)?2.47:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
-  else{const scale=level===1?1.54:1.28;c.scale(scale,scale);paintTower(k,level,0,0,0,false,false,modules)}
+  else{const scale=[3,2.72,2.42][level-1];c.scale(scale,scale);paintTower(k,level,0,0,0,false,false,modules)}
   c=old;emblems.set(key,icon.toDataURL())
  }
  return '<img class="gem emblem" alt="" src="'+emblems.get(key)+'">'
@@ -2162,7 +2168,7 @@ function towerPreview(p){
  for(let i=1;i<=3;i++){
   const x=84*i-42;
   if(i===p.level)rect(x-40,2,80,106,'#344452');
-  c.save();c.translate(x,42);c.scale(.84,.84);
+  c.save();c.translate(x,47);c.scale(.84,.84);
   const locked=i>Math.max(p.level,racks[p.type].rank);
   if(locked)c.globalAlpha=.32;
   paintTower(p.type,i,0,0,0,i===p.level);c.restore();

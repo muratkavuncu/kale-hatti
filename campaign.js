@@ -393,13 +393,34 @@ let akce=0,invested=[0,0,0,0];
 const newRack=()=>({rank:1,floor:1,slots:[],free:0});
 let racks=weaponTrees.map(newRack);
 let weaponPicks=weaponTrees.map(()=>[]);
-const slotRank=(k,i)=>racks[k].slots[i]||statCount(k,weaponPicks[k].slice(0,i+1),statKey(k,weaponPicks[k][i],i,false),false);
+// Family research has three parts. In-battle stat points remain independent.
+const researchKeys=['radius','rate','power'];
+const specialKey=k=>['burst','chill','blast','flight'][k];
+const researchKey=(k,key)=>key===specialKey(k)?'power':key;
+const partBonuses=(k,key)=>key==='power'?['power',specialKey(k)]:[key];
+const rawRank=(k,row,i)=>statCount(k,row.slice(0,i+1),statKey(k,row[i],i,false),false);
+const slotRank=(k,i)=>racks[k].slots[i]||rawRank(k,weaponPicks[k],i);
 function partOwned(k,key,rank){
- return weaponPicks[k].some((token,i)=>statKey(k,token,i,false)===key&&slotRank(k,i)===rank)
+ return weaponPicks[k].some((token,i)=>researchKey(k,statKey(k,token,i,false))===key&&slotRank(k,i)===rank)
 }
-// Zero denotes an older bonus which continues to apply to every rank.
+function researchCount(k,key){
+ return [1,2,3].filter(rank=>partOwned(k,key,rank)).length
+}
+// Preserve legacy numeric bonus values and their order. Each barrel supplies both
+// effects once, even when an older save contains two purchases for this rank.
 function partsFor(k,rank){
- return weaponPicks[k].filter((_,i)=>(racks[k].slots[i]||0)<=rank)
+ const row=weaponPicks[k],list=[],barrels=[0,0,0,0];
+ row.forEach((token,i)=>{
+  if(racks[k].slots[i]>rank)return;
+  list.push(token);
+  const key=statKey(k,token,i,false);
+  if(key==='power'||key===specialKey(k))barrels[slotRank(k,i)]|=key==='power'?1:2
+ });
+ for(const pair of barrels){
+  if(pair===1)list.push(specialKey(k));
+  if(pair===2)list.push('power')
+ }
+ return list
 }
 function nextPart(k,key){
  for(let rank=1;rank<=racks[k].rank;rank++)if(!partOwned(k,key,rank))return rank;
@@ -415,7 +436,7 @@ function buyWeaponStep(k,rank,key=null){
  if(!rack||![1,2,3].includes(rank))return false;
  if(key===null){
   if(rank!==rack.rank+1)return false
- }else if(!Object.hasOwn(statSteps[k],key)||rank>rack.rank||partOwned(k,key,rank))return false;
+ }else if(!researchKeys.includes(key)||rank>rack.rank||partOwned(k,key,rank))return false;
  const cost=(key===null?rankCosts:prices)[rank-1];
  if(akce<cost)return false;
  const updated=key===null?{...rack,rank}:{...rack,slots:rack.slots.concat(rank)};
@@ -428,6 +449,17 @@ function refundWeapon(k){
  const reset={...r,rank:r.floor,slots:r.slots.slice(0,r.free)};
  return commitArmory(akce+invested[k],weaponPicks.map((p,i)=>i===k?p.slice(0,r.free):p),
   invested.map((v,i)=>i===k?0:v),racks.map((v,i)=>i===k?reset:v))
+}
+function rackTotal(k,row,rack){
+ const used=new Set();
+ let total=rankCosts.slice(rack.floor,rack.rank).reduce((a,b)=>a+b,0);
+ row.forEach((token,i)=>{
+  const rank=rack.slots[i]||rawRank(k,row,i);
+  const part=researchKey(k,statKey(k,token,i,false))+rank;
+  if(i>=rack.free&&!used.has(part))total+=prices[rank-1];
+  used.add(part)
+ });
+ return total
 }
 function restoreRack(k,row,data){
  const saved=data?.gear?.[k],spent=data?.spent?.[k];
@@ -445,8 +477,8 @@ function restoreRack(k,row,data){
    if(i>=saved.free)paid+=prices[rank-1];
    return true
   });
-  if(valid&&spent===paid){
-   invested[k]=paid;
+  if(valid&&(spent===paid||spent===rackTotal(k,row,saved))){
+   invested[k]=spent;
    return saved
   }
  }
@@ -470,15 +502,20 @@ function loadWeaponPicks(){
  const cap=data?12:legacyCapacity(starsTotal());
  const rows=weaponTrees.map((_,k)=>validPicks(k,data?data.picks[k]:Array.isArray(saved)&&saved[k],cap));
  racks=rows.map((row,k)=>restoreRack(k,row,data));
+ // Credit a duplicate legacy purchase once. The next save stores the new net cost.
+ rows.forEach((row,k)=>{
+  const total=rackTotal(k,row,racks[k]);
+  if(total<invested[k]){akce+=invested[k]-total;invested[k]=total}
+ });
  return rows
 }
 function syncWeaponCard(k){
  const b=$('weaponList').children[k],name=types[k][0],color=towerLights[k];
- const picks=weaponPicks[k];
+ const counts=researchKeys.map(key=>researchCount(k,key));
  b.style.setProperty?.('--tone',color);
- const paths=Object.keys(statSteps[k]).map(key=>'<i style="--fill:'+statCount(k,picks,key,false)*100/3+'%"></i>').join('');
+ const paths=counts.map(count=>'<i style="--fill:'+count*100/3+'%"></i>').join('');
  b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+paths+'</span>';
- b.setAttribute('aria-label',name+' gelişimi · '+picks.length+'/12')
+ b.setAttribute('aria-label',name+' gelişimi · '+counts.reduce((sum,n)=>sum+n,0)+'/9')
 }
 function armoryHeading(){
  $('shelfTitle').innerHTML=icon('up')+'Silahlar <b>'+icon('akce')+akce+' Akçe</b>'
@@ -510,9 +547,10 @@ function statPanel(k,pad=null){
  const box=$(battle?'branchRows':'weaponRows'),points=$(battle?'treePoints':'weaponStars');
  const reset=$(battle?'treeReset':'weaponReset');
  const preview=list=>battle?stats({...pad,picks:list}):stats({type:k,level:1},list,true);
- const current=preview(picks);
+ const current=preview(battle?picks:partsFor(k,3));
  const root=$(battle?'branchRoot':'weaponRoot');
- const keys=Object.keys(statSteps[k]);
+ const keys=battle?Object.keys(statSteps[k]):researchKeys;
+ const countFor=key=>battle?statCount(k,picks,key,true):researchCount(k,key);
  $(battle?'towerTree':'weaponTree').style.setProperty?.('--tone',towerLights[k]);
  // Each path ends at the centre of a row. No branch depends on another.
  const paths=[],lit=[];
@@ -520,7 +558,7 @@ function statPanel(k,pad=null){
   const y=(i+.5)*100/keys.length;
   const path='M45 50H76V'+y+'H100';
   // Draw powered lines last so a shared section always stays lit.
-  (statCount(k,picks,key,battle)?lit:paths).push(path)
+  (countFor(key)?lit:paths).push(path)
  });
  root.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+paths.join('')+'"/><path class="lit" d="'+lit.join('')+'"/></svg><span>'+emblem(k,false,pad?.level||1)+'</span>';
  function apply(list,key){
@@ -546,8 +584,8 @@ function statPanel(k,pad=null){
  reset.onclick=()=>{if(!reset.disabled)apply([])};
  box.replaceChildren();
  for(const key of keys){
-  const count=statCount(k,picks,key,battle),max=count===3;
-  const row=document.createElement('button'),next=picks.concat(key);
+  const count=countFor(key),max=count===3;
+  const row=document.createElement('button'),next=battle?picks.concat(key):partsFor(k,3).concat(partBonuses(k,key));
   const after=max?'':statValue(preview(next),key);
   const price=battle?1:prices[nextPart(k,key)-1],available=!max&&Number.isFinite(price)&&left>=price;
   const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&available?'available':'')+'"></i>').join('');
