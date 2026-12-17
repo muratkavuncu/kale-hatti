@@ -119,7 +119,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -240,7 +240,7 @@ function restore(){
    delete e.burnTicks;delete e.burnPower;delete e.burnDelay
   }
   loadResources(r.resources,r.paid,r.siteVersion);
-  const focus=r.siteVersion===2?r.focus:pads.find(p=>p.type>=0&&p.mine!=null)?.mine;
+  const focus=r.siteVersion>=2?r.focus:pads.find(p=>p.type>=0&&p.mine!=null)?.mine;
   if(r.resources?.length!==3&&valid(focus,resources.length-1)&&canTargetChest(resources[focus]))resources[focus].focus=true;
   for(const p of pads){
    delete p.mine;
@@ -419,7 +419,7 @@ function start(classic=false){
  if(!maps[+$('map').value]||+$('map').value>limit)$('map').value=limit;
  nightMask=null;
  guideTarget=null;hinted=new Set();$('spell').classList?.remove('lesson');
- lastStats=null;tracks=[];remains.length=0;sparks=[];demo=false;prepare(+$('map').value,classic);waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
+ lastStats=null;tracks=[];remains.length=contacts.length=0;sparks=[];demo=false;prepare(+$('map').value,classic);waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
  enemies=[];shots=[];queue=[];gates=[];markedCell=selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
@@ -840,11 +840,101 @@ function bossAction(e){
  }
  e.nextCast=e.age+5
 }
+// A reaction belongs to the sprite only. Path, targeting and saved positions never move.
+const reactions=new WeakMap(),contacts=[];
+const unitRadii=[20,23,22,21,20,23,22,23,29,29,29,21,19,22,24];
+function impactAt(s,e,origin){
+ const direct=e===origin,k=s.kind,blocked=e.shield>0;
+ if(direct){
+  if(k)effect(['','iceHit','ember','burst'][k],e.x);
+  if(!k||blocked)effect(blocked?'deflect':['dust','casing','plate','casing','plate'][classByUnit[e.k]],e.x)
+ }
+ if(reduced)return;
+ const a=direct?projectilePose(s,1).angle:Math.atan2(e.y-origin.y,e.x-origin.x);
+ const dx=Math.cos(a),dy=Math.sin(a);
+ const force=(blocked?1.4:[2.8,2.1,5.4,4.4][k])*(boss(e.k)?.42:infantry(e.k)?1:.72)*(direct?1:.6);
+ const previous=reactions.get(e);
+ const before=previous&&time-previous.at<.14?Math.max(previous.before,e.h):e.h;
+ reactions.set(e,{at:time,dx:dx*force,dy:dy*force,before,blocked,a});
+ // One explosion per shell. Secondary targets react to its pressure front.
+ if(!direct)return;
+ const setback=blocked?unitRadii[e.k]+3:k===2?0:9;
+ const bias=k===0?((s.round||0)-1)*4:0;
+ const x=e.x-dx*setback-dy*bias,y=e.y-dy*setback+dx*bias;
+ if(contacts.length>=40)contacts.shift();
+ contacts.push({x,y,a,k,at:time,blocked,soft:infantry(e.k),seed:(x*.17+y*.07+time*19)%6.28,
+  size:1+.075*((s.level||1)-1),radius:s.blast??blastRadius,life:[.16,.29,.43,.26][k]})
+}
+function drawPressure(){
+ for(const f of contacts){
+  if(f.k!==2)continue;
+  const u=(time-f.at)/.31;
+  if(u<0||u>=1)continue;
+  const r=f.radius*(1-(1-u)**3);
+  c.save();c.globalAlpha=.7*(1-u);
+  oval(f.x,f.y,r,r,'#bd683745');
+  ring(f.x,f.y,r,'#75422980',8-5*u);
+  ring(f.x,f.y,Math.max(0,r-1),'#ffdc91',3);
+  c.restore()
+ }
+}
+function drawContacts(){
+ for(const f of contacts){
+  const u=(time-f.at)/f.life;
+  if(u<0||u>=1)continue;
+  const {k,blocked,soft}=f,ice=k===1,shell=k===2,rocket=k===3;
+  const t=1-(1-u)**2,fade=1-u*u;
+  c.save();c.translate(f.x,f.y);c.scale(f.size,f.size);
+  // Low smoke drifts after the fireball. Rocket exhaust forms a much narrower wake.
+  if(shell||rocket||(!k&&soft&&!blocked)){
+   const count=shell?6:rocket?3:2;
+   for(let j=0;j<count;j++){
+    const a=f.seed+j*2.4,w=(shell?30:rocket?20:12)*t;
+    const x=Math.cos(a)*w+u*6,y=Math.sin(a)*w-u*10;
+    const r=(shell?12:rocket?7:5)*(.45+u)*(1+.22*(j%2));
+    c.globalAlpha=(shell?.68:.49)*(1-u);
+    oval(x+1,y+2,r,r*.9,k?'#493e40':'#986641');
+    oval(x-1,y-1,r*.88,r*.75,k?'#918076':'#efc68a')
+   }
+  }
+  c.rotate(f.a);
+  const bright=blocked?'#95ddff':ice?'#8defff':rocket?'#daaeff':shell?'#ff9f39':'#ffce62';
+  const edge=blocked?'#327de5':ice?'#269abb':rocket?'#9949cf':shell?'#c95021':'#b7612e';
+  const count=shell?9:ice?7:rocket?8:soft?3:5;
+  // Shards fan out from the point of contact, back toward the attacker on metal.
+  for(let j=0;j<count;j++){
+   const angle=k&&!blocked?f.seed+j*2.4+.19*Math.sin(j*4+f.seed):Math.PI+(j-(count-1)/2)*.71+Math.sin(f.seed+j)*.34;
+   const reach=(shell?58:ice?38:rocket?37:soft?18:28)*(.61+.19*(j%3));
+   const len=(ice?13:rocket?15:shell?11:12)*(1-u)+1,w=(ice?4:rocket?3:2.6)*(1-u*.7);
+   c.save();c.rotate(angle);c.translate(4+reach*t,0);c.globalAlpha=fade;
+   if(ice)c.rotate(u*(j%2?2:-2));
+   poly(edge,-len*.65,0,0,-w,len,0,0,w);
+   poly(bright,-len*.35,0,0,-w*.84,len,0,0,w*.45);
+   poly('#fffbe4',0,0,0,-w*.8,len,0);c.restore()
+  }
+  const heat=Math.max(0,1-u*1.83);
+  if(heat){
+   const r=(shell?22:rocket?16:ice?11:9)*Math.sqrt(heat);
+   c.globalAlpha=heat;
+   if(shell)for(let j=0;j<5;j++){
+    c.rotate(1.257);
+    const z=r*(.86+.23*Math.sin(f.seed+j*4));
+    oval(z*.62,0,z*.71,z*.56,edge);oval(z*.58,0,z*.56,z*.45,bright);
+    poly('#ffcb50',0,-z*.63,z*1.6,0,z*.38,z*.29)
+   }
+   if(rocket)poly(edge,-r*2,0,-r*.45,-r*.45,r*1.2,0,-r*.45,r*.45);
+   oval(0,0,r*.9,r*.86,bright);
+   poly('#fffbe1',-r*.94,0,-r*.31,-r*.31,0,-r*.87,r*.38,-r*.33,r*.87,0,r*.28,r*.21,0,r*.78,-r*.23,r*.28);
+   oval(-1,-1,r*.43,r*.46,'#fffbe1')
+  }
+  c.restore()
+ }
+}
 function hitUnit(e,damage){
  if(e.h<=0)return;
  const absorbed=Math.min(e.shield||0,damage);
  if(absorbed){e.shield-=absorbed;if(!e.shield&&e.h>damage-absorbed)effect('break',e.x)}
- e.flash=time;e.h=Math.round((e.h-damage+absorbed)*1e6)/1e6;
+ e.h=Math.round((e.h-damage+absorbed)*1e6)/1e6;
  if(e.h>0)return;
  if(e.k===10)splitBoss(e);
  leaveRemains(e);pulse(e.x,e.y,'#ffe379','+'+unitsDB[e.k][4]);
@@ -893,21 +983,18 @@ function advanceShots(dt){
    }
    continue
   }
-  if(s.kind>0)effect(['','iceHit','ember','burst'][s.kind],e.x);
   if(s.kind===1&&e.k!==7){
    e.slow=e.slowTime=s.slowTime??frostDuration;
    e.slowFactor=s.chill??frostSpeed
   }
   const area=s.blast??blastRadius;
-  if(s.kind===2)pulse(e.x,e.y,'#ff8538','',area);
-  if(s.kind===3)pulse(e.x,e.y,'#df9eff','',24);
   for(const v of enemies){
    if(v.h<=0||(v!==e&&(s.kind!==2||dist(e,v)>=area)))continue;
    if(v!==e&&!classicRun&&airborne(v.k)&&!tactic(2,0))continue;
    let impact=damageAgainst(s.kind,v.k,s.damage);
    if((tactic(1,0)&&v.h===v.max)||(tactic(1,1)&&v.h<=v.max*.25))impact*=1.3;
    if(tactic(3,0)&&freeze)impact*=1.25;
-   hitUnit(v,impact)
+   impactAt(s,v,e);hitUnit(v,impact)
   }
  }
  shots=shots.filter(s=>s.age<s.duration&&s.target.h>0);return earned
@@ -920,20 +1007,24 @@ function splitRocketPose(s,u,start,gap){
  const v=1-u,ax=v*x+u*cx,ay=v*y+u*cy,bx=v*cx+u*s.target.x,by=v*cy+u*s.target.y;
  return {x:v*ax+u*bx,y:v*ay+u*by,angle:Math.atan2(by-ay,bx-ax)}
 }
-function paintShot(s){
- if(s.age<0)return;
- const {target:e,kind:k,side,level}=s;
- const u=Math.min(1,s.age/s.duration),dx=e.x-s.fromX,dy=e.y-s.fromY;
+function projectilePose(s,u){
+ const {target:e,kind:k,side=0,level=1}=s;
+ const dx=e.x-s.fromX,dy=e.y-s.fromY;
  const d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
  const size=fieldGun[level-1];
  const start=Math.min(d,-towerTip(k,level-1,towerKit(k,level).modules[2])*size);
  const gap=(8+level)*size;
  const travel=start+(d-start)*u,bend=side*(gap*(1-u)+22*Math.sin(Math.PI*u));
  const lift=k===2?Math.sin(Math.PI*u)*Math.min(52,d*.34):0;
- const {x,y,angle}=k===3&&Number.isFinite(s.heading)?splitRocketPose(s,u,start,gap):{
+ return k===3&&Number.isFinite(s.heading)?splitRocketPose(s,u,start,gap):{
   x:s.fromX+travel*dx/d-bend*dy/d,y:s.fromY+travel*dy/d+bend*dx/d,
-  angle:a+side*Math.atan2(69*Math.cos(Math.PI*u)-gap,d-start)
+  angle:a+side*Math.atan2(69*Math.cos(Math.PI*u)-gap,d-start),lift
  };
+}
+function paintShot(s){
+ if(s.age<0)return;
+ const {kind:k,level}=s,u=Math.min(1,s.age/s.duration);
+ const {x,y,angle,lift=0}=projectilePose(s,u);
  if(k===2)oval(x,y+4,10,6,'#1c142152');
  c.save();c.translate(x,y-lift);c.rotate(angle);
  c.scale(1+.09*(level-1),1+.09*(level-1));
@@ -1108,6 +1199,9 @@ function closedPad(p){
 const scoutRush=e=>e.k===4&&e.age%3<.7;
 function tick(dt){
  time+=dt;
+ for(let i=contacts.length-1;i>=0;i--){
+  if(time-contacts[i].at>=contacts[i].life)contacts.splice(i,1)
+ }
  while(remains.length&&time-remains[0].at>=remains[0].life)remains.shift();
  while(tracks.length&&time-tracks[0].at>1.3)tracks.shift();if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
  if(!active){
@@ -1751,15 +1845,16 @@ function placeResources(bank){
  let remaining=75;
  for(const r of resources){
   r.reward=r===resources.at(-1)?remaining:Math.round(r.weight*75/total);
-  remaining-=r.reward;r.h=r.max=r.reward*12
+  remaining-=r.reward;r.h=r.max=r.reward*chestStrength
  }
 }
+const chestStrength=18; // HP per gold, previously 12 (v2) and 4 (v1).
 function loadResources(health,paid,version){
  if(health?.length===3){
   // Preserve collected gold and partial damage from the old three-site layout.
   const old=[60,100,140];
   let credit=old.reduce((n,m,i)=>n+(health[i]===0?m/4:0),0);
-  let damage=3*old.reduce((n,m,i)=>n+m-(health[i]??m),0);
+  let damage=Math.round(chestStrength/4*old.reduce((n,m,i)=>n+m-(health[i]??m),0));
   for(const r of resources){
    r.paid=Math.min(r.reward,credit);credit-=r.paid
   }
@@ -1767,7 +1862,8 @@ function loadResources(health,paid,version){
   return
  }
  for(const r of resources){
-  const h=health?.[r.id]*(version===2?1:3);
+  const saved=health?.[r.id],prior=version===3?chestStrength:version===2?12:4;
+  const h=Number.isInteger(saved)?Math.round(saved*chestStrength/prior):NaN;
   if(Number.isInteger(paid?.[r.id]))r.paid=Math.min(r.reward,Math.max(0,paid[r.id]));
   if(Number.isInteger(h)&&h>=0&&h<=r.max)r.h=h
  }
@@ -2225,22 +2321,36 @@ function drawFrost(x,y,r,left,duration=frostDuration){
  c.restore()
 }
 function drawUnit(e){
- const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=[20,23,22,21,20,23,22,23,29,29,29,21,19,22,24][k];
+ const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=unitRadii[k];
  oval(x+3,y+5,infantry(k)?16:r+2,r*.85,infantry(k)?'#1d271d54':'#25162968');
  if(freeze)ring(x,y,r+3,'#affaff',5);
  if(e.shield>0)ring(x,y,r+4,'#2874e6',4);
  const rush=k===11?wheelRush(e)&&!freeze&&!(e.slow>0):
   !reduced&&scoutRush(e)&&!(e.slow>0)?Math.sin(Math.PI*(e.age%3)/.7):0;
  const phase=k===11?e.d/16:infantry(k)?e.d/76:airborne(k)?time:e.d;
- unitArt(k,x,y,Math.atan2(q.y-y,q.x-x),phase,rush);
+ const hit=reactions.get(e),age=hit?time-hit.at:Infinity;
+ const kick=age<.16?Math.sin(Math.PI*Math.sqrt(age/.16)):0;
+ unitArt(k,x+(kick?hit.dx*kick:0),y+(kick?hit.dy*kick:0),Math.atan2(q.y-y,q.x-x),phase,rush);
  if(e.slow>0&&k!==7)drawFrost(x,y,r,e.slow,e.slowTime);
- if(time-e.flash<.075)ring(x,y,r+1,'#fff6bc',3);
+ if(age<.18&&hit.blocked){
+  c.save();c.globalAlpha*=1-age/.18;
+  c.beginPath();c.arc(x,y,r+4,hit.a+Math.PI-.92,hit.a+Math.PI+.92);
+  c.strokeStyle='#cbfaff';c.lineWidth=5;c.stroke();c.restore()
+ }
+}
+function drawHealth(e){
+ const {k,x,y}=e,r=unitRadii[k];
  if(infantry(k)&&e.h>=e.max&&!(e.shield>0))return;
+ const hit=reactions.get(e),age=hit?time-hit.at:Infinity;
  const v=y-r-11;
  const health=Math.max(0,Math.min(1,e.h/e.max));
  const fill=health<=.25?'#ff7565':boss(k)?'#ffc654':health<=.5?'#edb567':'#e5e5ca';
  rect(x-r-1,v-1,r*2+2,8,'#182332');
  rect(x-r+1,v+1,r*2-2,4,'#465260');
+ if(age<.29&&hit.before>e.h){
+  const lost=Math.min(1,hit.before/e.max)-health;
+  rect(x-r+1,v+1,(r*2-2)*(health+lost*(1-age/.29)),4,'#ffb067')
+ }
  rect(x-r+1,v+1,(r*2-2)*health,4,fill);
  if(e.shield>0)rect(x-r+1,v-3,(r*2-2)*Math.min(1,e.shield/(e.max*.35)),3,'#53e8ff')
 }
@@ -2668,6 +2778,16 @@ function paintRunLighting(run){
  const sites=savedSites(run).map((p,i)=>({...p,type:types[run?.pads?.[i]?.type]?run.pads[i].type:-1}));
  c.drawImage(makeNightMask(sites),0,0)
 }
+function drawUnitLayer(opening,paint){
+ for(const e of enemies){
+  if(e.d<length-70){paint(e);continue}
+  const door=path.at(-1),a=garageAngle();
+  c.save();c.translate(door.x,door.y);c.rotate(a);
+  c.beginPath();c.rect(-1200,-1200,1172+opening*22,2400);c.clip();
+  c.rotate(-a);c.translate(-door.x,-door.y);
+  c.globalAlpha=Math.min(1,Math.max(0,(length-e.d)/18));paint(e);c.restore()
+ }
+}
 function draw(){
  c.drawImage(back,0,0,960,600);drawRemains();drawResources();
  if(nightStage(map)){
@@ -2731,16 +2851,11 @@ function draw(){
  }
  const distance=length-enemies.reduce((d,e)=>Math.max(d,e.d),-Infinity);
  const opening=reduced?0:Math.max(0,Math.min(1,(120-distance)/65));
- drawTracks();
+ drawTracks();drawPressure();
 
- for(const e of enemies){
-  if(e.d<length-70){drawUnit(e);continue}
-  const door=path.at(-1),a=garageAngle();
-  c.save();c.translate(door.x,door.y);c.rotate(a);
-  c.beginPath();c.rect(-1200,-1200,1172+opening*22,2400);c.clip();
-  c.rotate(-a);c.translate(-door.x,-door.y);
-  c.globalAlpha=Math.min(1,Math.max(0,(length-e.d)/18));drawUnit(e);c.restore()
- }
+ drawUnitLayer(opening,drawUnit);
+ drawContacts();
+ drawUnitLayer(opening,drawHealth);
  garageDoor(opening,distance<120);
  for(const s of shots)paintShot(s);
  feedback();
@@ -2770,7 +2885,7 @@ function frame(now){
  }
  // A countdown by itself only updates the button, not the canvas.
  if(needsDraw){needsDraw=false;draw()}
- const motion=combatRunning()||sparks.length||tracks.length||remains.length;
+ const motion=combatRunning()||contacts.length||sparks.length||tracks.length||remains.length;
  if(!encounter?.open&&!paused&&!over&&(motion||nextWaveIn>0))invalidate(!!motion);
  else last=null
 }
