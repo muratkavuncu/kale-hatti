@@ -47,8 +47,9 @@
 #playArea .flat.red,#playArea #launch{background:linear-gradient(#bc100e,#95110f)}
 #playArea .flat:disabled,#playArea #research:disabled{background:#4a4541;color:#dad4ce}
 #playArea .back,#playArea #titleSettings .back{position:absolute;left:var(--edge);top:1.3cqh;display:grid;place-content:center;width:calc(var(--btn)*1.55);height:var(--btn);font:900 calc(var(--btn)*.87)/.8 Arial;color:white;padding:0 0 .12em;z-index:4;cursor:pointer}
-#playArea #titleScreen .battleBackdrop{object-fit:fill;inset:0;width:100%;height:100%}
-#titleScreen h1,#titleScreen #begin svg{display:none}
+#playArea #titleScreen .battleBackdrop{object-fit:cover;object-position:50% 18%;inset:0;width:100%;height:100%}
+#titleScreen #begin svg{display:none}
+#playArea #titleScreen h1{display:block;width:min(49cqw,100cqh,940px);top:27%;left:51%;pointer-events:none}
 #playArea #titleScreen button{z-index:2;bottom:1.7cqh;top:auto;height:clamp(48px,13cqh,104px)}
 #playArea #titleScreen #otherGames{left:6cqw;max-width:23cqw;width:max(128px,14cqw);font-size:clamp(13px,2.8cqh,21px);gap:.4em;padding:0 13px;color:#c9c6c3;line-height:1}
 #titleScreen #otherGames svg{width:36%;height:auto;flex:none}
@@ -140,7 +141,7 @@
 #atlasBlue svg,#atlasBlue:after{position:absolute;inset:0;width:100%;height:100%;fill:#526da8;stroke:#a4b9dc;stroke-width:1.5}
 #atlasBlue:after{content:"";background:linear-gradient(90deg,#9cc2ff26 1px,transparent 1px),linear-gradient(#9cc2ff26 1px,transparent 1px);background-size:4.2cqh 4.2cqh;mix-blend-mode:screen}
 #home:not([data-page="0"]) :is(#atlasBlue,#treasury,#missionGo,#tab1,#tab2){display:none!important}
-#playArea #home #grid.stages{position:absolute;display:block;inset:var(--rail) 0 calc(var(--rail) + 8cqh);overflow:visible;height:auto;width:auto;pointer-events:none}
+#playArea #home #routeLayer,#playArea #home #grid.stages{position:absolute;display:block;inset:var(--rail) 0 calc(var(--rail) + 8cqh);overflow:visible;height:auto;width:auto;pointer-events:none}
 #playArea #home #grid.stages button{position:absolute;translate:-50% -50%;width:clamp(44px,min(7.65cqw,10cqh),75px);height:clamp(44px,min(8cqw,11cqh),81px);min-width:0;min-height:0;background:none;border:0;box-shadow:none;opacity:1;display:grid;place-content:center;overflow:visible;pointer-events:auto;padding:0;isolation:isolate}
 #playArea #home #grid.stages button:before{content:"";position:absolute;inset:13% 14% 17%;border:2px solid #0b1018;background:#32547d;box-shadow:inset 0 0 0 3px #96b6db,inset 0 0 0 5px #1b2336,1px 2px 4px #0008;transform:rotate(45deg);border-radius:55% 55% 6% 55%;z-index:-1}
 #playArea #home #grid.stages button.active:before{background:#427438;box-shadow:inset 0 0 0 3px #95c88a,inset 0 0 0 5px #18301b,0 0 11px #c4ffa4}
@@ -375,7 +376,7 @@
 #playArea #home #mission form button{border-radius:9px}
 #playArea #home #grid.stages button:disabled svg{display:block;position:absolute;inset:0;translate:none;margin:auto;top:-3px}
 #playArea #home #grid.stages button[data-stars="0"] b{display:none}
-#playArea #home #grid.stages button:not([data-stars="0"]) b{background:#10141f;border-radius:6px}
+#playArea #home #grid.stages button:not([data-stars="0"]) b{inset:auto 0 0;margin:auto;width:max-content;padding:1px 4px 1px 2px;background:#10141fe6;border-radius:6px;font-size:clamp(11px,2.1cqh,17px);pointer-events:none}
 #playArea #game .stats :is(#gold,#life,#wave){font-size:inherit;white-space:nowrap}
 #playArea #home #grid.stages button b{min-width:0}
 #playArea #game #field{box-shadow:0 0 0 1px #1a241e50}
@@ -408,15 +409,10 @@
 
 #playArea #game #heading .boostLabel{color:#ffda7c;white-space:nowrap}
 
-/* Campaign selection and confirmation */
+/* Campaign selection */
 #playArea .banner #firstFront{width:100%;height:max(44px,8cqh);background:linear-gradient(#716961,#463f3b)}
 #playArea .banner #drill{width:clamp(48px,12cqh,96px);display:grid;place-content:center;color:#bcb6ae;opacity:.82;background:#373130}
 #playArea .banner.drill{background:linear-gradient(115deg,#532c2de0,#794140a3,#412526c9)}
-#playArea #newCampaign[open]{width:min(420px,86cqw);padding:clamp(16px,4cqh,32px);text-align:center;margin:auto}
-#newCampaign p{margin:1em 0;line-height:1.4;text-transform:none}
-#newCampaign div{display:flex;gap:12px}
-#playArea #newCampaign button{flex:1;min-height:44px;font-size:clamp(13px,3.6cqh,20px)}
-#playArea #newCampaign .blue{background:#285f7e}
 #playArea #home[data-page="2"] #weaponList{grid-template-rows:repeat(5,minmax(44px,1fr))}
 #playArea #home[data-page="2"] #weaponList button>.gem{width:min(8cqw,12.4cqh)}
 #playArea #home #grid.shop button:disabled{opacity:.76}
@@ -438,3 +434,16 @@
 
 #playArea #readout .gem{width:min(18cqw,27cqh);max-height:26cqh;filter:drop-shadow(0 3px 2px #12151ca8)}
 #playArea #home #grid.guide .gem.emblem{object-fit:contain}
+
+#home[data-arms="off"] #weaponProgress{display:none}
+#weaponProgress:not([hidden]){position:absolute;z-index:3;left:43%;bottom:1cqh;transform:translateX(-50%);display:flex;align-items:center;gap:5px;line-height:1.2;white-space:nowrap;font-size:clamp(13px,2.85cqh,21px);padding:.8cqh 1.2cqw;color:#e5eff3;background:#322f2b;border-radius:7px;box-shadow:0 0 0 2px #121110}
+#weaponProgress .ico,#objective .ico{width:1em;height:1em;vertical-align:middle}
+
+#playArea #home:not([data-page="0"]) #routeLayer{display:none}
+#marchRoute{display:block;width:100%;height:100%;overflow:visible}
+#marchRoute path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#marchRoute .bed{stroke:#15243de0;stroke-width:clamp(5px,1.28cqh,10px)}
+#marchRoute .trail{stroke:#c0def3;stroke-width:clamp(2.5px,.65cqh,6px)}
+#marchRoute .current .trail{stroke:#adeda5;stroke-dasharray:5 5}
+#marchRoute .future .bed{stroke:#0d213e65;stroke-width:clamp(3px,.86cqh,7px)}
+#marchRoute .future .trail{stroke:#b5ceec9c;stroke-width:clamp(2px,.46cqh,4px);stroke-dasharray:2 6}

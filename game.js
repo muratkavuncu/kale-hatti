@@ -224,7 +224,7 @@ function restore(){
     !r.queue.every(k=>valid(k,unitsDB.length-1))||!r.enemies.every(e=>valid(e.k,unitsDB.length-1)&&[e.x,e.y,e.h,e.max,e.v,e.d,e.slow].every(Number.isFinite))||
     !r.pads.every((p,i)=>p.x===sites[i].x&&p.y===sites[i].y&&(p.type===-1||valid(p.type,3)&&valid(p.level,3)&&p.level>0&&[p.spent,p.delay,p.angle].every(Number.isFinite))))return;
   ({pads,coins,hp,wave,enemies,queue,timer,active,speed,freeze,cool}=r);
-  pads.forEach((p,i)=>{p.boost=!!sites[i].boost});
+  pads.forEach((p,i)=>{p.boost=!!sites[i].boost;if(map===0&&sites[i].water!==undefined)p.water=sites[i].water});
   // Old ID 3 was the retired commander. Preserve progress and in-flight targets.
   if(!r.unitVersion){
    queue=queue.map(k=>k===3?8:k);
@@ -450,7 +450,7 @@ function finish(win){
  }
  if(unlock)$('score').innerHTML+='<div class="newGun">'+emblem(map+1)+types[map+1][0]+' açıldı</div>';
  if(!win)setIcon($('next'),'retry','Tekrar oyna');
- else if(needsTraining(map+1))setIcon($('next'),'up','Silah yükseltmeleri',trainingLabel(map+1));
+ else if(needsTraining(map+1))setIcon($('next'),'up',trainingLabel(map+1)+' Akçe · Yükselt','Yükselt');
  else if(map<maps.length-1)setIcon($('next'),'play','Sonraki cephe, '+maps[map+1][0],maps[map+1][0]);
  else setIcon($('next'),'home','Ana menü');
  quietVoices('end');effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
@@ -1348,10 +1348,151 @@ function waterfront(kind,shore,curve){
  }
  return {supports,crossings}
 }
+// Orhun. A single stream meanders through the open centre of the first bend.
+// Keep all decoration independent of the random sequence used by saved build sites.
+const streamBanks=[485,480,466,459,475,438,384,369,412,436,408,410,452,508,528,540];
+function streamX(y){
+ const t=(y+90)/60,i=Math.floor(t),u=t-i;
+ const [a,b,d,e]=streamBanks.slice(i,i+4);
+ return b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
+}
+function orhunGround(curve,n){
+ const rolls=[];
+ for(let i=0;i<9;i++){
+  const row=[];
+  for(let j=0;j<13;j++)row.push([j*94-70+n(j+24,i)*62,i*100-88+n(i+2,j+14)*62]);
+  rolls.push(row)
+ }
+ rect(0,0,960,600,'#709657');
+ for(let y=0;y<8;y++)for(let x=0;x<12;x++){
+  const [a,b]=rolls[y].slice(x,x+2),[d,e]=rolls[y+1].slice(x,x+2);
+  poly(n(x,y)>.45?'#d7cb5313':'#15594a14',...a,...b,...d);
+  poly(n(x+7,y+21)>.45?'#b5d35515':'#29654715',...b,...d,...e)
+ }
+ // Low pasture tufts, small flowers and exposed patches of dry grass.
+ for(let i=0;i<410;i++){
+  const x=n(i%100,31+Math.floor(i/100))*960,y=n(i%100,51+Math.floor(i/100))*600;
+  const w=2+n(i%100,73)*3;
+  if(i%7===0){
+   oval(x,y,w*4,w*1.7,'#c4c86b28');oval(x+8,y+5,w*2,w,'#c4c86b26')
+  }else{
+   poly('#345a393f',x-w,y-2,x-1,y,x+1,y-w,x+2,y,x+w,y-2,x+2,y+2,x-2,y+2);
+   if(i%6===0){
+    oval(x-2,y-1,1.8,1.7,'#efd57eac');oval(x+3,y+2,1.4,1.5,'#fcf1bcad')
+   }
+  }
+ }
+ const stream=[];
+ for(let y=-45;y<=646;y+=4)stream.push({x:streamX(y),y});
+ c.save();c.lineCap='round';c.lineJoin='round';
+ function band(points,width,color,dy=0){
+  c.beginPath();traceRoad(points,dy);c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ for(const [w,tint,dy] of [[83,'#446d44',0],[77,'#9aa856',0],[70,'#d5b97d',0],[59,'#c3a467',0],[55,'#78c5ad',0],[45,'#4cae9f',0],[33,'#318f90',0],[18,'#267e8a',0]]){
+  band(stream,w,tint,dy)
+ }
+ for(let i=1;i<stream.length-6;i+=3){
+  const {x,y}=stream[i],side=i%2?1:-1;
+  const dx=side*(2+19*n(i,8));
+  const glint=stream.slice(i,i+3+(i%4)).map(p=>({x:p.x+dx,y:p.y}));
+  band(glint,1+i%3,'#cefff747');
+  if(i%4===1){
+   const u=x+side*33*Math.hypot(1,(stream[i+1].x-x)/4);
+   oval(u+1,y+2,5,4,'#29534880');oval(u,y,4.5,3.5,'#868a72');oval(u-1,y-1,3,2,'#d2c49d')
+  }
+ }
+ // Grass lip, cut earth and the two soft tracks of the wagon road.
+ for(const [w,tint,dy] of [[69,'#1c412c38',3],[65,'#496236',1],[61,'#625034',0],[57,'#b58454',0],[53,'#daa86f',1],[44,'#e4b77c',1],[30,'#edc88f',1],[16,'#dfb47a',1]]){
+  band(curve,w,tint,dy)
+ }
+ const pts=roadMarks(curve);
+ for(let i=1;i<pts.length-1;i++){
+  const p=pts[i],q=pts[i+1],side=i%2?1:-1;
+  c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
+  const y=side*(28+n(i,7)*6);
+  if(i%3===1){
+   oval(0,y+1,3.5,2.6,'#52442fa8');oval(-.5,y-1,3,2,'#c2af89')
+  }else if(n(i,9)>.4){
+   poly('#5c803c',-5,y,0,y-4*side,4,y,2,y+3*side);
+   line(-2,y,1,y-1,'#acc069',1.8)
+  }
+  const v=side*(9+6*n(i,5));
+  line(-3,v,2,v,'#9c60352c',1.5);
+  c.restore()
+ }
+ c.restore()
+}
+function orhunBridge(){
+ c.save();c.translate(streamX(450),450);
+ // Abutments are on dry ground. The deck is flush with the road.
+ rect(-64,-28,128,70,'#142f3199');
+ rect(-63,-34,126,68,'#3e3026');
+ for(let i=0;i<12;i++){
+  const x=i*10-60;
+  rect(x,-30,9.4,60,['#ae7649','#bf8a53','#b5804d'][i%3]);
+  rect(x,-28,2,56,'#e6b676');
+  rect(x+5,(i%3)*12-21,1,16,'#63463265')
+ }
+ for(const side of [-1,1]){
+  const y=side*32;
+  rect(-64,y-5,128,11,'#332c26');rect(-63,y-3,126,6,'#87573a');
+  rect(-63,y-3,125,2,'#f1ce92');
+  for(const x of [-58,-20,20,58]){
+   oval(x+1,y+2,7,7,'#382d26');oval(x,y,6,6,'#d1a26b');
+   oval(x,y,3.5,3.5,'#825d41');oval(x-1,y-1,2,2,'#f3c783')
+  }
+ }
+ c.restore()
+}
+// Overhead, layered sprays. A shared light direction ties the foliage to the vehicles.
+function orhunFir(x,y,r,spin){
+ c.save();c.translate(x,y);c.scale(r/25,r/25);
+ oval(5,9,23,21,'#1d342c54');oval(2,4,22,21,'#10272785');
+ for(let i=0;i<3;i++){
+  const reach=[26,20,12][i],points=[];
+  const tones=[['#24543c','#367348','#153e35'],['#397d4c','#67984c','#255b41'],['#75a04f','#aec759','#477f4c']][i];
+  for(let j=0;j<18;j++){
+   const a=spin+i*.4+j*Math.PI/9,radius=reach*(j%2?.61:(.93+.07*Math.sin(j*5+spin)));
+   points.push([Math.cos(a)*radius,Math.sin(a)*radius])
+  }
+  c.translate(-1,-1.4);
+  const flat=points.flat();
+  poly(tones[2],...flat);c.lineWidth=i===0?2.8:1.6;c.lineJoin='round';c.strokeStyle=i===0?'#18372e':'#15402e';c.stroke();
+  for(let j=0;j<18;j+=2){
+   const p=points[j],lit=p[0]+p[1]<1;
+   poly(tones[lit?1:0],0,0,...points[(j+17)%18],...p);
+   poly(tones[lit?0:2],0,0,...p,...points[j+1])
+  }
+ }
+ c.restore()
+}
+function orhunObject(o){
+ const {x,y}=o;
+ const v=Math.sin(x*.7+y)*.5+.5;
+ const nearStream=Math.abs(x-streamX(y))<39;
+ if(x===210&&y===210||x===810&&y===330){
+  // Twin carved markers beside the approach and the last turn.
+  c.save();c.translate(x,y);c.rotate(x<480?-.12:.15);
+  oval(4,7,25,20,'#13281f65');
+  armorPlate(0,3,46,38,7,'#647369','#a5ab8c');
+  armorPlate(0,-2,34,38,6,'#90988c','#d6ceb0');
+  armorPlate(0,-6,24,32,5,'#4e5c58','#b3b5a4');
+  for(const s of [-1,1]){
+   line(0,-6,s*6,-12,'#cdd4b4',2.6);
+   line(s*6,-12,s*6,-16,'#cdd4b4',2.6)
+  }
+  line(0,-6,0,2,'#cdd4b4',2.6);c.restore();return
+ }
+ if((x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90){
+  const seed=()=>v;
+  rock(x-3,y,23,seed,'pine');rock(x+15,y+10,9,seed,'pine');rock(x-10,y+17,6,seed,'pine')
+ }else orhunFir(x,y,23+3*v,v*5)
+}
 function landscape(rand,curve=roadCurve(path)){
  const [ground,edge,road,accent,kind]=scenes[map];
  const industrial=['factory','core','harbor','trench'].includes(kind);
  const n=groundNoise(rand),colors=palettes[map];
+ if(map===0){orhunGround(curve,n);return ()=>-1}
  const water=['harbor','storm','lake','marsh','ruins'].includes(kind);
 
  const ocean=kind==='storm'||kind==='harbor';
@@ -1519,6 +1660,11 @@ function habitats(rand,bank){
   objects.push({x,y,r,tree:woods&&rand()<(kind==='pine'?.83:.58)})
  }
  buildCells=free.filter(q=>!objects.some(o=>o.x===q.x&&o.y===q.y)).map(q=>({...q,water:bank(q.x,q.y)>0}));
+ if(map===0){
+  for(const q of buildCells)q.water=Math.abs(q.x-streamX(q.y))<31;
+  for(const r of resources)if(Math.abs(r.x-streamX(r.y))<35)r.shore=1;
+  objects.forEach(orhunObject);return
+ }
  let special=0;
  for(const o of objects.sort((a,b)=>a.y-b.y)){
   const {x,y,r,tree}=o;
@@ -1763,7 +1909,9 @@ function garageDoor(open,warning){
 function terrain(){
  const cacheKey=map+":"+classicRun;
  if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
- back=document.createElement('canvas');back.width=960;back.height=600;c=back.getContext('2d');
+ const scale=map===0?2:1;
+ back=document.createElement('canvas');back.width=960*scale;back.height=600*scale;c=back.getContext('2d');
+ c.scale(scale,scale);
  let seed=345+map,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const curve=roadCurve(path),bank=landscape(rand,curve);placeResources(bank);
  const marks=roadMarks(curve);
@@ -1775,6 +1923,7 @@ function terrain(){
  let p=marks[i],q=marks[i+1];c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
  poly('#fff3d333',-6,-8,-1,-8,6,0,-1,8,-6,8,1,0);c.restore()
  }
+ if(map===0)orhunBridge();
  habitats(rand,bank);
  for(const p of pads)if(p.boost)strongpoint(p);
  garageDeck();
@@ -2520,7 +2669,7 @@ function paintRunLighting(run){
  c.drawImage(makeNightMask(sites),0,0)
 }
 function draw(){
- c.drawImage(back,0,0);drawRemains();drawResources();
+ c.drawImage(back,0,0,960,600);drawRemains();drawResources();
  if(nightStage(map)){
   nightMask??=makeNightMask(pads);
   c.drawImage(nightMask,0,0)

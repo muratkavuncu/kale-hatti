@@ -21,10 +21,10 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=5282bb7957"><link rel="stylesheet" href="steel.css?v=63881abb57">
+<link rel="stylesheet" href="menu.css?v=5282bb7957"><link rel="stylesheet" href="steel.css?v=4a739e1f20">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
- <img class="battleBackdrop" src="sefer.png?v=f8e0d9850f" fetchpriority="high" alt="">
+ <img class="battleBackdrop" src="kale-acilis.png?v=693807bd43" fetchpriority="high" alt="">
  <h1><img src="logo.svg?v=5f4dac53ef" width="530" height="80" alt="Kale Hattı"></h1>
  <button id="begin" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>Başla</button>
  <button id="otherGames" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6l2-1q4-1 5 11c.2 4-2 4-4 2l-3-3H9l-3 3q-4 4-4-2Q3 4 7 5zM5 11h5M7.5 8.5v5M16 12h.1m2.3-2.4h.1"/></svg>Diğer Oyunlar</button>
@@ -63,11 +63,6 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <button class="flat" id="drill" disabled aria-label="Talim kilitli"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="9" width="16" height="13" rx="3" fill="currentColor"/><path d="M12 13v5" stroke="#332f2e" stroke-width="3"/></svg></button>
  </div>
 </div>
-<dialog id="newCampaign" class="steel" aria-labelledby="newTitle">
- <h3 id="newTitle">Yeni Oyun</h3>
- <p id="newMessage">İlerleme, Akçe ve geliştirmeler sıfırdan başlasın mı?</p>
- <div><button class="flat" id="keepCampaign" autofocus>Vazgeç</button><button class="flat blue" id="startCampaign">Başla</button></div>
-</dialog>
 <dialog id="titleSettings" class="steel" aria-labelledby="titleSettingsLabel">
  <form method="dialog"><h3 id="titleSettingsLabel">Ayarlar</h3><button class="plate back" aria-label="Kapat">←</button></form>
  <div class="mix"><button id="titleMusic"></button><input type="range" min="0" max="100" step="5" id="scoreVolume" aria-label="Müzik seviyesi">
@@ -98,7 +93,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 <button class="plate dock" id="treasury"><svg viewBox="0 0 60 46"><path fill="#e7b455" d="M7 24V16H14V11H20V6H37V12H48V23Z M14 12H39M7 17H46M24 12V17M33 17V24"/><path fill="#707b5f" d="M3 22H55V44H3ZM4 33H54"/><circle cx="48" cy="12" r="10" fill="#bd272b"/><path stroke="white" stroke-width="4" d="M48 6V18M42 12H54"/></svg><span>Hazine</span></button>
 <button class="plate" id="missionGo"></button>
 <div id="bench"><div id="benchTabs"><button class="flat" id="arms">Silahlar</button><button class="flat" id="general">Genel</button></div>
-<div id="branches"></div><div id="readout"></div></div>
+<output id="weaponProgress" hidden></output><div id="branches"></div><div id="readout"></div></div>
 
 <header><h1 id="titleBack" role="button" tabindex="0" aria-label="Başlangıç ekranı"><img src="logo.svg?v=5f4dac53ef" alt="Kale Hattı" title="Orhun’dan Dumlupınar’a" width="530" height="80"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
@@ -112,6 +107,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 <div class="brief"><div><small id="episode"></small><h2 class="placeTitle"><span id="menuName"></span> <span id="frontYear"></span></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
 </article>
 <div><nav aria-label="Karargâh"><button id="tab0"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h3v20H3zM7 3h14l-4 5 4 5H7z"/></svg>Cepheler</button><button id="tab1"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 9l10-7 10 7v5L12 7 2 14zm0 9 10-7 10 7v5l-10-7-10 7z"/></svg>Yükseltmeler</button><button id="tab2"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2Q22 3 22 12l1 2h-3l-1 6-4 2v-7H9v7l-4-2-1-6H1zM10 4v6h4V4z"/></svg>Düşmanlar</button></nav>
+<div id="routeLayer" aria-hidden="true"><svg id="marchRoute" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
 <div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
 </section>
 <dialog id="weaponTree" aria-labelledby="weaponTitle" aria-describedby="weaponTip">
@@ -146,4 +142,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=e044163cd9"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=0c56d87fa6"></script><script src="steel.js?v=674e9e97cb"></script><script src="game.js?v=68fc4f9466"></script></html>
+</div><script src="campaign.js?v=45d3570865"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=0c56d87fa6"></script><script src="steel.js?v=aeed7a8829"></script><script src="game.js?v=fbfe1c495b"></script></html>

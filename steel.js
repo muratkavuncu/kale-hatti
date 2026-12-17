@@ -1,11 +1,22 @@
 // Campaign navigation and the steel command console.
 let workshop=false,family=0,trackIndex=0,rankIndex=0,drilling=false;
 const pins=[[10,54],[19,40],[27,24],[32,49],[23,67],[15,81],[35,81],[43,54],[48,27],[55,53],[61,24],[68,49],[77,27],[86,33],[94,49],[83,63],[75,79],[64,77],[55,82],[46,87]];
+// The campaign trail shares its coordinates with the mission pins.
+const waypoints=[[12,41],[25,39],[35,27],[31,66],[16,69],[24,96],[42,74],[43,36],[56,31],[55,33],[67,27],[70,30],[82,20],[94,36],[91,62],[79,66],[69,84],[58,75],[50,92]];
+function drawCampaignRoute(){
+ const limit=lastUnlocked();
+ $('marchRoute').innerHTML=pins.slice(1).map(([x,y],i)=>{
+  const [a,b]=pins[i],[u,v]=waypoints[i];
+  const path='M'+a+' '+b+' Q'+u+' '+v+' '+x+' '+y;
+  const stage=i>=limit?'future':best(i+1)?'passed':'current';
+  return '<g class="'+stage+'"><path class="bed" d="'+path+'"/><path class="trail" d="'+path+'"/></g>'
+ }).join('')
+}
 function briefing(){
  const m=$('mission');
  $('missionTitle').textContent='Görev '+(picked+1);
  $('medals').innerHTML=[1,2,3].map(n=>'<span class="'+(best(picked)>=n?'won':'')+'">★</span>').join('');
- $('objective').textContent=needsTraining(picked)?'Silah gelişimi '+learned()+' / '+requiredSteps[picked]:'Karargâhı savun';
+ $('objective').innerHTML=needsTraining(picked)?trainingLabel(picked)+' '+icon('akce'):'Karargâhı savun';
  $('bounty').innerHTML=chip('akce','+'+rewardFor(picked,3)+' Akçe');
  if(!m.open)m.showModal()
 }
@@ -18,6 +29,7 @@ function renderCommand(){
  $('lesson').hidden=true;
  drilling=false;
  if(page===0){
+  drawCampaignRoute();
   $('missionGo').textContent=(picked+1)+' · '+maps[picked][0];
   [...$('grid').children].forEach((b,i)=>{
    b.style.left=pins[i][0]+'%';b.style.top=pins[i][1]+'%';
@@ -34,6 +46,10 @@ function renderCommand(){
 const padlock='<svg class="padlock" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 14v5" stroke="#252425" stroke-width="3"/></svg>';
 function renderBranches(){
  syncWallet(starsTotal()-starsUsed());
+ const target=lastUnlocked(),lockedMission=needsTraining(target);
+ const status=$('weaponProgress');
+ status.hidden=!lockedMission;
+ if(lockedMission)status.innerHTML='Görev '+(target+1)+' · '+trainingLabel(target)+' '+icon('akce');
  const k=family,keys=researchKeys,rack=racks[k],rank=rankIndex+1;
  const board=$('branches'),sealed=!weaponOpen(k);
  [...$('weaponList').children].forEach((b,i)=>{
@@ -93,7 +109,8 @@ function renderBranches(){
  buyButton.onclick=()=>{
   if(blocked){trackIndex=-1;rankIndex=rack.rank;renderBranches();effect('pin');return}
   if(!buyWeaponStep(k,rank,gate?null:key)){buyButton.textContent='Kaydedilemedi';effect('deny');return}
-  syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
+  syncStageOptions();syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
+  if(lockedMission&&!needsTraining(target))receipt((target+1)+'. görev açıldı')
   glint($('wallet'));glint($('readout').querySelector('.gem'),towerLights[k])
  };
 }
@@ -163,7 +180,7 @@ function setupShutters(){
    doors.hidden=true;busy=false
   }
  }
- const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#startCampaign,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
+ const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#firstFront,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
  // Replay just the original control once closed. Internal navigation stays synchronous.
  document.addEventListener('click',e=>{
   if(!e.isTrusted)return;
@@ -188,13 +205,9 @@ function setupSteel(){
  $('begin').onclick=()=>{open();choose()};
  $('campaignBack').onclick=()=>{campaign.hidden=true;back()};
  $('campaignContinue').onclick=()=>{campaign.hidden=true;$('home').hidden=false;effect('page')};
- const prompt=$('newCampaign');
- $('firstFront').onclick=()=>{effect('page');prompt.showModal()};
- $('keepCampaign').onclick=()=>prompt.close();
- dismissOnBackdrop(prompt);
- $('startCampaign').onclick=()=>{
-  if(!newCampaign()){$('newMessage').textContent='Kayıt açılamadı. Depolama alanını kontrol et.';return}
-  prompt.close();$('campaignContinue').click();$('grid').children[0].click()
+ $('firstFront').onclick=()=>{
+  if(!newCampaign()){effect('deny');receipt('Yeni kayıt açılamadı');return}
+  campaign.hidden=true;enter(0)
  };
  $('titleBack').className='plate back';
  for(const button of document.querySelectorAll('.plate.back'))button.innerHTML='<svg aria-hidden="true" viewBox="0 0 60 26"><path d="M1 13L15 1H26L18 9H57V17H18L26 25H15Z" fill="white" stroke="#151515" stroke-width="1.5"/></svg>';

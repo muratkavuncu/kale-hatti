@@ -643,15 +643,18 @@ function lastUnlocked(){
  return first<0?maps.length-1:first
 }
 // Cleared fronts and existing runs can always be replayed or resumed.
-const requiredSteps=[0,0,0,0,0,0,0,0,0,0,0,12,13,14,15,16,17,19,21,23];
-const learned=()=>weaponPicks.reduce((n,row,k)=>n+row.length+racks[k].rank-racks[k].floor,0);
+// Compare the value of purchased ranks and parts, not the number of clicks.
+// Legacy grants count at the base price. A mission never deducts Akçe.
+const requiredInvestment=[0,0,0,0,60,120,180,240,300,360,440,520,600,700,800,900,1020,1140,1300,1500];
+function weaponInvestment(){
+ return racks.reduce((sum,rack,k)=>sum+invested[k]+rack.free*prices[0],0)
+}
 function needsTraining(id){
- if(!requiredSteps[id]||best(id)||learned()>=requiredSteps[id])return false;
- const run=readRun(id);
- return !run?.pads?.length
+ if(!requiredInvestment[id]||best(id)||weaponInvestment()>=requiredInvestment[id])return false;
+ return !readRun(id)?.pads?.length
 }
 function trainingLabel(id){
- return 'Silah '+learned()+'/'+requiredSteps[id]
+ return 'Silah yatırımı '+weaponInvestment()+'/'+requiredInvestment[id]
 }
 function syncStageOptions(){
  const limit=lastUnlocked();
@@ -692,8 +695,8 @@ function syncWallet(left){
 function updateBrief(){
  const run=readRun(picked),resume=run&&(run.wave||run.pads?.some?.(p=>p.type>=0));
  const locked=needsTraining(picked);
- $('launch').textContent=locked?trainingLabel(picked):resume?'Devam':'Savun';
- $('launch').setAttribute('aria-label',locked?'Silah geliştirmeleri '+learned()+' / '+requiredSteps[picked]:$('launch').textContent);
+ $('launch').textContent=locked?'Yükselt':resume?'Devam':'Savun';
+ $('launch').setAttribute('aria-label',locked?trainingLabel(picked)+' Akçe · Yükselt':$('launch').textContent);
  const count=usesClassic(run)?10:fronts[picked].waves.length;
  const bounty=rewardFor(picked,3),money=resume?run.coins:225+20*levels[0];
  const waves=resume?run.wave+'/'+count:count;
