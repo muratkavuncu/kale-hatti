@@ -595,6 +595,9 @@ function addTactics(p,button){
  change.setAttribute('aria-label','Hedef önceliği · '+priorityNames[p.priority||0]);
 
 }
+function closeTowerPanel(){
+ choice=-1;selected=null;panel()
+}
 function panel(){
  invalidate();
  let box=$('cards'),p=selected;box.replaceChildren();box.className='';towerPreview(p);
@@ -624,7 +627,7 @@ function panel(){
  }else if(p.level<3)action('upgrade',s.cost,()=>{
  if(p.level>=racks[p.type].rank)return;
  if(coins<s.cost)return note(coinShort(s.cost-coins));
- coins-=s.cost;p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70',rankName[p.level],54);effect('upgrade',p.x);panel();shower($('ranks'));glint($('heading'))
+ coins-=s.cost;p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70',rankName[p.level],54);effect('upgrade',p.x);closeTowerPanel()
  });else {action('maxed',null,()=>{})}
  action('sell','+'+refund,()=>{effect('sell',p.x);clearTower(p);collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;p.type=-1;delete p.picks;rankUpAt.delete(p);firing.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
  }else{
@@ -653,7 +656,7 @@ function panel(){
  panel()
  },choice===i,!p||choice!==i)})
  }
- if(p||choice>=0)action('cancel',null,()=>{choice=-1;selected=null;panel()});
+ if(p||choice>=0)action('cancel',null,closeTowerPanel);
  if(p&&p.type>=0){
   const tree=button(icon('point')+'<strong>'+Math.max(0,p.level-(p.picks?.length||0))+'</strong>',()=>showTree(p),false,true);
   tree.title='Gelişim';tree.setAttribute('aria-label','Gelişim, '+Math.max(0,p.level-(p.picks?.length||0))+' puan');

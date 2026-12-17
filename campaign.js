@@ -573,7 +573,15 @@ function statPanel(k,pad=null){
  function apply(list,key){
   if(battle){
    if(selected!==pad||pad.type!==k||over)return;
-   pad.picks=list;panel();hud();save()
+   pad.picks=list;
+   if(key){
+    // The dialog's close handler resumes only a wave it paused itself.
+    $('towerTree').close();
+    closeTowerPanel();hud();save();
+    effect('perk');pulse(pad.x,pad.y,towerLights[k],'+',38);
+    return
+   }
+   panel();hud();save()
   }else{
    if(weaponPicks[k]!==picks)return;
    const ok=key?buyWeaponStep(k,nextPart(k,key),key):refundWeapon(k);
