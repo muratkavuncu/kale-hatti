@@ -119,7 +119,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -230,6 +230,8 @@ function restore(){
   }
   gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);waveTime=Number.isFinite(r.waveTime)?r.waveTime:0;
+  nextWaveIn=active||!wave?0:
+   Number.isFinite(r.nextWaveIn)&&r.nextWaveIn>0?Math.min(waveBreak,r.nextWaveIn):waveBreak;
   // Strip transient effects from saved battles that used energy links.
   for(const e of enemies){
    delete e.flash;delete e.exposed;delete e.thaw;
@@ -260,7 +262,7 @@ if(typeof window!=='undefined'){
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{
   if(!home&&document.hidden&&map!==undefined){
-   if(combatRunning()){paused=true;hud()}
+   if(inProgress()){paused=true;hud()}
    save()
   }
  });
@@ -312,7 +314,8 @@ function teachWave(lane){
   receipt('Altay · Birlikleri durdur',2600,icon('chill')+emblem(0,true)+chip('pause','3 sn'))
  }
 }
-let classicRun=false,waveTime=0;
+const waveBreak=15;
+let classicRun=false,waveTime=0,nextWaveIn=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
 // Place objects on a 16 by 10 board, keeping the original slot order for saves.
 
@@ -414,7 +417,7 @@ function start(classic=false){
  if(!maps[+$('map').value]||+$('map').value>limit)$('map').value=limit;
  nightMask=null;
  guideTarget=null;hinted=new Set();$('spell').classList?.remove('lesson');
- lastStats=null;tracks=[];remains.length=0;sparks=[];demo=false;prepare(+$('map').value,classic);waveTime=0;childrenPending=[];waveScale=routeDifficulty();
+ lastStats=null;tracks=[];remains.length=0;sparks=[];demo=false;prepare(+$('map').value,classic);waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
  enemies=[];shots=[];queue=[];gates=[];selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
@@ -428,7 +431,7 @@ function best(id=map){
 function finish(win){
  if(over)return;
  let payout=0;
- over=true;active=false;let stars=win?1+(hp>=8)+(hp===15):0;
+ over=true;active=false;nextWaveIn=0;let stars=win?1+(hp>=8)+(hp===15):0;
  const gained=Math.max(0,stars-best());
  const unlock=win&&!demo&&!best()&&map<3&&!weaponOpen(map+1);
  if(win&&!demo){
@@ -476,6 +479,18 @@ function showWaves(){
  if(el.shown===next)return;
  el.shown=next;el.innerHTML=next;el.setAttribute('aria-label',spoken.join('. '))
 }
+function waveButton(){
+ const bonus=earlyBonus();
+ $('go').disabled=(active&&!bonus)||paused||over;
+ if(over)setIcon($('go'),hp?'check':'foe','Oyun bitti');
+ else if(bonus)setIcon($('go'),'early','Sonraki dalgayı erken çağır, '+bonus+' ek altın','+'+bonus);
+ else if(active)setIcon($('go'),'foe','Kalan düşman '+(queue.length+enemies.length),queue.length+enemies.length);
+ else if(nextWaveIn>0){
+  const seconds=Math.ceil(nextWaveIn);
+  setIcon($('go'),'play',(wave+1)+'. dalgaya '+seconds+' saniye kaldı, şimdi başlat',seconds+' sn')
+ }
+ else setIcon($('go'),'play',(wave+1)+'. dalgayı başlat',wave+1);
+}
 function hud(){
  invalidate();
  const upgrade=$('cards').children[0];
@@ -484,12 +499,7 @@ function hud(){
  $('speed').textContent=speed+'×';setIcon($('pause'),paused?'play':'pause',paused?'Devam et':'Duraklat');
  $('veil').hidden=!paused&&!over;
  if(paused){$('title').textContent='Duraklatıldı';$('score').textContent='';setIcon($('next'),'play','Devam et')}
- const bonus=earlyBonus();
- $('go').disabled=(active&&!bonus)||paused||over;
- if(over)setIcon($('go'),hp?'check':'foe','Oyun bitti');
- else if(bonus)setIcon($('go'),'early','Sonraki dalgayı erken çağır, '+bonus+' ek altın','+'+bonus);
- else if(active)setIcon($('go'),'foe','Kalan düşman '+(queue.length+enemies.length),queue.length+enemies.length);
- else setIcon($('go'),'play',(wave+1)+'. dalgayı başlat',wave+1);
+ waveButton();
  $('spell').disabled=!active||paused||over||cool>0;
  setIcon($('spell'),'chill',cool>0?'Altay, '+Math.ceil(cool)+' saniye sonra hazır':'Altay, birlikleri 3 saniye durdur',(cool>0?Math.ceil(cool):3)+' sn');
  $('record').textContent=maps[map][0]+' · '+chronicle[map].year+'   '+ '★'.repeat(best())+'☆'.repeat(3);
@@ -538,11 +548,11 @@ function renderTree(p){
 }
 function showTree(p){
  effect('page');
- const dialog=$('towerTree'),resume=combatRunning()&&!paused;
+ const dialog=$('towerTree'),resume=inProgress()&&!paused;
  if(resume)$('pause').click();
  renderTree(p);
  dialog.onclose=()=>{
-  if(resume&&paused&&combatRunning()&&!home&&!document.hidden)$('pause').click()
+  if(resume&&paused&&inProgress()&&!home&&!document.hidden)$('pause').click()
  };
  dialog.showModal()
 }
@@ -753,15 +763,16 @@ function earlyBonus(){
  if(classicRun||!active||queue.length||!enemies.length||wave>=waveCount())return 0;
  return 5+Math.min(20,enemies.length*2)+(tactic(0,1)?10:0)
 }
-$('go').onclick=()=>{
+$('go').onclick=startWave;
+function startWave(){
  const bonus=earlyBonus();
  if(paused||over||wave>=waveCount()||active&&!bonus)return;
  if(bonus){
   coins+=35+bonus;
   receipt('+'+(35+bonus)+' altın',1550,chip('coin','+'+(35+bonus)))
  }
- active=true;waveTime=0;wave++;timer=0;queue=roster(wave);gates=assignGates(queue,wave);effect(bonus?'early':'wave');hud();save()
-};
+ active=true;nextWaveIn=waveTime=0;wave++;timer=0;queue=roster(wave);gates=assignGates(queue,wave);effect(bonus?'early':'wave');hud();save()
+}
 // A volley shares one cooldown. Damage is applied separately at each arrival.
 function launchVolley(p,target,power,info=stats(p)){
  const kind=p.type,n=[3,1,1,2][kind],travel=[.135,.21,.29,.23][kind];
@@ -968,6 +979,9 @@ function paintShot(s){
 
 }
 // A chest order can keep combat running without starting the wave clock.
+function inProgress(){
+ return nextWaveIn>0||combatRunning()
+}
 function combatRunning(){
  return active||shots.length>0||resources.some(r=>r.focus&&r.h>0)
 }
@@ -1095,9 +1109,17 @@ function tick(dt){
  while(remains.length&&time-remains[0].at>=remains[0].life)remains.shift();
  while(tracks.length&&time-tracks[0].at>1.3)tracks.shift();if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
  if(!active){
-  if(!paused&&!over&&combatRunning()){
+  if(paused||over)return;
+  if(combatRunning()){
    const earned=fireTowers(dt);
    if(earned||!combatRunning())save()
+  }
+  if(nextWaveIn>0){
+   const before=Math.ceil(nextWaveIn);
+   // Preparation time stays the same at both game speeds.
+   nextWaveIn-=dt/speed;
+   if(nextWaveIn<=1e-8)startWave();
+   else if(Math.ceil(nextWaveIn)!==before)waveButton()
   }
   return
  }
@@ -1147,7 +1169,7 @@ function tick(dt){
  guideTarget=null;$('spell').classList?.remove('lesson');
  if(wave===waveCount()){shots=[];clearFocus();return finish(true)}
  shots=shots.filter(s=>s.target.id!=null);
- active=false;coins+=35;freeze=0;quietVoices('end');effect('clear');hud();save()
+ active=false;nextWaveIn=waveBreak;coins+=35;freeze=0;quietVoices('end');effect('clear');hud();save()
  }
 }
 let c=ctx;
@@ -2433,8 +2455,9 @@ function draw(){
  feedback();
  if(freeze)glacialBorder();
 }
-let last=null,pendingFrame=false;
-function invalidate(){
+let last=null,pendingFrame=false,needsDraw=true;
+function invalidate(repaint=true){
+ if(repaint)needsDraw=true;
  if(home||pendingFrame)return;
  pendingFrame=true;
  requestAnimationFrame(frame)
@@ -2452,10 +2475,12 @@ function frame(now){
    tick(dt/4)
   }
   if(active)updateScore();
-  if(combatRunning()&&(saveTime+=dt)>=2)save()
+  if(inProgress()&&(saveTime+=dt)>=2)save()
  }
- draw();
- if(!encounter?.open&&!paused&&!over&&(combatRunning()||sparks.length||tracks.length||remains.length))invalidate();
+ // A countdown by itself only updates the button, not the canvas.
+ if(needsDraw){needsDraw=false;draw()}
+ const motion=combatRunning()||sparks.length||tracks.length||remains.length;
+ if(!encounter?.open&&!paused&&!over&&(motion||nextWaveIn>0))invalidate(!!motion);
  else last=null
 }
 // Icons are for sight; the sentence is announced to screen readers.
@@ -2565,13 +2590,13 @@ function setupFullscreen(){
  }
  function showHelp(){
   if(help.open)return;
-  const resume=!home&&combatRunning()&&!paused;
+  const resume=!home&&inProgress()&&!paused;
   if(resume)$('pause').click();
   $('screenHint').textContent=current()?'Tam ekrandan çıkmak için tarayıcının çıkış düğmesini kullan.':
    installed?'Oyun zaten uygulama görünümünde açık.':
    appleTouch?'Safari’de Paylaş → Ana Ekrana Ekle’yi seç. Web Uygulaması Olarak Aç’ı etkinleştirip oyunu ana ekrandan başlat.':
    'Tarayıcı tam ekrana izin vermedi. Bağlantıyı doğrudan tarayıcıda açıp yeniden dene.';
-  help.onclose=()=>{if(resume&&paused&&combatRunning()&&!home&&!document.hidden)$('pause').click()};
+  help.onclose=()=>{if(resume&&paused&&inProgress()&&!home&&!document.hidden)$('pause').click()};
   help.showModal()
  }
  async function toggle(){
@@ -2650,11 +2675,11 @@ function setupDisplay(){
  const dialog=$('options');
  let resume=false;
  $('settings').onclick=()=>{
-  resume=combatRunning()&&!paused;
+  resume=inProgress()&&!paused;
   if(resume)$('pause').click();
   dialog.showModal()
  };
- dialog.onclose=()=>{if(resume&&paused&&combatRunning()&&!document.hidden)$('pause').click();resume=false};
+ dialog.onclose=()=>{if(resume&&paused&&inProgress()&&!document.hidden)$('pause').click();resume=false};
  $('dismiss').onclick=()=>dialog.close();
  dismissOnBackdrop(dialog);
  dismissOnBackdrop($('weaponTree'));
