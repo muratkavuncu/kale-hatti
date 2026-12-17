@@ -786,11 +786,11 @@ function preview(i){
  const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
  paintRunLighting(r);
  entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);
- savedSites(r).forEach(({x,y},id)=>{
+ savedSites(r).forEach(({x,y,boost},id)=>{
   let k=r?.pads?.[id]?.type;
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
    const tower=r.pads[id];
-   paintTower(k,tower.level,x,y,tower.angle,false,tower)
+   paintTower(k,tower.level,x,y,tower.angle,false,{...tower,boost})
   }
  });
  p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun,buildCells}=prior)

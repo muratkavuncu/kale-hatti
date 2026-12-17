@@ -6,6 +6,8 @@ const maps=[
 [chronicle[2].place,[[-25,112],[608,112],[608,302],[140,302],[140,498],[915,498]],[[123,193],[275,221],[410,187],[520,215],[693,157],[697,282],[65,350],[221,400],[363,380],[510,413],[654,380],[795,405]],'#498282','#28485d']
 ];
 expandMaps(maps);
+const cellSize=60,turnRadius=cellSize*.6;
+const gridCenter=value=>Math.floor(value/cellSize)*cellSize+cellSize/2;
 // Coordinates before changing the approach are also the anchors for older saves.
 const previousRoads=maps.map(([,points])=>points);
 const fromRight=new Set([2,5,7,10,13,16,19]);
@@ -18,6 +20,13 @@ maps.forEach((m,id)=>{
  if(exit)road.splice(-1,1,[exit[0],road.at(-1)[1]],exit);
  m[1]=road
 });
+const preGridRoads=maps.map(([,road])=>road);
+maps.forEach((m,id)=>{
+ const points=m[1].map(([x,y])=>[gridCenter(x),gridCenter(y)]);
+ // Allow a full straight approach for the gate after the last bend.
+ if(id===2)points[5][1]=points[6][1]=450;
+ m[1]=points
+});
 const icons=[[19,10],[19,8],[20,10],[21,8]];
 const types=[
 // name, color, cost, damage, delay, radius, description
@@ -29,10 +38,21 @@ const types=[
 maps.forEach((m,i)=>$('map').add(new Option((i+1)+' · '+m[0],i)));
 let demo=false; let map,path,pads,length,coins,hp,wave,enemies,shots,queue,timer,selected,choice,active,paused,over,speed,freeze,cool,time,back,audio,muted=true;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// Parameterise the painted quarter turn by the original distance along the road.
+function bendPoint(a,p,b,r,t){
+ const u=r*(1-Math.sin(t*Math.PI/2)),v=r*(1-Math.cos(t*Math.PI/2));
+ return {x:p.x+Math.sign(a.x-p.x)*u+Math.sign(b.x-p.x)*v,
+         y:p.y+Math.sign(a.y-p.y)*u+Math.sign(b.y-p.y)*v}
+}
 function position(d){
  for(let i=1;i<path.length;i++){
  let a=path[i-1],b=path[i],l=dist(a,b);
- if(d<=l)return {x:a.x+(b.x-a.x)*d/l,y:a.y+(b.y-a.y)*d/l};
+ if(d<=l){
+  const r=turnRadius;
+  if(i>1&&d<r)return bendPoint(path[i-2],a,b,r,(r+d)/(2*r));
+  if(i<path.length-1&&l-d<r)return bendPoint(a,b,path[i+1],r,(r+d-l)/(2*r));
+  return {x:a.x+(b.x-a.x)*d/l,y:a.y+(b.y-a.y)*d/l}
+ }
  d-=l;
  }
  return path.at(-1)
@@ -42,10 +62,11 @@ const entries = {
  5:[-25,295], 9:[-25,330], 12:[-25,410],
  16:[158,-25], 19:[-25,360], 20:[-25,340]
 };
-function branch(id){
+function branch(id,old=false){
  const entry=entries[id+1];
  if(!entry)return null;
- const [[sx,sy],[x,y]]=maps[id][1], [ex,v]=entry,u=fromRight.has(id+1)?960-ex:ex;
+ const [[sx,sy],[x,y]]=old?preGridRoads[id]:maps[id][1];
+ const [ex,v]=old?entry:entry.map(gridCenter),u=fromRight.has(id+1)?960-ex:ex;
  const joinY=u===x?y:v,join=Math.abs(x-sx)+Math.abs(joinY-y);
  const span=Math.hypot(x-u,joinY-v);
  return {u,v,x,y:joinY,join,span,offset:join-span,line:[[u,v],[x,joinY]]}
@@ -71,6 +92,10 @@ function wheelRush(e){
 }
 function routePoint(d,lane){
  const b=forks[map];
+ if(lane&&b&&b.u===b.x&&d<b.join+turnRadius)return {x:b.x,y:b.y+d-b.join};
+ if(lane&&b&&b.u!==b.x&&Math.abs(d-b.join)<turnRadius){
+  return bendPoint({x:b.u,y:b.v},b,path[2],turnRadius,(d-b.join+turnRadius)/(2*turnRadius))
+ }
  if(!lane||!b||d>=b.join)return position(d);
  const t=(d-b.offset)/b.span;
  return {x:b.u+(b.x-b.u)*t,y:b.v+(b.y-b.v)*t}
@@ -94,7 +119,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)localStorage.removeItem(slot());
-  else localStorage.setItem(slot(),JSON.stringify({map,unitVersion:2,contentVersion:classicRun?2:3,waveTime,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else localStorage.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:2,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   localStorage.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -102,9 +127,49 @@ function save(){
  $('storage').textContent=storageOK?'':'Tarayıcıda kayıt yapılamıyor';
 }
 // Migrate the previous road layout once, retaining purchases and progress after the fork.
+// The former board used the same cells, but roads and obstacles occupied different ones.
+// Keep numbered sockets stable, then remap any extra placements to the closest free cell.
+function alignRun(run){
+ if(run.gridVersion||!Array.isArray(run.pads)||run.pads.length<pads.length||
+    !run.pads.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p.y)))return run;
+ const free=buildCells.filter(p=>!resources.some(r=>r.x===p.x&&r.y===p.y&&run.resources?.[r.id]!==0));
+ const moved=new Map();
+ const key=p=>p.x+','+p.y;
+ const extras=run.pads.slice(pads.length);
+ const remaining=new Map(free.map(p=>[key(p),p]));
+ const targets=new Map();
+ // Reserve unchanged positions first so a displaced tower never takes its neighbour's site.
+ for(const p of extras)if(remaining.has(key(p))){
+  targets.set(p,remaining.get(key(p)));remaining.delete(key(p))
+ }
+ for(const p of extras)if(!targets.has(p)){
+  let nearest;
+  for(const q of remaining.values())if(!nearest||dist(q,p)<dist(nearest,p))nearest=q;
+  if(!nearest)return null;
+  targets.set(p,nearest);remaining.delete(key(nearest))
+ }
+ run.pads.forEach((p,i)=>{
+  const q=pads[i]||targets.get(p);
+  moved.set(key(p),q);p.x=q.x;p.y=q.y;p.water=!!q.water
+ });
+ for(const shot of Array.isArray(run.flights)?run.flights:[]){
+  const source=moved.get(shot?.fromX+','+shot?.fromY);
+  if(source){shot.fromX=source.x;shot.fromY=source.y}
+ }
+ const old=preGridRoads[map],fork=branch(map,true);
+ const span=old.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-old[i][0],y-old[i][1]),0);
+ for(const e of Array.isArray(run.enemies)?run.enemies:[]){
+  if(!Number.isFinite(e?.d))continue;
+  const a=e.lane&&fork?fork.offset:0,b=e.lane&&fork?forks[map].offset:0;
+  e.d=b+(e.d-a)*(length-b)/(span-a);
+  Object.assign(e,routePoint(e.d,e.lane))
+ }
+ run.gridVersion=1;
+ return run
+}
 function adaptRoad(run){
  const prior=padLayout(map,classicRun);
- if(run?.unitVersion===2&&run.contentVersion)return run;
+ if(run?.unitVersion===2&&run.contentVersion)return alignRun(run);
  if(run?.pads?.length===prior.length&&prior.every(([x,y],i)=>run.pads[i]?.x===x&&run.pads[i].y===y)){
   for(const shot of Array.isArray(run.flights)?run.flights:[]){
    const i=prior.findIndex(([x,y])=>shot?.fromX===x&&shot.fromY===y);
@@ -157,6 +222,7 @@ function restore(){
     !r.queue.every(k=>valid(k,unitsDB.length-1))||!r.enemies.every(e=>valid(e.k,unitsDB.length-1)&&[e.x,e.y,e.h,e.max,e.v,e.d,e.slow].every(Number.isFinite))||
     !r.pads.every((p,i)=>p.x===sites[i].x&&p.y===sites[i].y&&(p.type===-1||valid(p.type,3)&&valid(p.level,3)&&p.level>0&&[p.spent,p.delay,p.angle].every(Number.isFinite))))return;
   ({pads,coins,hp,wave,enemies,queue,timer,active,speed,freeze,cool}=r);
+  pads.forEach((p,i)=>{p.boost=!!sites[i].boost});
   // Old ID 3 was the retired commander. Preserve progress and in-flight targets.
   if(!r.unitVersion){
    queue=queue.map(k=>k===3?8:k);
@@ -249,7 +315,7 @@ function teachWave(lane){
 let classicRun=false,waveTime=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
 // Place objects on a 16 by 10 board, keeping the original slot order for saves.
-const cellSize=60;
+
 // Field dimensions are in map units. Keep the heaviest base inside one cell.
 const fieldBase=[25,26.5,28],fieldGun=[.93,.97,1.01];
 const buildRadius=cellSize/2-1.5;
@@ -275,21 +341,56 @@ function padLayout(id,classic){
  const positions=maps[id][2],{slots,indices}=fronts[id];
  return classic?positions.slice(0,12):indices?indices.map(i=>positions[i]):positions.slice(0,slots)
 }
+// Each row identifies the reinforced sockets in the fixed map layout.
+const strongpoints=[
+ [2,6],[1,7],[2,7],[1,7],[2,6],[0,5,8],[0,5],[0,3,6],[0,1,5,8],[0,6,8],
+ [1,5,9],[0,5,9],[2,3,5],[0,4,7],[0,2,5],[2,5,6],[0,5,7],[0,3,5],[1,6,8],[1,4,7,9]
+];
+const boostPercent=20;
+function goldStar(x,y,r){
+ c.save();c.translate(x,y);c.lineJoin='round';
+ c.beginPath();
+ for(let i=0;i<10;i++){
+  const a=(i-2.5)*Math.PI/5,d=r*(i%2?.48:1);
+  c.lineTo(d*Math.cos(a),d*Math.sin(a))
+ }
+ c.closePath();c.strokeStyle='#392b17';c.lineWidth=3.5;c.stroke();
+ c.fillStyle='#ffcc54';c.fill();
+ c.clip();poly('#fff0a7',-r,-r,r,-r,r,-r*.45,-r,r*.44);c.restore()
+}
+function strongpoint(p){
+ const {x,y}=p;
+ c.save();c.translate(x,y);
+ function rim(r,fill,offset=0){
+  const a=r*.44;
+  c.save();c.translate(0,offset);
+  poly(fill,-a,-r,a,-r,r,-a,r,a,a,r,-a,r,-r,a,-r,-a);c.restore()
+ }
+ rim(29,'#12222d59',2);rim(29,'#293337');rim(27,'#dccfb1');
+ rim(24,'#666254');rim(22,'#918c7b');
+ poly('#ffffff16',-20,-9,-9,-20,9,-20,20,-9,20,-5,-20,8);
+ for(const x of [-16,16])for(const y of [-16,16]){
+  oval(x,y,2.2,2.2,'#45463e');oval(x,y-.6,1.3,1.3,'#e8dfc8')
+ }
+ goldStar(0,0,13);
+ c.restore()
+}
 function boardPads(id,classic){
  const key=id+':'+classic;
  if(!boards.has(key)){
   const candidates=cellCenters.filter(({x,y})=>x>=30&&x<=930&&y>=30&&y<=570&&dist({x,y},{x:maps[id][1].at(-1)[0],y:maps[id][1].at(-1)[1]})>=88&&
-   roadDistance(x,y,maps[id][1])>=66&&(!forks[id]||roadDistance(x,y,forks[id].line)>=66));
+   roadDistance(x,y,maps[id][1])>=cellSize&&(!forks[id]||roadDistance(x,y,forks[id].line)>=cellSize));
   const result=[];
   for(const [x,y] of padLayout(id,classic)){
-   const anchor={x:fromRight.has(id+1)?960-x:x,y};
+   // Two platforms flank the river bridge at equal distances on Taş Köprü.
+   const anchor=id===8&&result.length===8?{x:630,y:210}:{x:fromRight.has(id+1)?960-x:x,y};
    const best=candidates.filter(q=>result.every(p=>dist(p,q)>=80)).sort((a,b)=>dist(a,anchor)-dist(b,anchor))[0];
    if(!best)throw Error('Kule alanı eksik '+id);
    result.push(best)
   }
   boards.set(key,result)
  }
- return boards.get(key).map(({x,y})=>({x,y,type:-1}))
+ return boards.get(key).map(({x,y},i)=>({x,y,type:-1,boost:strongpoints[id].includes(i)}))
 }
 function prepare(id,classic=false){
  classicRun=classic;
@@ -462,7 +563,7 @@ function stats(t,family=towerKit(t.type,t.level).bonuses,baseRange=false){
  applyStats(perks,t.type,t.picks,true);
  return {
   delay:a[4]/(1+perks.rate/100),burst:72-perks.burst,
-  power:Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1]))+perks.power,
+  power:Math.round((Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1]))+perks.power)*(t.boost?1+boostPercent/100:1)),
   radius:Math.round((a[5]+5*levels[2]+12*(t.level-1)+perks.radius)*(!baseRange&&biomeIs('storm')?.85:1)),
   cost:Math.round(a[2]*t.level*.8),
   blast:blastRadius+perks.blast,duration:frostDuration+perks.duration,
@@ -559,6 +660,7 @@ function panel(){
   tree.className='action tree'+((p.picks?.length||0)<p.level?' ready':'');
   if(trialStage(map)){box.className='tactics';addTactics(p,button)}
  }
+ if(p?.boost)$('heading').innerHTML+='<span class="boostLabel"> ★ +%'+boostPercent+' '+(p.type<0&&choice<0?'Hasar':'')+'</span>';
  cascade(box)
  if(typeof positionWheel==='function')positionWheel()
 }
@@ -577,7 +679,7 @@ field.onclick=e=>{
  const r=gameBox(field),point=gamePoint(e);
  const q={x:(point.x-r.left)*960/r.width,y:(point.y-r.top)*600/r.height};
  // A direct cell hit takes precedence over neighbouring touch targets.
- const x=(Math.floor(q.x/cellSize)+.5)*cellSize,y=(Math.floor(q.y/cellSize)+.5)*cellSize;
+ const x=gridCenter(q.x),y=gridCenter(q.y);
  const matches=p=>p.x===x&&p.y===y;
  const chest=resources.find(t=>t.h>0&&matches(t));
  if(chest)return paused?undefined:orderResource(chest);
@@ -1108,13 +1210,9 @@ function roadCurve(points){
  const out=[points[0]];
  for(let i=1;i<points.length-1;i++){
   const a=points[i-1],p=points[i],b=points[i+1],l=dist(a,p),d=dist(p,b);
-  const r=Math.min(52,l*.48,d*.48);
+  const r=Math.min(turnRadius,l*.48,d*.48);
   if(!r)continue;
-  const ux=(a.x-p.x)/l,uy=(a.y-p.y)/l,vx=(b.x-p.x)/d,vy=(b.y-p.y)/d;
-  for(let j=0;j<=24;j++){
-   const angle=Math.PI*j/48,x=r*(1-Math.sin(angle)),y=r*(1-Math.cos(angle));
-   out.push({x:p.x+x*ux+y*vx,y:p.y+x*uy+y*vy})
-  }
+  for(let j=0;j<=24;j++)out.push(bendPoint(a,p,b,r,j/24))
  }
  out.push(points.at(-1));
  return out
@@ -1152,6 +1250,7 @@ function waterfront(kind,shore,curve){
  }
  function supports(){
   for(const p of pads){
+   if(!p.boost)continue;
    if(Math.max(shore(p.x,p.y),shore(p.x+27,p.y),shore(p.x-27,p.y),shore(p.x,p.y+27),shore(p.x,p.y-27))<0)continue;
    let near,d=Infinity;
    for(const {a,l,u,v} of spans){
@@ -1159,19 +1258,11 @@ function waterfront(kind,shore,curve){
     const q={x:a.x+k*u,y:a.y+k*v};
     if(dist(q,p)<d){near=q;d=dist(q,p)}
    }
+   if(d>cellSize)continue;
    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(near.y-p.y,near.x-p.x));
    rect(0,-8,d,25,'#071e2d80');rect(0,-11,d,22,frame);rect(0,-8,d,16,deck);
    for(let x=35;x<d;x+=8)rect(x,-8,2,16,'#151d243d');
    c.restore();
-   c.save();c.translate(p.x,p.y);
-   oval(3,8,45,40,'#081e2970');
-   for(const [size,color] of [[42,frame],[39,rail],[36,deck]]){
-    c.beginPath();
-    for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;c.lineTo(size*Math.cos(a),size*Math.sin(a))}
-    c.closePath();c.fillStyle=color;c.fill()
-   }
-   for(const x of [-25,25])for(const y of [-25,25])oval(x,y,3,3,frame);
-   c.restore()
   }
  }
  function crossings(){
@@ -1192,7 +1283,7 @@ function waterfront(kind,shore,curve){
     if(end>l-62){c.rect(a.x+u*l-56,a.y+v*l-56,112,112);end=l+46}
     const x=a.x+u*start,y=a.y+v*start,w=end-start;
     c.rect(u?Math.min(x,x+u*w):x-46,v?Math.min(y,y+v*w):y-46,u?w:92,v?w:92);
-    for(let k=62;k<=l-62;k+=64)if(k>=start&&k<=end)posts.push({x:a.x+k*u,y:a.y+k*v,u,v})
+    for(let k=cellSize;k<=l-cellSize;k+=cellSize)if(k>=start&&k<=end)posts.push({x:a.x+k*u,y:a.y+k*v,u,v})
    }
   }
   c.clip();c.lineCap='butt';c.lineJoin='round';
@@ -1202,19 +1293,19 @@ function waterfront(kind,shore,curve){
    if(branch)traceRoad(routes[1],dy);
    c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=w;c.stroke();c.setLineDash([])
   }
-  ribbon(86,'#00172473',9);ribbon(82,frame,4);ribbon(80,frame);ribbon(75,rail);
-  ribbon(68,frame);ribbon(62,deck);
-  const pitch=masonry?32:steel?28:13;
-  ribbon(62,'#311f1633',0,[pitch-1,2*pitch+1]);
-  ribbon(62,'#fff4d633',0,[3,pitch-3]);
-  ribbon(62,'#17182465',0,[1.6,pitch-1.6]);
+  ribbon(62,'#00172473',3);ribbon(60,frame);ribbon(56,rail);
+  ribbon(52,frame);ribbon(48,deck);
+  const pitch=masonry||steel?cellSize/2:cellSize/5;
+  ribbon(48,'#311f1633',0,[pitch-1,2*pitch+1]);
+  ribbon(48,'#fff4d633',0,[3,pitch-3]);
+  ribbon(48,'#17182465',0,[1.6,pitch-1.6]);
   if(steel)ribbon(4,'#ffe6a798',0,[17,15]);
   if(masonry)ribbon(1.5,'#41455066');
   for(const {x,y,u,v} of posts)for(const side of [-1,1]){
-   const px=x+side*36*v,py=y-side*36*u;
-   oval(px+2,py+5,8,8,'#0d1e298c');
-   rect(px-6,py-6,12,13,frame);rect(px-4,py-5,8,8,trim);
-   rect(px-2,py-3,4,4,deck)
+   const px=x+side*25*v,py=y-side*25*u;
+   oval(px+1,py+2,5,5,'#0d1e298c');
+   rect(px-5,py-5,10,10,frame);rect(px-3,py-3,6,6,trim);
+   rect(px-1,py-1,2,2,deck)
   }
   c.restore()
  }
@@ -1277,7 +1368,7 @@ function landscape(rand,curve=roadCurve(path)){
  const turns=junction&&[path[1],path[2]].map(end=>roadCurve([approach,fork,end]).slice(0,-1));
  c.lineJoin='round';c.lineCap='round';
  const roadTone=['#c9a576','#db9966','#82a5ac','#c99c6a','#d6c293','#ae8155','#edd093','#b0a57a','#aaa99a','#b8af91','#cdb08a','#e2c796','#959792','#b697bc','#d8bb8a','#9aa79f','#966f59','#c7dfeb','#b39768','#889aa6'][map];
- for(const [w,col,dy] of [[83,'#06161642',4],[76,edge+'a8',1],[69,({ice:'#517c9b',moon:'#426b7b',lava:'#e2763c',crystal:'#775e94',sky:'#736456'})[kind]||(built?'#dec690':'#a58967'),0],[62,roadTone,0]]){
+ for(const [w,col,dy] of [[62,'#06161642',2],[60,edge+'cc',0],[56,({ice:'#517c9b',moon:'#426b7b',lava:'#e2763c',crystal:'#775e94',sky:'#736456'})[kind]||(built?'#dec690':'#a58967'),0],[52,roadTone,0]]){
   c.beginPath();traceRoad(curve,dy);
   if(turns)for(const turn of turns)traceRoad(turn,dy);
   else if(fork){c.moveTo(fork.u,fork.v+dy);c.lineTo(fork.x,fork.y+dy)}
@@ -1286,16 +1377,16 @@ function landscape(rand,curve=roadCurve(path)){
  function pave(samples,sideRoad=false){
   for(let i=1;i<samples.length-1;i++){
    const p=samples[i],q=samples[i+1];
-   if(sideRoad&&p.x>fork.x-52)break;
-   const mouth=junction&&!sideRoad&&Math.abs(p.x-fork.x)<1&&Math.abs(p.y-fork.y)<52;
+   if(sideRoad&&p.x>fork.x-36)break;
+   const mouth=junction&&!sideRoad&&Math.abs(p.x-fork.x)<1&&Math.abs(p.y-fork.y)<36;
    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
    if(stone&&i%(kind==='harbor'?2:5)===0){
-    const reach=mouth&&Math.abs(p.y-fork.y)<20?55:30;
-    line(0,-reach,0,30,'#261b183b',2)
+    const reach=mouth&&Math.abs(p.y-fork.y)<20?46:26;
+    line(0,-reach,0,26,'#261b183b',1.5)
    }
    if(built&&i%4===0){
-    if(!mouth)rect(-5,-27,10,2,edge+'a0');
-    rect(-5,25,10,2,edge+'a0')
+    if(!mouth)rect(-5,-23,10,2,edge+'a0');
+    rect(-5,21,10,2,edge+'a0')
    }
    c.restore()
   }
@@ -1316,8 +1407,8 @@ function landscape(rand,curve=roadCurve(path)){
    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
    for(const side of [-1,1]){
     if(kind==='ice')line(-7,side*22,9,side*18,'#ffffff78',2);
-    else if(kind==='lava')oval(0,side*32,4,2,'#ffc353bb');
-    else oval(0,side*29,2.6,2,kind==='moon'?'#b7ffff':'#f6ceff')
+    else if(kind==='lava')oval(0,side*27,4,2,'#ffc353bb');
+    else oval(0,side*27,2.6,2,kind==='moon'?'#b7ffff':'#f6ceff')
    }
    c.restore()
   }
@@ -1450,15 +1541,16 @@ function placeResources(bank){
  for(const {x,y} of cellCenters){
   if(dist({x,y},path.at(-1))<81)continue;
   const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
-  if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,maps[map][1])<73||
-     (forks[map]&&roadDistance(x,y,forks[map].line)<73))continue;
+  if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,maps[map][1])<cellSize||
+     (forks[map]&&roadDistance(x,y,forks[map].line)<cellSize))continue;
   const shore=bank(x,y);
   candidates.push({x,y,shore})
  }
  resources=[];
  const anchors=sites[kind].split(' ');
  const extras=['rock11','oak86','rock51','oak38'];
- for(const token of anchors.concat(extras)){
+ const count=anchors.length+extras.length-([2,13,19].includes(map)?1:0);
+ for(const token of anchors.concat(extras).slice(0,count)){
   const terrainHint=token.slice(0,-2),anchor={x:48+96*token.at(-2),y:30+60*token.at(-1)};
   let best,lowest=Infinity;
   for(const q of candidates){
@@ -1571,7 +1663,7 @@ function garageAngle(){
 }
 function garageDeck(){
  const {x,y}=path.at(-1);
- c.save();c.translate(x,y);c.rotate(garageAngle());
+ c.save();c.translate(x,y);c.rotate(garageAngle());c.scale(.65,.82);
  rect(-43,-44,92,94,'#08142169');
  rect(-43,-39,87,78,'#172532');
  rect(-40,-35,84,70,'#687784');
@@ -1589,7 +1681,7 @@ function garageDeck(){
 }
 function garageDoor(open,warning){
  const {x,y}=path.at(-1),edge=-28+open*22;
- c.save();c.translate(x,y);c.rotate(garageAngle());
+ c.save();c.translate(x,y);c.rotate(garageAngle());c.scale(.65,.82);
  rect(edge-5,-30,36,60,'#00091577');
  for(let j=0;j<6;j++){
   const dx=edge+j*6;
@@ -1629,6 +1721,7 @@ function terrain(){
  poly('#fff3d333',-6,-8,-1,-8,6,0,-1,8,-6,8,1,0);c.restore()
  }
  habitats(rand,bank);
+ for(const p of pads)if(p.boost)strongpoint(p);
  garageDeck();
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
  if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,buildCells,nodes:resources.map(r=>({...r}))})}
@@ -2159,6 +2252,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  c.restore();
  // Keep all chevrons visible over the enlarged housing, inside the tile.
  if(pad){
+  if(pad.boost)goldStar(20,-20,9);
   c.translate(0,cellSize/2-6);
   c.scale(.76,level===3?.6:.72);
   drawRank(level,0,0,time-rankUpAt.get(pad))
@@ -2250,8 +2344,8 @@ function makeNightMask(sites){
  const g=layer.getContext('2d');
  g.fillStyle='#040c24ca';g.fillRect(0,0,960,600);
  g.globalCompositeOperation='destination-out';
- for(const p of sites)if(p.type>=0){
-  const light=g.createRadialGradient(p.x,p.y,18,p.x,p.y,147);
+ for(const p of sites)if(p.type>=0||p.boost){
+  const light=g.createRadialGradient(p.x,p.y,18,p.x,p.y,p.type<0?54:147);
   light.addColorStop(0,'#000');light.addColorStop(.42,'#000e');
   light.addColorStop(.78,'#0004');light.addColorStop(1,'#0000');
   g.fillStyle=light;g.fillRect(p.x-147,p.y-147,294,294)

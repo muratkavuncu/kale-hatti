@@ -405,3 +405,5 @@
  background:linear-gradient(#32749b,#205274);border:2px solid #161a20;box-shadow:inset 0 2px #ffffff33,inset 0 -3px #14233250
 }
 @container(max-height:340px){#enemyPortrait{width:min(100%,32cqh);justify-self:center}#playArea #encounter{grid-template-columns:23% 1fr;gap:7px}#enemyFacts{padding-top:3px}}
+
+#playArea #game #heading .boostLabel{color:#ffda7c;white-space:nowrap}
