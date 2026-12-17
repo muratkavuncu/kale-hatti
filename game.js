@@ -314,7 +314,7 @@ function teachWave(lane){
   receipt('Altay · Birlikleri durdur',2600,icon('chill')+emblem(0,true)+chip('pause','3 sn'))
  }
 }
-const waveBreak=15;
+const waveBreak=5;
 let classicRun=false,waveTime=0,nextWaveIn=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
 // Place objects on a 16 by 10 board, keeping the original slot order for saves.
