@@ -84,7 +84,9 @@ function renderBranches(){
   }).join('<br>')
  }
  const message=sealed?padlock+' '+weaponFront[k]+'. bölüm':owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
- $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
+ const previewModules=towerKit(k,rank).modules.slice();
+ if(!gate)previewModules[trackIndex]|=1<<(rank-1);
+ $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank,previewModules)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
  const buyButton=$('research');
  buyButton.disabled=sealed||owned||(!blocked&&akce<price);
  buyButton.setAttribute('aria-label',sealed?types[k][0]+' '+weaponFront[k]+'. bölümde açılır':owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');
@@ -94,18 +96,11 @@ function renderBranches(){
   syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
   glint($('wallet'));glint($('readout').querySelector('.gem'),towerLights[k])
  };
- $('refund').disabled=!invested[k];
- $('refund').title=invested[k]+' Akçe geri al';
- $('refund').setAttribute('aria-label',types[k][0]+' · '+$('refund').title);
- $('refund').onclick=()=>{
-  if(!refundWeapon(k)){effect('deny');return}
-  trackIndex=rankIndex=0;syncWeaponCard(k);updateBrief();renderBranches();effect('switch')
- }
 }
 // Announce actual encounters, not enemies seen in the briefing or field guide.
 const seenUnitKey='kh-encounters-v1',seenUnits=new Set();
 try{
- const ids=JSON.parse(localStorage.getItem(seenUnitKey));
+ const ids=JSON.parse(campaignStore.getItem(seenUnitKey));
  if(Array.isArray(ids))for(const id of ids)if(Number.isInteger(id)&&unitsDB[id])seenUnits.add(id)
 }catch{}
 function introduceUnit(k){
@@ -123,7 +118,7 @@ function introduceUnit(k){
   (counter>=0&&weaponOpen(counter)?'<span class="counter" aria-label="Etkili silah '+types[counter][0]+'">'+icon('up')+emblem(counter)+types[counter][0]+'</span>':'');
  dialog.onclose=()=>{
   seenUnits.add(k);
-  try{localStorage.setItem(seenUnitKey,JSON.stringify([...seenUnits]))}catch{}
+  try{campaignStore.setItem(seenUnitKey,JSON.stringify([...seenUnits]))}catch{}
   last=null;invalidate()
  };
  dialog.showModal();
@@ -168,7 +163,7 @@ function setupShutters(){
    doors.hidden=true;busy=false
   }
  }
- const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#firstFront,#drill,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
+ const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#startCampaign,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
  // Replay just the original control once closed. Internal navigation stays synchronous.
  document.addEventListener('click',e=>{
   if(!e.isTrusted)return;
@@ -193,7 +188,14 @@ function setupSteel(){
  $('begin').onclick=()=>{open();choose()};
  $('campaignBack').onclick=()=>{campaign.hidden=true;back()};
  $('campaignContinue').onclick=()=>{campaign.hidden=true;$('home').hidden=false;effect('page')};
- $('firstFront').onclick=()=>{$('campaignContinue').click();$('grid').children[0].click()};
+ const prompt=$('newCampaign');
+ $('firstFront').onclick=()=>{effect('page');prompt.showModal()};
+ $('keepCampaign').onclick=()=>prompt.close();
+ dismissOnBackdrop(prompt);
+ $('startCampaign').onclick=()=>{
+  if(!newCampaign()){$('newMessage').textContent='Kayıt açılamadı. Depolama alanını kontrol et.';return}
+  prompt.close();$('campaignContinue').click();$('grid').children[0].click()
+ };
  $('titleBack').className='plate back';
  for(const button of document.querySelectorAll('.plate.back'))button.innerHTML='<svg aria-hidden="true" viewBox="0 0 60 26"><path d="M1 13L15 1H26L18 9H57V17H18L26 25H15Z" fill="white" stroke="#151515" stroke-width="1.5"/></svg>';
  $('titleBack').onclick=()=>{if(page)$('tab0').click();else choose()};
@@ -231,10 +233,6 @@ function setupSteel(){
   paintMixer()
  };
  paintMixer();
- $('drill').onclick=()=>{
-  campaign.hidden=true;home=false;$('game').hidden=false;$('map').value=0;
-  start();demo=true;drilling=true;lessonStep(0);invalidate()
- };
  $('skipLesson').onclick=()=>goHome();
  $('game').addEventListener('click',()=>{
   if(!drilling||home)return;

@@ -172,7 +172,7 @@
 #medals .won{color:#ffcf45}
 
 /* Weapon paths */
-#home[data-page="1"][data-arms="on"] #grid,#home[data-page="1"][data-arms="off"] :is(#weaponShelf,#branches,#readout,#refund){display:none!important}
+#home[data-page="1"][data-arms="on"] #grid,#home[data-page="1"][data-arms="off"] :is(#weaponShelf,#branches,#readout){display:none!important}
 #benchTabs{position:absolute;left:43%;translate:-50%;top:var(--rail);height:max(50px,10cqh);padding:3px .9cqw;display:flex;gap:.5cqw;background:var(--metal);border-radius:0 0 9px 9px;box-shadow:0 0 0 2px #121110;z-index:1}
 #playArea #benchTabs button{width:14cqw;min-width:92px;min-height:44px;padding:0;font-size:clamp(13px,2.8cqh,23px)}
 #playArea #benchTabs button:not(.red){background:#57524e}
@@ -215,13 +215,13 @@
 #readout .gem{margin:0;width:min(14cqw,21cqh);height:auto;min-height:0;object-fit:contain;flex-shrink:1}
 #readout em{color:#a9d99b;font-style:normal}
 #playArea #readout button{width:90%;font-size:clamp(13px,2.8cqh,22px);line-height:1}
-#playArea #refund{position:absolute;bottom:.5cqh;right:12%;width:var(--btn);height:var(--btn);padding:0;font-size:6cqh;z-index:2}
-#playArea #refund:disabled{filter:brightness(.7)}
+
+
 #playArea #home #grid.shop,#playArea #home #grid.guide{position:absolute;inset:max(22%,84px) 7% 12%;height:auto;gap:2cqh;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,1fr)}
 #playArea #home #grid.guide{inset:16% 5% 11% 16%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
 #playArea #home #grid:is(.shop,.guide) button{background:linear-gradient(#4e4a44,#45413c);box-shadow:var(--bevel);border:0;border-radius:var(--panel-corner);padding:10px 2cqw;font-size:clamp(13px,2.7cqh,23px)}
 #playArea #home #grid:is(.shop,.guide) button.active{background:#595550}
-@container(max-height:360px){#playArea #refund{width:44px;height:44px;right:2cqw;bottom:1cqh}#readout{bottom:15%}#playArea #readout button{padding:0}#playArea #branches button{padding-top:0}#readout .gem{max-height:16cqh}#readout .partValue>span:not(.chip){font-size:13px}}
+@container(max-height:360px){#readout{bottom:15%}#playArea #readout button{padding:0}#playArea #branches button{padding-top:0}#readout .gem{max-height:16cqh}#readout .partValue>span:not(.chip){font-size:13px}}
 
 /* Battle controls use the same coordinate space as the field. */
 #playArea #game{display:block;--hud:clamp(44px,10cqh,72px);background:radial-gradient(ellipse at center,#393b39,#1e201f 80%);isolation:isolate}
@@ -407,3 +407,33 @@
 @container(max-height:340px){#enemyPortrait{width:min(100%,32cqh);justify-self:center}#playArea #encounter{grid-template-columns:23% 1fr;gap:7px}#enemyFacts{padding-top:3px}}
 
 #playArea #game #heading .boostLabel{color:#ffda7c;white-space:nowrap}
+
+/* Campaign selection and confirmation */
+#playArea .banner #firstFront{width:100%;height:max(44px,8cqh);background:linear-gradient(#716961,#463f3b)}
+#playArea .banner #drill{width:clamp(48px,12cqh,96px);display:grid;place-content:center;color:#bcb6ae;opacity:.82;background:#373130}
+#playArea .banner.drill{background:linear-gradient(115deg,#532c2de0,#794140a3,#412526c9)}
+#playArea #newCampaign[open]{width:min(420px,86cqw);padding:clamp(16px,4cqh,32px);text-align:center;margin:auto}
+#newCampaign p{margin:1em 0;line-height:1.4;text-transform:none}
+#newCampaign div{display:flex;gap:12px}
+#playArea #newCampaign button{flex:1;min-height:44px;font-size:clamp(13px,3.6cqh,20px)}
+#playArea #newCampaign .blue{background:#285f7e}
+#playArea #home[data-page="2"] #weaponList{grid-template-rows:repeat(5,minmax(44px,1fr))}
+#playArea #home[data-page="2"] #weaponList button>.gem{width:min(8cqw,12.4cqh)}
+#playArea #home #grid.shop button:disabled{opacity:.76}
+#playArea #game #heading .boostLabel{color:#dadadacc}
+#playArea #game[data-focus=yes] #ranks:not([hidden]){display:grid;grid-template-rows:repeat(2,minmax(0,1fr));width:min(31cqw,260px);padding:2px 4px;gap:1px;overflow:hidden}
+#ranks .versus{display:grid;grid-template-columns:clamp(48px,11cqh,68px) repeat(5,minmax(0,1fr));align-items:center;border-radius:5px;background:#14493170;color:#abf0af;min-height:0}
+#ranks .versus.bad{color:#ffb3a7;background:#672e3470}
+#ranks .versus b{display:flex;align-items:center;justify-content:center;font-size:clamp(13px,2.8cqh,19px)}
+#ranks .versus .ico{width:1em;height:1em}
+#ranks .versus span{display:grid;place-items:center;min-width:0;height:100%;min-height:0}
+#playArea #game #ranks .gem{display:block;float:none;width:100%;height:min(7cqh,40px);max-height:100%;object-fit:contain;margin:0}
+#playArea #game[data-focus=yes][data-side=left] #intel{bottom:1cqh;left:calc(var(--edge) + max(56px,13cqh) + 4px);max-height:max(48px,12cqh)}
+#playArea #game[data-focus=yes][data-side=left] #intel .waveRow+.waveRow{display:none}
+@container(max-height:365px){
+ #playArea #home[data-page="2"] #weaponShelf{top:15%;bottom:10%}
+ #playArea .banner{grid-template-columns:18% 35% 23%}
+}
+
+#playArea #readout .gem{width:min(18cqw,27cqh);max-height:26cqh;filter:drop-shadow(0 3px 2px #12151ca8)}
+#playArea #home #grid.guide .gem.emblem{object-fit:contain}

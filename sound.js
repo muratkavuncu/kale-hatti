@@ -18,7 +18,8 @@ const cues={
 // A unit group shares a footprint. Indices match unitsDB, including the three commanders and Tabor.
 const movement=[
  [.135,1.46],[.105,2.52],[.123,2.06],[.138,1.4],[.13,1.31],[.123,2.1],
- [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16],[.123,1.6]
+ [.118,2.22],[.102,2.38],[.152,2.16],[.134,2.41],[.152,2.16],[.123,1.6],
+ [.1,1.66],[.109,1.9],[.119,2.12]
 ];
 const instruments=['drum','rim','lute','reed'];
 const environments=['pine','shore','night','gale','forge'];
@@ -148,16 +149,17 @@ function effect(key,x=480,rank=1,burst=72){
 function movementSound(k,x,preview=false){
  if(muted||!audio||!volume||!movement[k])return;
  initMix();
- const now=audio.currentTime,key='move'+k,[gain,spacing]=movement[k];
+ const now=audio.currentTime,key='move'+([11,5,2][k-12]??k),[gain,spacing]=movement[k];
+ const pitch=[1.18,1.06,.89][k-12]??1;
  if(preview){
   for(const v of voices)if(v.group==='motion'){
    v.level.gain.setTargetAtTime(0,now,.01);v.source.stop(now+.05);voices.delete(v)
   }
-  playVoice(key,'motion',gain*2.2,1,x);return
+  playVoice(key,'motion',gain*2.2,pitch,x);return
  }
  if(now-(lastCue.motion??-10)<.39||now-(lastCue[key]??-10)<spacing)return;
  lastCue.motion=lastCue[key]=now;
- playVoice(key,'motion',gain,.96+Math.random()*.08,x)
+ playVoice(key,'motion',gain,pitch*(.96+Math.random()*.08),x)
 }
 // Two four-bar phrases. The frame loop schedules a short lookahead on the audio clock.
 // No timer, audio loop or background animation is needed between waves.

@@ -1,4 +1,23 @@
 'use strict';
+// The first campaign keeps its original keys. New campaigns get isolated saves.
+let campaignPrefix='';
+try{campaignPrefix=localStorage.getItem('kh-active-campaign')||''}catch{}
+const campaignStore={
+ getItem:key=>localStorage.getItem(campaignPrefix+key),
+ setItem:(key,value)=>localStorage.setItem(campaignPrefix+key,value),
+ removeItem:key=>localStorage.removeItem(campaignPrefix+key)
+};
+function newCampaign(){
+ const prefix='kh-run-'+Date.now()+'-';
+ try{localStorage.setItem('kh-active-campaign',prefix)}catch{return false}
+ campaignPrefix=prefix;
+ sessionStars.length=0;levels=loadLevels();firstTactics.fill(0);
+ invested.fill(0);weaponPicks=loadWeaponPicks();
+ lessons.clear();seenUnits.clear();guideClass=0;
+ family=trackIndex=rankIndex=0;workshop=false;
+ goHome();return true
+}
+
 // Interface icons share one 24 x 24 grid and inherit the surrounding text color.
 const glyphs={
  locked:'M5 10H19V21H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
@@ -104,28 +123,28 @@ function roadDistance(x,y,points){
 }
 // One authored sequence per front. Each token is a wave, each letter a formation.
 // Formation letters are stable IDs, in unitsDB order.
-const formations='putcimofsybr';
+const formations='putcimofsybrvkn';
 const fronts=[
  [7, 'p8 p10 p12 p14 p16 p19', [0,1,2,3,4,7,10]],
- [8, 'p10 u8 p13 u11 p16 p12u5 u12p7', [0,1,2,3,5,7,9,10]],
- [10,'p10 t5 u11 p14 t7 p17 u12t4 p13t6'],
- [9, 'p11 r9 u12 r13 t8 p16 r12p6 r14t5'],
- [10,'p11 i10 u13 t8 i15 r15 p17 i12p8 i14t6'],
- [9, 'u11 u13 p14 t8 u20 i16 u22 u16t5s'],
- [10,'p11 i12 p10m4 p15 m7 t9 p14m5 m9 p10m6s'],
- [9, 'i11 r12 c9 t8 r17 m9 r20 i10r12 c12m6s'],
- [11,'p11 u12 t7 m7 r16 t9 p13t5 t11 u12t8 t10m6s'],
- [10,'u11 i13 u16 p17 i19 u20 u14p8 r11m6 i24 u17t6s'],
- [11,'p11 u10 i15 f9 m8 f12 p16f5 f13 i11f8 f10t5s'],
- [12,'p11 r13 u15 c13 m9 c16 p14t6 c18 r13c9 f12m6 c15t6y'],
- [11,'p11 m7 f10 r15 m9 t11 p12m7 m12 f11t6 m10t6 m10t7y'],
- [12,'i11 u14 i15 p17 t10 i22 r12c8 i23 m11 i15f8 u14t7 i14m7y'],
- [11,'o10 u14 o13 m9 o16 i20 u12o9 o19 f12t6 o14t7 o14c8s'],
- [12,'u12 o12 r14 u18 m9 u23 o14m5 f14 u16o8 o15f7 i15m8 u16o10b'],
- [13,'p12 i14 t8 c15 r13m5 m10 p14t6 c20 t12 p14m8 f14c9 c15t7b'],
- [12,'p12 i14 u16 i18 o17 t10 u15f7 o20 r15t7 c14f8 o14m8 m10f9 p16t8b'],
- [13,'i12 m7 u16 f12 r12t5 o13f7 m11 u14o8 f16 p15t8 o14t8 f12m8 m10t9 i16c12b'],
- [14,'p12 u15 i17 m9 u14t5 o14f7 c19 m12 r16t7 o14m9 f13t8 u17o11 c15t9 m11t9 c14t8syb']
+ [8, 'p10 u8 v11 u11 p16 p12u5 u12p7', [0,1,2,3,5,7,9,10]],
+ [10,'p10 t5 u11 v13 t7 p17 u12t4 p13t6'],
+ [9, 'p11 r9 u12 r13 t8 k13 r12p6 r14t5'],
+ [10,'p11 i10 u13 t8 i15 r15 k14 i12p8 i14t6'],
+ [9, 'u11 u13 v14 t8 u20 i16 u22 u16t5s'],
+ [10,'p11 i12 p10m4 k12 m7 t9 p14m5 m9 p10m6s'],
+ [9, 'i11 r12 c9 t8 r17 n8 r20 i10r12 c12m6s'],
+ [11,'p11 u12 t7 m7 r16 t9 k11t5 t11 u12t8 t10m6s'],
+ [10,'u11 i13 u16 v17 i19 u20 u14p8 r11m6 i24 u17t6s'],
+ [11,'p11 u10 i15 f9 n8 f12 p16f5 f13 i11f8 f10t5s'],
+ [12,'p11 r13 u15 c13 m9 c16 k12t6 c18 r13c9 f12m6 c15t6y'],
+ [11,'p11 m7 f10 r15 n9 t11 p12m7 m12 f11t6 m10t6 m10t7y'],
+ [12,'i11 u14 i15 v17 t10 i22 r12c8 i23 m11 i15f8 u14t7 i14m7y'],
+ [11,'o10 u14 o13 n9 o16 i20 u12o9 o19 f12t6 o14t7 o14c8s'],
+ [12,'u12 o12 k12 u18 m9 u23 o14m5 f14 u16o8 o15f7 i15m8 u16o10b'],
+ [13,'p12 i14 t8 c15 r13m5 n10 p14t6 c20 t12 p14m8 f14c9 c15t7b'],
+ [12,'p12 i14 u16 i18 o17 n11 u15f7 o20 r15t7 c14f8 o14m8 m10f9 p16t8b'],
+ [13,'i12 m7 u16 f12 r12t5 o13f7 n11 u14o8 f16 p15t8 o14t8 f12m8 m10t9 i16c12b'],
+ [14,'p12 u15 i17 n9 u14t5 o14f7 c19 m12 r16t7 o14m9 f13t8 u17o11 c15t9 m11t9 c14t8syb']
 ].map(([slots,script,indices])=>({
  slots,indices,waves:script.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
   ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat())
@@ -133,14 +152,15 @@ const fronts=[
 // Stable save IDs, ordered by rank within each branch of the field guide.
 const unitClasses=[
  ['Piyade','group',[0,4,3],'#a2dc95'],
- ['Araçlar','shield',[11,5,2],'#8dc7ef'],
+ ['Motorlu','rate',[12,13,14],'#dbbd86'],
+ ['Zırhlı','shield',[11,5,2],'#8dc7ef'],
  ['Hava','air',[1,7,6],'#bfadff'],
  ['Komutanlar','strong',[8,9,10],'#efb599']
 ];
 const infantry=k=>unitClasses[0][2].includes(k);
-const airborne=k=>unitClasses[2][2].includes(k);
-const boss=k=>unitClasses[3][2].includes(k);
-const armored=k=>k===2||k===5||k===8;
+const airborne=k=>unitClasses[3][2].includes(k);
+const boss=k=>unitClasses[4][2].includes(k);
+const armored=k=>k===2||k===5||k===8||k===14;
 const usesClassic=r=>r?.pads?.length===12&&r.contentVersion!==3;
 function expandMaps(maps){
  for(let [name,y,...coords] of routes){
@@ -184,13 +204,17 @@ const unitsDB=[
  ['Konstantin',5,46,4,42,29,16,12,'Yakınındaki birliklere kalkan verir.'],
  ['Doria',5.4,52,4,44,29,16,12,'Yakındaki bir kuleyi 2 sn susturur.'],
  ['Bohemond',5.8,44,4,46,29,16,12,'Yenilince iki Stradiot çıkar.'],
- ['Tabor',.9,81,1,8,20,0,0,'Her virajdan sonra kısa süreliğine %35 hızlanır.']
+ ['Tabor',.9,81,1,8,20,0,0,'Her virajdan sonra kısa süreliğine %35 hızlanır.'],
+ ['Keşif Arabası',.94,83,1,7,18,0,0,'Hızlı ve hafif. Yıldırım seri atışla etkilidir.'],
+ ['İkmal Kamyonu',1.26,65,1,9,20,0,0,'Kasası darbelere dayanır. Fatih toplu geçişlerde etkilidir.'],
+ ['Zırhlı Kamyon',1.69,54,2,11,22,0,0,'Zırhlı gövdesi seri atışa dayanır. Fatih zırhı deler.']
 ];
 // Icon and value pairs in unitsDB order. The full sentence stays in the accessible label.
 const unitTraits=[
  [['group','']],[['air','']],[['shield','']],[['group',''],['heart','−2']],
  [['rate','3 sn']],[['shield','%35']],[['air',''],['repair','%3']],[['air',''],['chill','✕']],
- [['strong',''],['shield','+']],[['strong',''],['mute','2 sn']],[['strong',''],['split','2']],[['turn','%35']]
+ [['strong',''],['shield','+']],[['strong',''],['mute','2 sn']],[['strong',''],['split','2']],[['turn','%35']],
+ [['rate','83']],[['group',''],['rate','65']],[['shield',''],['heart','−2']]
 ];
 function unitBrief(i){
  const better=matchup.findIndex(row=>row[i]>0),worse=matchup.findIndex(row=>row[i]<0);
@@ -274,7 +298,7 @@ const tactics=[
 ];
 function loadTactics(){
  let saved;
- try{saved=JSON.parse(localStorage.getItem('kh-tactics-v1'))}catch{}
+ try{saved=JSON.parse(campaignStore.getItem('kh-tactics-v1'))}catch{}
  return tactics.map((_,i)=>[0,1].includes(saved?.[i])?saved[i]:null)
 }
 // A previously unlocked tactic stays first, even on an old level-one profile.
@@ -324,13 +348,13 @@ function perkContent(i){
 }
 function syncPerk(card,i,left){
  const n=levels[i],max=n===5;
- card.disabled=false;
+ card.disabled=max||left<n+1;
  card.className=max?'mastered':left<n+1?'locked':'ready';
  card.setAttribute('aria-label',perks[i].name+' '+n+'/5, '+perks[i].stat+' '+perks[i].value(n)+(max?', tam seviye':', sonraki '+perks[i].value(n+1)+', '+(n+1)+' yıldız'))
 }
 function loadLevels(){
  try{
-  const a=JSON.parse(localStorage.getItem('kh-perks'));
+  const a=JSON.parse(campaignStore.getItem('kh-perks'));
   if(Array.isArray(a)&&a.length===4&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=5))return a
  }catch{}
  return [0,0,0,0]
@@ -434,7 +458,7 @@ function nextPart(k,key){
 }
 function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks){
  if(!Number.isSafeInteger(balance)||balance<0)return false;
- try{localStorage.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear}))}catch{return false}
+ try{campaignStore.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear}))}catch{return false}
  akce=balance;weaponPicks=picks;invested=spent;racks=gear;return true
 }
 function buyWeaponStep(k,rank,key=null){
@@ -448,13 +472,6 @@ function buyWeaponStep(k,rank,key=null){
  const updated=key===null?{...rack,rank}:{...rack,slots:rack.slots.concat(rank)};
  const picks=weaponPicks.map((row,i)=>i===k&&key!==null?row.concat(key):row);
  return commitArmory(akce-cost,picks,invested.map((n,i)=>i===k?n+cost:n),racks.map((r,i)=>i===k?updated:r))
-}
-function refundWeapon(k){
- const r=racks[k];
- if(!invested[k])return false;
- const reset={...r,rank:r.floor,slots:r.slots.slice(0,r.free)};
- return commitArmory(akce+invested[k],weaponPicks.map((p,i)=>i===k?p.slice(0,r.free):p),
-  invested.map((v,i)=>i===k?0:v),racks.map((v,i)=>i===k?reset:v))
 }
 function rackTotal(k,row,rack){
  const used=new Set();
@@ -501,10 +518,10 @@ function restoreRack(k,row,data){
 }
 function loadWeaponPicks(){
  let saved,data;
- try{data=JSON.parse(localStorage.getItem(armoryKey))}catch{}
+ try{data=JSON.parse(campaignStore.getItem(armoryKey))}catch{}
  if(!data||!Number.isSafeInteger(data.balance)||data.balance<0||!Array.isArray(data.picks))data=null;
  akce=data?.balance||0;
- if(!data)try{saved=JSON.parse(localStorage.getItem(weaponKey)??localStorage.getItem('kh-weapon-trees-v1'))}catch{}
+ if(!data)try{saved=JSON.parse(campaignStore.getItem(weaponKey)??campaignStore.getItem('kh-weapon-trees-v1'))}catch{}
  const cap=data?12:legacyCapacity(starsTotal());
  const rows=weaponTrees.map((_,k)=>validPicks(k,data?data.picks[k]:Array.isArray(saved)&&saved[k],cap));
  racks=rows.map((row,k)=>restoreRack(k,row,data));
@@ -549,18 +566,13 @@ function statValue(s,key){
   default:return fmt(s[key])
  }
 }
-// Both sheets preview the actual resulting stats, including previously earned bonuses.
-function statPanel(k,pad=null){
- const battle=!!pad,picks=battle?pad.picks||[]:weaponPicks[k];
- const left=battle?pad.level-picks.length:akce;
- const box=$(battle?'branchRows':'weaponRows'),points=$(battle?'treePoints':'weaponStars');
- const reset=$(battle?'treeReset':'weaponReset');
- const preview=list=>battle?stats({...pad,picks:list}):stats({type:k,level:1},list,true);
- const current=preview(battle?picks:partsFor(k,3));
- const root=$(battle?'branchRoot':'weaponRoot');
- const keys=battle?Object.keys(statSteps[k]):researchKeys;
- const countFor=key=>battle?statCount(k,picks,key,true):researchCount(k,key);
- $(battle?'towerTree':'weaponTree').style.setProperty?.('--tone',towerLights[k]);
+function statPanel(k){
+ const picks=weaponPicks[k],left=akce;
+ const box=$('weaponRows'),points=$('weaponStars'),root=$('weaponRoot');
+ const preview=list=>stats({type:k,level:1},list,true);
+ const current=preview(partsFor(k,3)),keys=researchKeys;
+ const countFor=key=>researchCount(k,key);
+ $('weaponTree').style.setProperty?.('--tone',towerLights[k]);
  // Each path ends at the centre of a row. No branch depends on another.
  const paths=[],lit=[];
  keys.forEach((key,i)=>{
@@ -569,49 +581,28 @@ function statPanel(k,pad=null){
   // Draw powered lines last so a shared section always stays lit.
   (countFor(key)?lit:paths).push(path)
  });
- root.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+paths.join('')+'"/><path class="lit" d="'+lit.join('')+'"/></svg><span>'+emblem(k,false,pad?.level||1)+'</span>';
- function apply(list,key){
-  if(battle){
-   if(selected!==pad||pad.type!==k||over)return;
-   pad.picks=list;
-   if(key){
-    // The dialog's close handler resumes only a wave it paused itself.
-    $('towerTree').close();
-    closeTowerPanel();hud();save();
-    effect('perk');pulse(pad.x,pad.y,towerLights[k],'+',38);
-    return
-   }
-   panel();hud();save()
-  }else{
-   if(weaponPicks[k]!==picks)return;
-   const ok=key?buyWeaponStep(k,nextPart(k,key),key):refundWeapon(k);
-   if(!ok){$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
-   syncWeaponCard(k);armoryHeading();updateBrief()
-  }
-  statPanel(k,pad);
-  effect(key?'perk':'switch');
-  glint(points,types[k][1])
+ root.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+paths.join('')+'"/><path class="lit" d="'+lit.join('')+'"/></svg><span>'+emblem(k,false,1,towerKit(k,1).modules)+'</span>';
+ function apply(key){
+  if(weaponPicks[k]!==picks)return;
+  if(!buyWeaponStep(k,nextPart(k,key),key)){$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
+  syncWeaponCard(k);armoryHeading();updateBrief();statPanel(k);
+  effect('perk');glint(points,types[k][1])
  }
- points.innerHTML=icon(battle?'point':'akce')+left;points.setAttribute('aria-label',left+(battle?' puan':' Akçe'));
- if(!battle){
-  $('weaponTip').textContent='';
-  reset.title=invested[k]+' Akçe geri al';reset.setAttribute('aria-label',reset.title)
- }
- reset.disabled=battle?!picks.length:!invested[k];
- reset.onclick=()=>{if(!reset.disabled)apply([])};
+ points.innerHTML=icon('akce')+left;points.setAttribute('aria-label',left+' Akçe');
+ $('weaponTip').textContent='';
  box.replaceChildren();
  for(const key of keys){
   const count=countFor(key),max=count===3;
-  const row=document.createElement('button'),next=battle?picks.concat(key):partsFor(k,3).concat(partBonuses(k,key));
+  const row=document.createElement('button'),next=partsFor(k,3).concat(partBonuses(k,key));
   const after=max?'':statValue(preview(next),key);
-  const price=battle?1:prices[nextPart(k,key)-1],available=(battle||weaponOpen(k))&&!max&&Number.isFinite(price)&&left>=price;
+  const price=prices[nextPart(k,key)-1],available=weaponOpen(k)&&!max&&Number.isFinite(price)&&left>=price;
   const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&available?'available':'')+'"></i>').join('');
   row.disabled=!available;
   if(max)row.className='complete';
   row.innerHTML='<strong>'+icon(key)+'<span>'+statLabels[key]+'</span></strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
-    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):battle?icon('up')+'1'+icon('point'):price?price+icon('akce'):'🔒')+'</b>';
-  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', '+price+(battle?' puan':' Akçe')));
-  row.onclick=()=>{if(!row.disabled)apply(next,key)};
+    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):price?price+icon('akce'):'🔒')+'</b>';
+  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', '+price+' Akçe'));
+  row.onclick=()=>{if(!row.disabled)apply(key)};
   box.append(row)
  }
 }
@@ -630,7 +621,7 @@ function buy(i){
  let price=levels[i]+1;
  if(price>5||price>starsTotal()-starsUsed())return;
  levels[i]++;
- try{localStorage.setItem('kh-perks',JSON.stringify(levels))}
+ try{campaignStore.setItem('kh-perks',JSON.stringify(levels))}
  catch{levels[i]--;$('notice').className='';$('notice').textContent='Yükseltme kaydedilemedi.';return}
  const left=starsTotal()-starsUsed(),cards=$('grid').children;
  effect('upgrade');
@@ -641,11 +632,11 @@ function buy(i){
  syncWallet(left);
  updateBrief();showBalance(left);
  shower(card.querySelector?.('.perkBadge')||card,price===5?22:10);
- glint($('notice'));receipt('−'+price+' ★');return true
+ glint($('notice'));receipt(perks[i].name+' · '+levels[i]+'/5');return true
 }
 let picked=0,page=0,home=true;
 function readRun(i){
- try{return JSON.parse(localStorage.getItem('kh-save-v1-'+i))}catch{return null}
+ try{return JSON.parse(campaignStore.getItem('kh-save-v1-'+i))}catch{return null}
 }
 function lastUnlocked(){
  const first=maps.findIndex((_,i)=>!best(i));
@@ -676,7 +667,7 @@ function goHome(){
  if(!home){save();paused=true;quietVoices('all');effect('page')}
  home=true;page=0;
  let lastId=0;
- try{lastId=Number(localStorage.getItem('kh-last'))}catch{}
+ try{lastId=Number(campaignStore.getItem('kh-last'))}catch{}
  const limit=syncStageOptions();
  picked=maps[lastId]&&lastId<=limit?lastId:limit;
  if(best(picked)&&!readRun(picked)&&!best(limit))picked=limit;
@@ -777,7 +768,7 @@ function renderMenu(){
   let el=item(routeMark(i)+'<strong>'+String(i+1).padStart(2,'0')+'</strong><small>'+name+'</small><b>'+'★'.repeat(n)+'<span>'+'☆'.repeat(3-n)+'</span>'+'</b>'+(r?.wave?'<em>Ⅱ</em>':''),()=>{picked=i;effect('pin');renderMenu();animateUI($('preview'),[{opacity:.62,filter:'brightness(1.4)'},{opacity:1,filter:'none'}]);glint($('menuName'))},picked===i?'active':'');
   el.style.setProperty?.('--tone',scenes[i][3]);el.style.setProperty?.('--tint',scenes[i][3]+'21');el.setAttribute('aria-pressed',String(picked===i));el.style.borderTopColor=scenes[i][3]+'86';el.title=frontLabel(i);el.setAttribute('aria-label',(i+1)+' '+el.title+' · '+n+' yıldız')
  });
- if(page===1)perks.forEach((_,i)=>syncPerk(item(perkContent(i),()=>openPerk(i)),i,left));
+ if(page===1)perks.forEach((_,i)=>syncPerk(item(perkContent(i),()=>buy(i)),i,left));
  if(page===2)renderGuide(item);
  else{
   grid.setAttribute('aria-label',page?'Genel':'Cepheler');
