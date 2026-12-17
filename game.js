@@ -451,7 +451,7 @@ function applyStats(out,k,picks,battle){
   }
  }
 }
-function stats(t,family=weaponPicks[t.type],baseRange=false){
+function stats(t,family=towerKit(t.type,t.level).bonuses,baseRange=false){
  const a=types[t.type],perks={power:0,radius:0,rate:2*levels[3],flight:0,duration:0,chill:0,blast:0,burst:0};
  applyStats(perks,t.type,family,false);
  applyStats(perks,t.type,t.picks,true);
@@ -470,6 +470,7 @@ const towerActions={
  upgrade:['Yükselt','M3 11 12 3 21 11 M3 20 12 12 21 20'],
  sell:['Sat','M4 8v12h16V8H4 M5 8V5l12-2v5 M20 12h-6v4h6'],
  cancel:['Vazgeç','M5 5 19 19 M19 5 5 19'],
+ locked:['Rütbe kilitli','M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3'],
  maxed:['Maksimum','M3 13 9 19 21 5']
 };
 const glyphButton=kind=>'<span class="actLabel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+towerActions[kind][1]+'"/></svg></span>';
@@ -499,14 +500,23 @@ function panel(){
   const [label]=towerActions[kind];
   const b=button(glyphButton(kind)+(amount?'<b>'+amount+icon('coin')+'</b>':''),fn,false,kind==='cancel');
   b.title=label;b.setAttribute('aria-label',label+(amount?' '+amount+' altın':''));
-  b.className='action '+kind;b.disabled=kind==='maxed'||(kind==='upgrade'&&coins<amount)
+  b.className='action '+kind;b.disabled=kind==='maxed'||kind==='locked'||(kind==='upgrade'&&coins<amount)
  }
  function note(s){$('hint').className=s.includes('gerekiyor')?'warn':'';$('hint').innerHTML=s;if($('hint').className){glint($('hint'),'#ff8466');glint($('gold'),'#ff8466')}}
  if(p&&p.type>=0){
  let a=types[p.type],s=stats(p),refund=Math.floor(.7*p.spent);
  $('heading').textContent=a[0]+' '+rankName[p.level];
- note(towerInfo(p,p.level<3));
- if(p.level<3)action('upgrade',s.cost,()=>{
+ const locked=p.level<3&&p.level>=racks[p.type].rank;
+ note(towerInfo(p,p.level<3&&!locked));
+ if(locked){
+  action('locked',null,()=>{});
+  const b=box.children[0];
+  $('hint').innerHTML+='<span class="chip">'+glyphButton('locked')+' Silahlar '+rankName[p.level+1]+'</span>';
+  b.title='Silahlar · '+a[0]+' '+rankName[p.level+1];
+  b.setAttribute('aria-label',b.title+' kilitli');
+  b.innerHTML+='<b>'+rankName[p.level+1]+'</b>'
+ }else if(p.level<3)action('upgrade',s.cost,()=>{
+ if(p.level>=racks[p.type].rank)return;
  if(coins<s.cost)return note(coinShort(s.cost-coins));
  coins-=s.cost;p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70',rankName[p.level],54);effect('upgrade',p.x);panel();shower($('ranks'));glint($('heading'))
  });else {action('maxed',null,()=>{})}
@@ -1955,6 +1965,132 @@ function towerCore(k,level,color){
  }
  c.restore()
 }
+// A single component drawing is shared by its research tile and the rotating turret.
+const partNames=[
+ ['Namlu freni','Refleks nişangâh','Şarjör','Soğutucu'],
+ ['Buz çatalı','Kristal mercek','Enerji hücresi','Kriyo tüpü'],
+ ['Çelik bilezik','Top dürbünü','Yükleyici','Şarapnel kapsülü'],
+ ['Kanatçık','Güdüm radarı','Besleme kızağı','İtici']
+];
+const kits=new Map();
+function towerKit(k,level){
+ const rack=racks[k],row=weaponPicks[k],id=3*k+level;
+ const cached=kits.get(id);
+ if(cached&&cached.row===row&&cached.rack===rack)return cached;
+ const keys=Object.keys(statSteps[k]),modules=[0,0,0,0];
+ row.forEach((token,i)=>{
+  const rank=slotRank(k,i);
+  if(rank<=level)modules[keys.indexOf(statKey(k,token,i,false))]|=1<<(rank-1)
+ });
+ const kit={row,rack,modules,bonuses:partsFor(k,level)};
+ kits.set(id,kit);return kit
+}
+function drawModule(k,index,rank){
+ const ink='#112030',steel='#8297a4',edge='#cbdae1',accent=['#e8b764','#8adff5','#f1996e','#c39ce7'][k];
+ const n=rank-1;
+ c.save();c.lineJoin='round';c.lineCap='round';
+ if(index===0){
+  if(k===0){
+   const w=7+n;rect(-w,-6,2*w,12,ink);rect(2-w,-4,2*w-4,8,steel);
+   rect(2-w,-4,3,8,edge);
+   for(let j=0;j<rank;j++)rect(-3+n-j*2,-3+3*j,7,1.7,ink)
+  }else if(k===1){
+   for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    outlined('#528aa6',3,5,4,-4,9,-10-n,12,1,9,7);
+    poly(accent,6,1,9,-7,10,0,8,4);c.restore()
+   }
+   rect(-5,3,10,4,ink);
+   if(n)poly(accent,-2,3,0,-2-3*n,2,3)
+  }else if(k===2){
+   const w=14+n;
+   outlined(steel,-w,-3,3-w,-7,w-3,-7,w,-3,w,6,-w,6);
+   rect(3-w,-4,2*w-6,5,ink);rect(3-w,2,2*w-6,2,edge);
+   for(const side of [-1,1])rect(side*(w-2)-1,-2,2,5,accent);
+   if(n)for(let j=0;j<n;j++)rect(-5+7*j,-4,3,5,steel)
+  }else{
+   for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    outlined(accent,6,-7-n,15,1,17,8,6,5);rect(8,-1,3,5,edge);
+    if(n)poly('#684992',11,-1,14,2,14,4+n,11,4);c.restore()
+   }
+  }
+ }else if(index===1){
+  if(k===3){
+   oval(0,0,9,9,ink);oval(0,0,6.6,6.6,'#485574');
+   poly(accent,0,0,0,-6,4,-5,6,0);oval(-3,2,1.7,1.7,edge)
+  }else{
+   const tall=k===2?10:7;
+   rect(-6,-tall,12,2*tall,ink);rect(-4,0,8,tall-2,steel);
+   if(k===1){
+    outlined(accent,0,-10,7,-2,0,6,-7,-2);poly(edge,0,-7,0,3,-4,-2)
+   }else{
+    oval(0,-3,7+n,7+n,ink);oval(0,-3,5+n,5+n,'#5694ab');
+    oval(-1.5,-5,2,2,'#dfefea');rect(-3,tall-3,6,2,accent)
+   }
+  }
+  if(n){
+   rect(-10,-3,3,6,ink);rect(7,-3,3,6,ink);
+   if(n===2){line(-4,-2,4,-2,edge,1.5);line(0,-6,0,2,edge,1.5)}
+  }
+ }else if(index===2){
+  const w=10+n;
+  outlined('#445768',-w,-5,w,-5,w,4,w-3,7,3-w,7,-w,4);
+  for(let j=0;j<rank+2;j++){
+   const x=(j-(rank+1)/2)*4.2;
+   if(k===0||k===2){
+    poly(accent,x-1.65,4,x-1.65,-2,x,-5,x+1.65,-2,x+1.65,4);
+    rect(x-1.65,2,3.3,1.7,'#f6dc9c')
+   }else{
+    rect(x-1.4,-3,2.8,7,accent);rect(x-1.4,-3,2.8,2,edge)
+   }
+  }
+ }else if(k===0){
+  rect(-7,-8,14,16,ink);
+  for(let j=0;j<3+n;j++)rect(-5,-6+j*(10/(2+n)),10,1.8,j===0?edge:steel)
+ }else if(k===1){
+  outlined('#4d8caa',-6,-6,-3,-10,3,-10,6,-6,6,7,3,10,-3,10,-6,7);
+  rect(-3,-5,6,10,accent);rect(-3,-4,2,6,edge);
+  for(let j=0;j<n;j++)rect(-5,-3+5*j,10,2,ink)
+ }else if(k===2){
+  oval(0,0,9,9,ink);oval(0,0,6.6,6.6,'#c87948');
+  for(let i=0;i<3+n;i++){
+   const a=i*2*Math.PI/(3+n);oval(3.7*Math.cos(a),3.7*Math.sin(a),1.6,1.6,'#f4d599')
+  }
+ }else{
+  outlined(steel,-4,-9,4,-9,6,1,3,3,7,9,-7,9,-3,3,-6,1);
+  rect(-5,-4,10,4,accent);rect(-4,6,8,3,ink);
+  for(let j=0;j<n;j++)rect(-4,-8+3*j,8,1.7,edge)
+ }
+ c.restore()
+}
+function drawKit(k,level,modules){
+ const side=18+(level-1)*2;
+ for(let i=0;i<4;i++){
+  const mask=modules[i];if(!mask)continue;
+  const rank=mask>=4?3:mask>=2?2:1;
+  c.save();
+  if(i===0)c.translate(0,k===3?-6:towerTip(k,level-1)+5);
+  else if(i===2)c.translate(0,k===3?21:18);
+  else c.translate(i===1?-side:side,i===1?-2:5);
+  drawModule(k,i,rank);
+  if(mask&(mask-1))for(let j=0;j<3;j++)if(mask&(1<<j))rect(-4+3*j,3,2,2,'#ffe0a0');
+  c.restore()
+ }
+}
+function partImage(k,index,rank){
+ const key='part-'+k+'-'+index+'-'+rank;
+ if(!emblems.has(key)){
+  const old=c,canvas=document.createElement('canvas');
+  canvas.width=120;canvas.height=88;c=canvas.getContext('2d');
+  try{
+   c.translate(60,44);const scale=index===0?[4.7,3.5,3.2,3][k]:index===2?4:3.6;
+   c.scale(scale,scale);drawModule(k,index,rank);
+   emblems.set(key,canvas.toDataURL())
+  }finally{c=old}
+ }
+ return '<img class="component" alt="" src="'+emblems.get(key)+'">'
+}
 const rankUpAt=new WeakMap();
 function drawRank(level,x,y,age){
  const glow=age>=0&&age<.36?Math.sin(Math.PI*age/.36):0;
@@ -1978,7 +2114,7 @@ function drawRank(level,x,y,age){
  }
  c.restore()
 }
-function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
+function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,level).modules){
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
  const size=level===1?.84:level===2?.98:1.11;
@@ -1999,19 +2135,21 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
  }
  towerShell(k,level,color,metal);
  if(level>1)towerCore(k,level,color);
+ drawKit(k,level,modules);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side);
  c.restore();
  c.restore()
 }
 const emblems=new Map();
-function emblem(k,isUnit=false,level=1){
+function emblem(k,isUnit=false,level=1,modules=null){
  if(!atlas)return '';
- const key=(isUnit?'unit':'tower'+level+'-')+k;
+ if(!isUnit)modules??=towerKit(k,level).modules;
+ const key=isUnit?'unit'+k:'tower'+level+'-'+k+'-'+modules.join('');
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=112;
   c=icon.getContext('2d');c.translate(56,56);
   if(isUnit){const zoom=boss(k)?1.75:infantry(k)?2.47:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
-  else{const scale=level===1?1.54:1.28;c.scale(scale,scale);paintTower(k,level,0,0,0,false,false)}
+  else{const scale=level===1?1.54:1.28;c.scale(scale,scale);paintTower(k,level,0,0,0,false,false,modules)}
   c=old;emblems.set(key,icon.toDataURL())
  }
  return '<img class="gem emblem" alt="" src="'+emblems.get(key)+'">'
@@ -2025,7 +2163,12 @@ function towerPreview(p){
   const x=84*i-42;
   if(i===p.level)rect(x-40,2,80,106,'#344452');
   c.save();c.translate(x,42);c.scale(.84,.84);
+  const locked=i>Math.max(p.level,racks[p.type].rank);
+  if(locked)c.globalAlpha=.32;
   paintTower(p.type,i,0,0,0,i===p.level);c.restore();
+  if(locked){
+   ring(x,39,6,'#ede5d8',3);rect(x-9,40,18,12,'#ede5d8');rect(x-1,44,2,5,'#1c2531')
+  }
   c.textAlign='center';c.font='bold 13px system-ui';
   c.fillStyle=i===p.level?'#8cefe1':'#c0d0dc';
   c.fillText(rankName[i],x,102)

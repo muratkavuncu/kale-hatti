@@ -388,33 +388,90 @@ function validPicks(k,row,limit,battle=false){
 }
 const armoryKey='kh-armory-v1',prices=[60,100,150];
 const rewardFor=(id,stars)=>45+id*2+5*stars;
+const rankCosts=[0,60,100];
 let akce=0,invested=[0,0,0,0];
-// Keep purchases, refundable spend and cash in one atomic save. Legacy bonuses carry no cash value.
-function commitArmory(balance,picks=weaponPicks,spent=invested){
+const newRack=()=>({rank:1,floor:1,slots:[],free:0});
+let racks=weaponTrees.map(newRack);
+let weaponPicks=weaponTrees.map(()=>[]);
+const slotRank=(k,i)=>racks[k].slots[i]||statCount(k,weaponPicks[k].slice(0,i+1),statKey(k,weaponPicks[k][i],i,false),false);
+function partOwned(k,key,rank){
+ return weaponPicks[k].some((token,i)=>statKey(k,token,i,false)===key&&slotRank(k,i)===rank)
+}
+// Zero denotes an older bonus which continues to apply to every rank.
+function partsFor(k,rank){
+ return weaponPicks[k].filter((_,i)=>(racks[k].slots[i]||0)<=rank)
+}
+function nextPart(k,key){
+ for(let rank=1;rank<=racks[k].rank;rank++)if(!partOwned(k,key,rank))return rank;
+ return 0
+}
+function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks){
  if(!Number.isSafeInteger(balance)||balance<0)return false;
- try{localStorage.setItem(armoryKey,JSON.stringify({balance,picks,spent}))}catch{return false}
- akce=balance;weaponPicks=picks;invested=spent;return true
+ try{localStorage.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear}))}catch{return false}
+ akce=balance;weaponPicks=picks;invested=spent;racks=gear;return true
+}
+function buyWeaponStep(k,rank,key=null){
+ const rack=racks[k];
+ if(!rack||![1,2,3].includes(rank))return false;
+ if(key===null){
+  if(rank!==rack.rank+1)return false
+ }else if(!Object.hasOwn(statSteps[k],key)||rank>rack.rank||partOwned(k,key,rank))return false;
+ const cost=(key===null?rankCosts:prices)[rank-1];
+ if(akce<cost)return false;
+ const updated=key===null?{...rack,rank}:{...rack,slots:rack.slots.concat(rank)};
+ const picks=weaponPicks.map((row,i)=>i===k&&key!==null?row.concat(key):row);
+ return commitArmory(akce-cost,picks,invested.map((n,i)=>i===k?n+cost:n),racks.map((r,i)=>i===k?updated:r))
+}
+function refundWeapon(k){
+ const r=racks[k];
+ if(!invested[k])return false;
+ const reset={...r,rank:r.floor,slots:r.slots.slice(0,r.free)};
+ return commitArmory(akce+invested[k],weaponPicks.map((p,i)=>i===k?p.slice(0,r.free):p),
+  invested.map((v,i)=>i===k?0:v),racks.map((v,i)=>i===k?reset:v))
+}
+function restoreRack(k,row,data){
+ const saved=data?.gear?.[k],spent=data?.spent?.[k];
+ if(saved&&[1,2,3].includes(saved.rank)&&[1,2,3].includes(saved.floor)&&saved.floor<=saved.rank&&
+    Number.isInteger(saved.free)&&saved.free>=0&&saved.free<=row.length&&
+    Array.isArray(saved.slots)&&saved.slots.length===row.length){
+  const used=new Set();
+  let paid=rankCosts.slice(saved.floor,saved.rank).reduce((sum,n)=>sum+n,0);
+  const valid=saved.slots.every((v,i)=>{
+   if(!Number.isInteger(v)||v<0||v>saved.rank||i<saved.free&&v!==0)return false;
+   const key=statKey(k,row[i],i,false);
+   const rank=v||statCount(k,row.slice(0,i+1),key,false);
+   if(rank>saved.rank||used.has(key+rank))return false;
+   used.add(key+rank);
+   if(i>=saved.free)paid+=prices[rank-1];
+   return true
+  });
+  if(valid&&spent===paid){
+   invested[k]=paid;
+   return saved
+  }
+ }
+ // Existing purchases occupied successive rows of the old tree.
+ const floor=Math.max(1,...Object.keys(statSteps[k]).map(key=>statCount(k,row,key,false)));
+ invested[k]=Number.isSafeInteger(spent)&&spent>0&&spent<=row.length*150?spent:0;
+ let budget=invested[k],free=row.length;
+ while(free&&budget>0){
+  const key=statKey(k,row[free-1],free-1,false);
+  budget-=prices[statCount(k,row.slice(0,free),key,false)-1];free--
+ }
+ if(budget!==0){free=row.length;invested[k]=0}
+ return {rank:floor,floor,slots:row.map(()=>0),free}
 }
 function loadWeaponPicks(){
- let saved;
- try{
-  const data=JSON.parse(localStorage.getItem(armoryKey));
-  if(data&&Number.isSafeInteger(data.balance)&&data.balance>=0&&Array.isArray(data.picks)){
-   akce=data.balance;
-   const picks=weaponTrees.map((_,k)=>validPicks(k,data.picks[k],12));
-   invested=picks.map((row,k)=>{
-    const spent=data.spent?.[k];
-    return Number.isSafeInteger(spent)&&spent>0&&spent<=row.length*150?spent:0
-   });
-   return picks
-  }
- }catch{}
- akce=0;invested=[0,0,0,0];
- try{saved=JSON.parse(localStorage.getItem(weaponKey)??localStorage.getItem('kh-weapon-trees-v1'))}catch{}
- const cap=legacyCapacity(starsTotal());
- return weaponTrees.map((_,k)=>validPicks(k,Array.isArray(saved)&&saved[k],cap))
+ let saved,data;
+ try{data=JSON.parse(localStorage.getItem(armoryKey))}catch{}
+ if(!data||!Number.isSafeInteger(data.balance)||data.balance<0||!Array.isArray(data.picks))data=null;
+ akce=data?.balance||0;
+ if(!data)try{saved=JSON.parse(localStorage.getItem(weaponKey)??localStorage.getItem('kh-weapon-trees-v1'))}catch{}
+ const cap=data?12:legacyCapacity(starsTotal());
+ const rows=weaponTrees.map((_,k)=>validPicks(k,data?data.picks[k]:Array.isArray(saved)&&saved[k],cap));
+ racks=rows.map((row,k)=>restoreRack(k,row,data));
+ return rows
 }
-let weaponPicks=weaponTrees.map(()=>[]);
 function syncWeaponCard(k){
  const b=$('weaponList').children[k],name=types[k][0],color=towerLights[k];
  const picks=weaponPicks[k];
@@ -422,16 +479,6 @@ function syncWeaponCard(k){
  const paths=Object.keys(statSteps[k]).map(key=>'<i style="--fill:'+statCount(k,picks,key,false)*100/3+'%"></i>').join('');
  b.innerHTML=emblem(k)+'<span class="familyName">'+name+'</span><span class="skillBalance">'+paths+'</span>';
  b.setAttribute('aria-label',name+' gelişimi · '+picks.length+'/12')
-}
-function legacyCount(k,picks){
- // Only purchased steps are undone. Start with the last investment.
- let n=picks.length,budget=invested[k];
- while(n&&budget>0){
-  const key=statKey(k,picks[n-1],n-1,false);
-  budget-=prices[statCount(k,picks.slice(0,n-1),key,false)];
-  n--
- }
- return n
 }
 function armoryHeading(){
  $('shelfTitle').innerHTML=icon('up')+'Silahlar <b>'+icon('akce')+akce+' Akçe</b>'
@@ -481,11 +528,9 @@ function statPanel(k,pad=null){
    if(selected!==pad||pad.type!==k||over)return;
    pad.picks=list;panel();hud();save()
   }else{
-   const updated=weaponPicks.map((row,i)=>i===k?list:row);
-   const cost=key?prices[statCount(k,picks,key,false)]:-invested[k];
-   if(weaponPicks[k]!==picks||!Number.isFinite(cost)||cost>akce)return;
-   const spent=invested.map((n,i)=>i===k?n+cost:n);
-   if(!commitArmory(akce-cost,updated,spent)){$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
+   if(weaponPicks[k]!==picks)return;
+   const ok=key?buyWeaponStep(k,nextPart(k,key),key):refundWeapon(k);
+   if(!ok){$('weaponTip').textContent='Kaydedilemedi';effect('deny');return}
    syncWeaponCard(k);armoryHeading();updateBrief()
   }
   statPanel(k,pad);
@@ -498,18 +543,18 @@ function statPanel(k,pad=null){
   reset.title=invested[k]+' Akçe geri al';reset.setAttribute('aria-label',reset.title)
  }
  reset.disabled=battle?!picks.length:!invested[k];
- reset.onclick=()=>{if(!reset.disabled)apply(battle?[]:picks.slice(0,legacyCount(k,picks)))};
+ reset.onclick=()=>{if(!reset.disabled)apply([])};
  box.replaceChildren();
  for(const key of keys){
   const count=statCount(k,picks,key,battle),max=count===3;
   const row=document.createElement('button'),next=picks.concat(key);
   const after=max?'':statValue(preview(next),key);
-  const price=battle?1:prices[count],available=!max&&left>=price;
+  const price=battle?1:prices[nextPart(k,key)-1],available=!max&&Number.isFinite(price)&&left>=price;
   const slots=[0,1,2].map(i=>'<i class="'+(i<count?'filled':i===count&&available?'available':'')+'"></i>').join('');
   row.disabled=!available;
   if(max)row.className='complete';
   row.innerHTML='<strong>'+icon(key)+'<span>'+statLabels[key]+'</span></strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
-    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):battle?icon('up')+'1'+icon('point'):price+icon('akce'))+'</b>';
+    (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):battle?icon('up')+'1'+icon('point'):price?price+icon('akce'):'🔒')+'</b>';
   row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', '+price+(battle?' puan':' Akçe')));
   row.onclick=()=>{if(!row.disabled)apply(next,key)};
   box.append(row)
@@ -553,7 +598,7 @@ function lastUnlocked(){
 }
 // Cleared fronts and existing runs can always be replayed or resumed.
 const requiredSteps=[0,0,0,0,0,0,0,0,0,0,0,12,13,14,15,16,17,19,21,23];
-const learned=()=>weaponPicks.reduce((n,row)=>n+row.length,0);
+const learned=()=>weaponPicks.reduce((n,row,k)=>n+row.length+racks[k].rank-racks[k].floor,0);
 function needsTraining(id){
  if(!requiredSteps[id]||best(id)||learned()>=requiredSteps[id])return false;
  const run=readRun(id);

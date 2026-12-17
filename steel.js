@@ -32,49 +32,80 @@ function renderCommand(){
   if(!workshop)renderBranches()
  }
 }
+const padlock='<svg class="padlock" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 14v5" stroke="#252425" stroke-width="3"/></svg>';
+function chevrons(rank){
+ let paths='';
+ for(let j=0;j<rank;j++)paths+='<path d="M4 '+(14+(2*j-rank+1)*3)+'l10-5 10 5"/>';
+ return '<svg class="stripes" viewBox="0 0 28 26" fill="none" stroke="#e4c07a" stroke-width="3" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'
+}
 function renderBranches(){
  syncWallet(starsTotal()-starsUsed());
- const k=family,keys=Object.keys(statSteps[k]),picks=weaponPicks[k];
- statPanel(k);
+ const k=family,keys=Object.keys(statSteps[k]),rack=racks[k],rank=rankIndex+1;
+ const board=$('branches');
  [...$('weaponList').children].forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===k);
   b.onclick=()=>{family=i;trackIndex=rankIndex=0;effect('page');renderBranches()}
  });
- const board=$('branches');
- board.innerHTML='<svg viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 150H350 M50 150L75 50H375 M50 150L75 250H375 M150 150L175 50M150 150L175 250M250 150L275 50M250 150L275 250M350 150L375 50M350 150L375 250"/></svg>';
- keys.forEach((key,i)=>{
-  const count=statCount(k,picks,key,false);
-  for(let j=0;j<3;j++){
-   const button=document.createElement('button'),done=j<count,locked=j>count;
-   button.className='plate node'+(done?' done':locked?' shut':'')+(trackIndex===i&&rankIndex===j?' chosen':'');
-   button.style.left=(i*25+(j===1?12.5:18.75))+'%';
-   button.style.top=(j+.5)*100/3+'%';
-   button.innerHTML=icon(key)+'<b>'+(done?'✓':prices[j]+icon('akce'))+'</b>';
-   button.title=statLabels[key]+' '+(j+1);
-   button.setAttribute('aria-label',button.title+(done?' tamamlandı':locked?' kilitli':' · '+prices[j]+' Akçe'));
-   button.onclick=()=>{trackIndex=i;rankIndex=j;effect('pin');renderBranches()};
-   board.append(button)
-  }
- });
- const key=keys[trackIndex],n=statCount(k,picks,key,false),row=$('weaponRows').children[trackIndex];
- const blocked=rankIndex>n,done=rankIndex<n;
- const message=blocked?'Önce '+statLabels[key]+' '+(n+1):done?'Tamamlandı':prices[n]+ ' Akçe';
- $('readout').innerHTML='<h3>'+types[k][0]+'</h3>'+emblem(k)+'<strong>'+statLabels[key]+' '+(rankIndex+1)+'</strong><div>'+row.querySelector('.statValue').innerHTML+'</div><button class="flat blue" id="research">'+message+'</button>';
- $('research').disabled=blocked||done||row.disabled;
- $('research').onclick=()=>{
-  row.click();
-  if($('weaponTip').textContent){$('research').textContent=$('weaponTip').textContent;return}
-  rankIndex=Math.min(2,n+1);renderBranches();glint($('wallet'))
- };
- if(blocked){
-  const lock=document.createElement('button');
-  lock.className='blocker';lock.innerHTML='<span>'+message+'</span><i></i>';
-  lock.onclick=()=>{rankIndex=n;renderBranches()};
-  board.append(lock)
+ board.replaceChildren();
+ const lines=['<svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true">'];
+ for(let r=1;r<=3;r++){
+  const y=r*100-50,x=r===2?48:58;
+  lines.push('<path class="'+(r<=rack.rank?'lit':'')+'" d="M'+x+' '+y+'H'+(x+392)+'"/>');
+  if(r<3)lines.push('<path class="'+(r<rack.rank?'lit':'')+'" d="M'+x+' '+y+'L'+(106-x)+' '+(y+100)+'"/>')
  }
- $('refund').disabled=$('weaponReset').disabled;
- $('refund').title=$('weaponReset').title;
- $('refund').onclick=()=>{$('weaponReset').click();rankIndex=0;renderBranches()}
+ board.innerHTML=lines.join('')+'</svg>';
+ for(let r=1;r<=3;r++)for(let i=-1;i<4;i++){
+  const gate=i===-1,key=keys[i],owns=gate?r<=rack.rank:partOwned(k,key,r);
+  const locked=gate?r>rack.rank+1:r>rack.rank,price=(gate?rankCosts:prices)[r-1];
+  const selected=r===rank&&trackIndex===i;
+  const b=document.createElement('button');
+  b.className='plate '+(gate?'rankGate':'node')+(owns?' done':locked?' shut':'')+(selected?' chosen':'');
+  b.dataset.rank=r;b.dataset.step=gate?'rank':key;
+  b.style.left=((r===2?48:58)+(i+1)*98)/5+'%';
+  b.style.top=(r-.5)*100/3+'%';
+  const label=gate?'Rütbe '+rankName[r]:partNames[k][i]+' '+rankName[r]+' · '+statLabels[key];
+  const cost=owns?'✓':locked?padlock:price+icon('akce');
+  b.innerHTML=(gate?chevrons(r):partImage(k,i,r))+'<b>'+(gate&&(!owns&&!locked)?'':gate?rankName[r]+' ':'')+cost+'</b>';
+  b.title=label;b.setAttribute('aria-pressed',selected);
+  b.setAttribute('aria-label',label+(owns?' · Açık':locked?' · Kilitli':' · '+price+' Akçe'));
+  b.onclick=()=>{trackIndex=i;rankIndex=r-1;effect('pin');renderBranches()};
+  board.append(b)
+ }
+ const gate=trackIndex<0,key=keys[trackIndex];
+ const owned=gate?rank<=rack.rank:partOwned(k,key,rank);
+ const blocked=gate?rank>rack.rank+1:rank>rack.rank;
+ const price=(gate?rankCosts:prices)[rank-1];
+ const modules=towerKit(k,rank).modules.slice();
+ const base=partsFor(k,rank),tower={type:k,level:rank};
+ const before=stats(tower,base,true);
+ let label,value;
+ if(gate){
+  label='Rütbe '+rankName[rank];
+  value=chip('power',before.power)+' '+chip('radius',before.radius)
+ }else{
+  modules[trackIndex]|=1<<rankIndex;
+  label=partNames[k][trackIndex];
+  value='<span>'+statLabels[key]+'</span>'+statValue(before,key);
+  if(!owned)value+=' <em>→ '+statValue(stats(tower,base.concat(key),true),key)+'</em>'
+ }
+ const message=owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
+ $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank,modules)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
+ const buyButton=$('research');
+ buyButton.disabled=owned||(!blocked&&akce<price);
+ buyButton.setAttribute('aria-label',owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');
+ buyButton.onclick=()=>{
+  if(blocked){trackIndex=-1;rankIndex=rack.rank;renderBranches();effect('pin');return}
+  if(!buyWeaponStep(k,rank,gate?null:key)){buyButton.textContent='Kaydedilemedi';effect('deny');return}
+  syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
+  glint($('wallet'));glint($('readout').querySelector('.gem'),towerLights[k])
+ };
+ $('refund').disabled=!invested[k];
+ $('refund').title=invested[k]+' Akçe geri al';
+ $('refund').setAttribute('aria-label',types[k][0]+' · '+$('refund').title);
+ $('refund').onclick=()=>{
+  if(!refundWeapon(k)){effect('deny');return}
+  trackIndex=rankIndex=0;syncWeaponCard(k);updateBrief();renderBranches();effect('switch')
+ }
 }
 function setupSteel(){
  const campaign=$('campaignScreen'),mission=$('mission');

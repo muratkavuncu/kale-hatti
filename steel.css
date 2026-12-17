@@ -152,21 +152,34 @@
 #playArea #home #weaponList button>.gem{display:block;position:static;width:min(8cqw,13cqh);height:auto;float:none;margin:0}
 #playArea #home #weaponList button span{display:none}
 #branches{position:absolute;inset:max(20%,80px) 29% 11% 14%}
-#branches>svg{position:absolute;width:100%;height:100%;fill:none;stroke:#f3e89e;stroke-width:2.3;filter:drop-shadow(0 0 3px #fbd96a77)}
-#playArea #branches .node{position:absolute;translate:-50% -50%;width:min(8cqw,16cqh);height:min(9cqw,18cqh);display:grid;place-items:center;padding:4px 0 0;padding-bottom:3.5cqh;isolation:isolate;font-size:clamp(15px,5.8cqh,46px);color:#c6c5bd}
-#branches .node>.ico{width:1.1em;height:1.1em;filter:drop-shadow(0 2px #0f0e0d)}
-#playArea #branches .node b{position:absolute;bottom:0;width:100%;border-radius:4px 4px var(--corner) var(--corner);height:max(17px,4.6cqh);background:#696158;border:2px solid #171514;box-shadow:inset 0 1px #ffffff24;color:white;font-size:clamp(13px,2.65cqh,22px);display:flex;align-items:center;justify-content:center;gap:3px;line-height:1}
+#branches>svg{position:absolute;width:100%;height:100%;fill:none;stroke:#817969;stroke-width:2.8}
+#branches>svg .lit{stroke:#e1c987;filter:drop-shadow(0 0 2px #e3bf6680)}
+#playArea #branches button{
+ position:absolute;translate:-50% -50%;width:min(8cqw,16cqh);height:min(9.8cqw,18cqh);display:grid;place-items:center;
+ --tag:clamp(17px,4.6cqh,38px);padding:3px 0 var(--tag);isolation:isolate;color:#c6c5bd;
+ box-shadow:inset 0 0 0 2px #191715,inset 0 0 0 3px #928b81,inset 0 0 0 5px #675f56,inset 0 0 0 6px #302d28,0 2px 4px #100f0d88
+}
+#branches .component,#branches .stripes{width:82%;height:100%;position:absolute;inset:4px 9% auto;max-height:calc(100% - var(--tag) - 5px);object-fit:contain;filter:drop-shadow(0 1px 1px #100e0d88)}
+#playArea #branches button b{position:absolute;bottom:0;width:100%;border-radius:4px 4px var(--corner) var(--corner);height:var(--tag);background:#675f57;border:2px solid #171514;box-shadow:inset 0 1px #ffffff24;color:white;font-size:clamp(13px,2.65cqh,22px);display:flex;align-items:center;justify-content:center;gap:2px;line-height:1}
+#playArea #branches button .ico{width:.9em;height:.9em}
+#playArea #branches .rankGate{width:min(9.6cqw,18cqh);background:linear-gradient(#565759,#30373b)}
 #playArea #branches .done b{background:#485f45}
-#playArea #branches .shut{filter:brightness(.52)}
-#playArea #branches .chosen{background:#76726b;color:#fff}
-#playArea #branches .chosen b{background:#2c5e7b}
-#playArea #branches .blocker{position:absolute;inset:0;width:100%;height:100%;background:#111b;border:0;display:grid;place-content:center;justify-items:center;gap:5cqh}
-.blocker span{border:2px solid #171514;padding:2cqh;background:#3e3b38;font-size:4cqh}
-.blocker i{height:6cqh;width:9cqh;background:white;position:relative;border-radius:4px}
-.blocker i:before{content:"";position:absolute;bottom:85%;width:42%;height:73%;left:50%;translate:-50%;border:1cqh solid white;border-bottom:none;border-radius:50% 50% 0 0}
+#playArea #branches .shut{background:#302c29}
+#branches .shut :is(.component,.stripes){opacity:.55;filter:saturate(.52)}
+#playArea #branches .shut b{background:#37332f;color:#b6b0a8}
+#playArea #branches .chosen{background:#726d62;outline:2px solid #c7dcea;outline-offset:1px}
+#playArea #branches .chosen b{background:#2c5e7b;color:white}
+#branches .chosen:is(.done) b{background:#426547}
+#branches .padlock,#readout .padlock{width:1em;height:1em}
+#readout .partValue{line-height:1.1;font-size:clamp(13px,2.9cqh,23px)}
+#readout .partValue>span:not(.chip){display:block;color:#d0c7b9;font-size:max(13px,.9em);margin-bottom:3px}
+#readout strong{font-size:clamp(13px,2.9cqh,24px)}
+#playArea #readout #research{display:flex;gap:4px;align-items:center;justify-content:center;padding:0 3px}
+#game #cards .locked b{color:#eac279}
+#playArea #game #hint .actLabel svg{width:14px;height:14px;vertical-align:middle}
 #readout{position:absolute;inset:16% 4% 13% auto;width:22%;padding:3cqh 1cqw;box-shadow:var(--bevel);background:#403d39;display:flex;flex-direction:column;align-items:center;justify-content:space-around;text-align:center;border-radius:12px;font-size:clamp(13px,3.3cqh,30px)}
 #playArea #readout h3{background:var(--metal);border-radius:8px;box-shadow:inset 0 1px #b6aea1,0 2px 4px #14131170;width:110%;border:2px solid #121111;padding:.9cqh 0;font-size:clamp(15px,3.7cqh,34px)}
-#readout .gem{margin:0;width:min(15cqw,20cqh);height:auto}
+#readout .gem{margin:0;width:min(14cqw,21cqh);height:auto;min-height:0;object-fit:contain;flex-shrink:1}
 #readout em{color:#a9d99b;font-style:normal}
 #playArea #readout button{width:90%;font-size:clamp(13px,2.8cqh,22px);line-height:1}
 #playArea #refund{position:absolute;bottom:.5cqh;right:12%;width:var(--btn);height:var(--btn);padding:0;font-size:6cqh;z-index:2}
@@ -175,7 +188,7 @@
 #playArea #home #grid.guide{inset:16% 5% 11% 16%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
 #playArea #home #grid:is(.shop,.guide) button{background:linear-gradient(#4e4a44,#45413c);box-shadow:var(--bevel);border:0;border-radius:var(--panel-corner);padding:10px 2cqw;font-size:clamp(13px,2.7cqh,23px)}
 #playArea #home #grid:is(.shop,.guide) button.active{background:#595550}
-@container(max-height:360px){#playArea #refund{width:44px;height:44px;right:2cqw;bottom:1cqh}#readout{bottom:15%}#playArea #readout button{padding:0}#playArea #branches .node{padding-top:0}}
+@container(max-height:360px){#playArea #refund{width:44px;height:44px;right:2cqw;bottom:1cqh}#readout{bottom:15%}#playArea #readout button{padding:0}#playArea #branches button{padding-top:0}#readout .gem{max-height:16cqh}#readout .partValue>span:not(.chip){font-size:13px}}
 
 /* Battle controls use the same coordinate space as the field. */
 #playArea #game{display:block;--hud:clamp(44px,10cqh,72px);background:radial-gradient(ellipse at center,#393b39,#1e201f 80%);isolation:isolate}
