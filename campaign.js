@@ -699,7 +699,6 @@ function preview(i){
   if(types[k]&&[1,2,3].includes(r.pads[id].level)){
    c.save();c.translate(x,y);c.scale(.76,.76);paintTower(k,r.pads[id].level,0,0,r.pads[id].angle);c.restore();return
   }
-  oval(x,y,22,22,'#10222acc');tile(13,12,x,y,34)
  });
  p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun,buildCells}=prior)
 }

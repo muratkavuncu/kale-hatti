@@ -144,14 +144,13 @@ function paintMixer(){
 }
 function lessonStep(i){
  const el=$('lesson'),b=$('advice');
- el.hidden=false;el.dataset.step=i;
+ el.hidden=false;el.dataset.step=i;invalidate();
  b.querySelector('span').textContent=['Sağ üstten hızı değiştir veya duraklat.  ›','Kule kurmak için boş bir kareye dokun.','Silahı seç. Kurmak için tekrar dokun.','Sağ alttan ilk dalgayı başlat.'][i];
  b.onclick=()=>{if(!i)lessonStep(1)}
 }
 function positionWheel(){
  const box=$('cards'),game=$('game');
  if(game.hidden)return;
- paintVerge();
  game.dataset.focus=selected?'yes':'no';
  if(!selected)return;
  const f=gameBox(field),a=gameBox(game),d=Math.max(44,Math.min(82,a.height*.13)),radius=d*1.32;
@@ -172,38 +171,4 @@ function positionWheel(){
   btn.style.setProperty('--x',Math.cos(angle)*radius+'px');
   btn.style.setProperty('--y',Math.sin(angle)*radius+'px')
  })
-}
-
-// Continue the landscape underneath the HUD without stretching the playable grid.
-function paintVerge(){
- const canvas=$('verge'),area=gameBox($('game')),f=gameBox(field);
- if(!canvas||!back||!f.width)return;
- const width=Math.round(960*area.width/f.width),height=Math.round(600*area.height/f.height);
- if(canvas.source===back&&canvas.width===width&&canvas.height===height)return;
- canvas.source=back;canvas.width=width;canvas.height=height;
- const prior=c,kind=scenes[map][4],offX=(width-960)/2,offY=(height-600)/2;
- let seed=3415+map;
- const rand=()=>((seed=seed*16807%2147483647)/2147483647);
- c=canvas.getContext('2d');
- try{
-  c.translate(offX,offY);
-  c.drawImage(back,0,0,960,600,-offX,-offY,width,height);
-  // Continue the outer soil and coastline, with a dense tree/rock border.
-  for(const right of [false,true]){
-   const x=right?960:-offX;
-   c.drawImage(back,right?955:1,0,4,600,x,0,offX,600);
-   c.drawImage(back,0,right?595:1,960,4,0,right?600:-offY,960,offY)
-  }
-  const wooded=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
-  for(let y=-offY-18;y<600+offY+45;y+=40){
-   for(let x=-offX-18;x<960+offX+45;x+=43){
-    if(x>-20&&x<980&&y>-20&&y<620)continue;
-    const a=x+rand()*24-12,b=y+rand()*18-9;
-    if([path[0],path.at(-1),forks[map]?.line[0]].some(p=>p&&(p.x<35&&a<0||p.x>925&&a>960?Math.abs(p.y-b)<64:p.y<35&&b<0||p.y>565&&b>600?Math.abs(p.x-a)<64:false)))continue;
-    const paint=wooded&&rand()<.8?(rand()>.32?crown:conifer):rock;
-    paint(a,b,19+rand()*20,rand,kind)
-   }
-  }
-  rect(-offX,-offY,width,height,nightStage(map)?'#040920c9':'#1417113a')
- }finally{c=prior}
 }
