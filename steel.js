@@ -69,7 +69,6 @@ function renderBranches(){
  const owned=gate?rank<=rack.rank:partOwned(k,key,rank);
  const blocked=gate?rank>rack.rank+1:rank>rack.rank;
  const price=(gate?rankCosts:prices)[rank-1];
- const modules=towerKit(k,rank).modules.slice();
  const base=partsFor(k,rank),tower={type:k,level:rank};
  const before=stats(tower,base,true);
  let label,value;
@@ -77,7 +76,6 @@ function renderBranches(){
   label='Rütbe '+rankName[rank];
   value=chip('power',before.power)+' '+chip('radius',before.radius)
  }else{
-  modules[trackIndex]|=1<<rankIndex;
   label=partNames[k][trackIndex];
   const traits=partBonuses(k,key),after=stats(tower,base.concat(traits),true);
   value=traits.map(id=>{
@@ -86,7 +84,7 @@ function renderBranches(){
   }).join('<br>')
  }
  const message=owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
- $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank,modules)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
+ $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
  const buyButton=$('research');
  buyButton.disabled=owned||(!blocked&&akce<price);
  buyButton.setAttribute('aria-label',owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');

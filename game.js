@@ -2121,7 +2121,9 @@ function drawRank(level,x,y,age){
  }
  c.restore()
 }
-function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,level).modules){
+// Only field placements carry equipment. Rank artwork always shows the bare model.
+function paintTower(k,level,x,y,angle=0,focus=false,pad=null){
+ const modules=pad?towerKit(k,level).modules:null;
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
  c.save();c.translate(x,y);
  const size=pad?fieldGun[level-1]:level===1?.84:level===2?.98:1.11;
@@ -2140,10 +2142,10 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,
    if(k===3)c.rotate(shot.side*kick*.018)
   }
  }
- const tip=towerTip(k,level-1,modules[2]);
- towerShell(k,level,metal,tip,modules[2]);
+ const extension=modules?.[2]??0,tip=towerTip(k,level-1,extension);
+ towerShell(k,level,metal,tip,extension);
  if(level>1)towerCore(k,level,color);
- drawKit(k,level,modules);
+ if(modules)drawKit(k,level,modules);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side,tip);
  c.restore();
  // Keep all chevrons visible over the enlarged housing, inside the tile.
@@ -2155,16 +2157,15 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,modules=towerKit(k,
  c.restore()
 }
 const emblems=new Map();
-function emblem(k,isUnit=false,level=1,modules=null){
+function emblem(k,isUnit=false,level=1){
  if(!atlas)return '';
- if(!isUnit)modules??=towerKit(k,level).modules;
- const key=isUnit?'unit'+k:'tower'+level+'-'+k+'-'+modules.join('');
+ const key=isUnit?'unit'+k:'tower'+level+'-'+k;
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=isUnit?112:224;
   c=icon.getContext('2d');
   if(isUnit)c.translate(56,56);else c.translate(112,[114,120,130][level-1]);
   if(isUnit){const zoom=boss(k)?1.75:infantry(k)?2.47:airborne(k)?2.05:2.3;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
-  else{const scale=[3,2.72,2.42][level-1];c.scale(scale,scale);paintTower(k,level,0,0,0,false,false,modules)}
+  else{const scale=[3,2.72,2.42][level-1];c.scale(scale,scale);paintTower(k,level,0,0,0,false,false)}
   c=old;emblems.set(key,icon.toDataURL())
  }
  return '<img class="gem emblem" alt="" src="'+emblems.get(key)+'">'
