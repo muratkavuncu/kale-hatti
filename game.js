@@ -249,7 +249,7 @@ function restore(){
   const inRange=v=>v.target>=0||(v.level>=1&&v.level<=3&&
    dist({x:v.fromX,y:v.fromY},resolveTarget(v.target))<=stats({type:v.kind,level:v.level,picks:pads.find(p=>p.x===v.fromX&&p.y===v.fromY&&p.type===v.kind)?.picks}).radius);
   if(Array.isArray(r.flights))shots=r.flights.filter(v=>v&&valid(v.kind,3)&&Number.isInteger(v.target)&&resolveTarget(v.target)?.h>0&&[v.age,v.duration,v.damage,v.fromX,v.fromY,v.side,v.level].every(Number.isFinite)&&v.duration>0&&inRange(v)).map(v=>({...v,target:resolveTarget(v.target)}));
-  if(!active)shots=[];
+  if(!active)shots=shots.filter(s=>s.target.id!=null);
   paused=active;
  }catch{}
 }
@@ -260,7 +260,7 @@ if(typeof window!=='undefined'){
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{
   if(!home&&document.hidden&&map!==undefined){
-   if(active){paused=true;hud()}
+   if(combatRunning()){paused=true;hud()}
    save()
   }
  });
@@ -538,11 +538,11 @@ function renderTree(p){
 }
 function showTree(p){
  effect('page');
- const dialog=$('towerTree'),resume=active&&!paused;
+ const dialog=$('towerTree'),resume=combatRunning()&&!paused;
  if(resume)$('pause').click();
  renderTree(p);
  dialog.onclose=()=>{
-  if(resume&&paused&&active&&!home&&!document.hidden)$('pause').click()
+  if(resume&&paused&&combatRunning()&&!home&&!document.hidden)$('pause').click()
  };
  dialog.showModal()
 }
@@ -870,7 +870,6 @@ function advanceShots(dt){
   s.age+=dt;
   if(e.h<=0||s.age<s.duration)continue;
   if(e.id!=null){
-   if(!active)continue;
    e.h=Math.max(0,e.h-s.damage);
    if(e.h&&(!s.round||s.kind===3))effect('wood',e.x);
    if(!e.h){
@@ -968,13 +967,17 @@ function paintShot(s){
  c.restore();
 
 }
+// A chest order can keep combat running without starting the wave clock.
+function combatRunning(){
+ return active||shots.length>0||resources.some(r=>r.focus&&r.h>0)
+}
 function fireTowers(dt){
- const earned=advanceShots(dt),focus=active&&resources.find(r=>r.focus);
+ const earned=advanceShots(dt),focus=resources.find(r=>r.focus&&r.h>0);
  for(let p of pads){
  if(p.jam>0){p.jam=Math.max(0,p.jam-dt);if(!p.jam)delete p.jam}
  if(p.type<0||p.jam>0||closedPad(p)||(p.delay-=dt)>0)continue;
  let s=stats(p),target=focus&&dist(p,focus)<=s.radius?focus:null;
- if(!target)target=chooseEnemy(p,s.radius);
+ if(!target&&active)target=chooseEnemy(p,s.radius);
  if(!target)continue;
  p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=s.delay;launchVolley(p,target,s.power,s)
  }
@@ -1091,7 +1094,13 @@ function tick(dt){
  time+=dt;
  while(remains.length&&time-remains[0].at>=remains[0].life)remains.shift();
  while(tracks.length&&time-tracks[0].at>1.3)tracks.shift();if(sparks.length)sparks=sparks.filter(f=>time-f.at<.65);
- if(!active)return;
+ if(!active){
+  if(!paused&&!over&&combatRunning()){
+   const earned=fireTowers(dt);
+   if(earned||!combatRunning())save()
+  }
+  return
+ }
  waveTime+=dt;
  if(freeze>0&&freeze<=dt)effect('thaw');
  if(freeze>0&&freeze<=dt&&tactic(3,1)){
@@ -1135,8 +1144,9 @@ function tick(dt){
  else if(count!==enemies.length)hud();
  if(earned)save();
  if(!queue.length&&!enemies.length){
- shots=[];clearFocus();guideTarget=null;$('spell').classList?.remove('lesson');
- if(wave===waveCount())return finish(true);
+ guideTarget=null;$('spell').classList?.remove('lesson');
+ if(wave===waveCount()){shots=[];clearFocus();return finish(true)}
+ shots=shots.filter(s=>s.target.id!=null);
  active=false;coins+=35;freeze=0;quietVoices('end');effect('clear');hud();save()
  }
 }
@@ -1604,7 +1614,6 @@ function orderResource(r){
   effect('deny');const armed=pads.some(p=>p.type>=0);
   receipt(armed?'Menzil dışında':'Önce kule kur',1550,armed?icon('chest')+icon('radius')+icon('no'):icon('slot')+icon('to')+icon('chest'));return
  }
- if(!active)receipt('Önce dalgayı başlat',1550,icon('play')+icon('to')+icon('chest'));
  clearFocus();
  completeLesson('chest');effect('pin',r.x);r.focus=true;choice=-1;selected=null;
  pulse(r.x,r.y,'#ffda69','',42);panel();save()
@@ -2443,10 +2452,10 @@ function frame(now){
    tick(dt/4)
   }
   if(active)updateScore();
-  if(active&&(saveTime+=dt)>=2)save()
+  if(combatRunning()&&(saveTime+=dt)>=2)save()
  }
  draw();
- if(!encounter?.open&&!paused&&!over&&(active||sparks.length||tracks.length||remains.length))invalidate();
+ if(!encounter?.open&&!paused&&!over&&(combatRunning()||sparks.length||tracks.length||remains.length))invalidate();
  else last=null
 }
 // Icons are for sight; the sentence is announced to screen readers.
@@ -2556,13 +2565,13 @@ function setupFullscreen(){
  }
  function showHelp(){
   if(help.open)return;
-  const resume=!home&&active&&!paused;
+  const resume=!home&&combatRunning()&&!paused;
   if(resume)$('pause').click();
   $('screenHint').textContent=current()?'Tam ekrandan çıkmak için tarayıcının çıkış düğmesini kullan.':
    installed?'Oyun zaten uygulama görünümünde açık.':
    appleTouch?'Safari’de Paylaş → Ana Ekrana Ekle’yi seç. Web Uygulaması Olarak Aç’ı etkinleştirip oyunu ana ekrandan başlat.':
    'Tarayıcı tam ekrana izin vermedi. Bağlantıyı doğrudan tarayıcıda açıp yeniden dene.';
-  help.onclose=()=>{if(resume&&paused&&active&&!home&&!document.hidden)$('pause').click()};
+  help.onclose=()=>{if(resume&&paused&&combatRunning()&&!home&&!document.hidden)$('pause').click()};
   help.showModal()
  }
  async function toggle(){
@@ -2641,11 +2650,11 @@ function setupDisplay(){
  const dialog=$('options');
  let resume=false;
  $('settings').onclick=()=>{
-  resume=active&&!paused;
+  resume=combatRunning()&&!paused;
   if(resume)$('pause').click();
   dialog.showModal()
  };
- dialog.onclose=()=>{if(resume&&paused&&active&&!document.hidden)$('pause').click();resume=false};
+ dialog.onclose=()=>{if(resume&&paused&&combatRunning()&&!document.hidden)$('pause').click();resume=false};
  $('dismiss').onclick=()=>dialog.close();
  dismissOnBackdrop(dialog);
  dismissOnBackdrop($('weaponTree'));
