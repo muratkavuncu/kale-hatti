@@ -781,15 +781,28 @@ function launchVolley(p,target,power,info=stats(p)){
     duration:travel*(.78+.22*size/types[kind][5])/info.flight,age:-i*(kind===3?.055:info.burst/1000)})
  }
 }
-// Each row is a tower, each column follows unitsDB. Chests never use this table.
-const matchup=[
- [15,0,-15,-15,15,0,0,0,-15,0,15,0,15,0,-15],
- [0,15,0,0,0,-15,15,-15,0,15,0,-15,0,-15,0],
- [0,-15,15,0,-15,15,0,0,15,-15,0,0,-15,15,15],
- [-15,0,0,15,0,0,-15,15,0,0,-15,15,0,0,0]
+// Strong and weak target classes for each weapon. Commanders have no class modifier.
+const weaponClasses=[
+ [0,2], // Yıldırım
+ [1,0], // Tuna
+ [2,3], // Fatih
+ [3,1]  // Barbaros
 ];
+const classByUnit=[];
+unitClasses.forEach(([, ,ids],group)=>ids.forEach(id=>classByUnit[id]=group));
+function classBonus(kind,group){
+ const [strong,weak]=weaponClasses[kind];
+ if(group===strong)return 15;
+ if(group!==weak)return 0;
+ // Şahi removes the armour penalty. It must never stack with a second reduction.
+ return group===2&&tactic(2,1)?0:-15
+}
+function classCounters(id){
+ const group=classByUnit[id];
+ return [15,-15].map(v=>weaponClasses.findIndex((_,kind)=>classBonus(kind,group)===v))
+}
 function damageAgainst(kind,unit,base){
- return base*(100+(matchup[kind][unit]||0))/100
+ return base*(100+classBonus(kind,classByUnit[unit]))/100
 }
 // Manual targeting is available on the first three fronts.
 const trialStage=id=>id>=0&&id<3;
@@ -892,7 +905,6 @@ function advanceShots(dt){
    if(v.h<=0||(v!==e&&(s.kind!==2||dist(e,v)>=area)))continue;
    if(v!==e&&!classicRun&&airborne(v.k)&&!tactic(2,0))continue;
    let impact=damageAgainst(s.kind,v.k,s.damage);
-   if(!classicRun&&armored(v.k)&&s.kind!==2&&!tactic(2,1))impact*=.85;
    if((tactic(1,0)&&v.h===v.max)||(tactic(1,1)&&v.h<=v.max*.25))impact*=1.3;
    if(tactic(3,0)&&freeze)impact*=1.25;
    hitUnit(v,impact)
@@ -1638,48 +1650,44 @@ function treasureChest(r){
   }
   for(const x of [-20,18])rect(x,-18,2,39,'#6c6352')
  }
- c.save();c.rotate(.085);
- const broken=r.h<r.max*.34,cracked=r.h<r.max*.67;
- // The lid recedes to the upper right, with the cast shadow opposite the light.
- oval(4,11,24,11,'#13201d40');
- poly('#15211e55',-21,15,3,-8,25,-4,28,7,16,21,-15,21);
- poly('#383534',-23,15,-23,-6,-20,-13,-13,-19,-9,-20,18,-20,23,-17,24,-11,24,4,14,18,-20,18);
- // End grain, shaded side and inset front panel.
- poly('#75503a',14,2,22,-9,22,3,14,14);
- poly('#a07b52',15,3,22,-7,22,-4,15,6);
- rect(-21,3,33,12,'#956640');
- rect(-21,4,33,6,'#b98654');
- rect(-21,12,33,2,'#ae7c4d');
- poly('#543d30',14,0,14,-6,17,-12,21,-16,22,-12);
- // Broad facets instead of a gradient keep the lid legible on small maps.
- poly('#b87f4e',-21,0,-21,-6,-18,-12,-12,-17,19,-17,14,-11,12,-6,12,0);
- poly('#e1b87e',-18,-12,-12,-17,19,-17,14,-12);
- poly('#d39e65',-21,-6,-18,-11,14,-11,12,-6);
- rect(-21,-6,33,1.6,'#f1ce90');
- for(const x of [-18,3]){
-  poly('#51473a',x,15,x,-6,x+3,-13,x+9,-18,x+16,-18,x+11,-12,x+8,-5,x+8,15);
-  poly('#87908b',x+1,0,x+1,-6,x+4,-13,x+9,-18,x+15,-18,x+10,-12,x+7,-5,x+7,0);
-  poly('#c2c6ae',x+3,-11,x+9,-18,x+15,-18,x+9,-11);
-  rect(x+1,-6,6,2,'#ced1b9');
-  rect(x+1,3,6,12,'#697373');
-  rect(x+1,3,2,11,'#929991');
-  oval(x+4,11,1.3,1.3,'#474542')
+ // Orthographic lid. The frame and the straps follow the board axes.
+ const cracked=r.h<r.max*.67,broken=r.h<r.max*.34;
+ function lid(w,h,d,color,y=0){
+  poly(color,-w+d,y-h,w-d,y-h,w,y-h+d,w,y+h-d,w-d,y+h,-w+d,y+h,-w,y+h-d,-w,y-h+d)
  }
- // A raised brass clasp and its contact shadow.
- rect(-10,-3,12,13,'#49392e');
- rect(-8,-2,8,10,'#d3a556');rect(-8,-2,8,3,'#ffdf98');
- rect(-5,2,2.5,4,'#594432');
+ lid(23,18,5,'#14262147',3);
+ lid(22,17,4,'#393832');
+ lid(20,15,3,'#8b6747');
+ lid(19,14,3,'#c39968');
+ // Short bevels on the rim, no vertical side faces.
+ poly('#dfbd89',-19,-11,-16,-14,16,-14,19,-11);
+ poly('#a47b52',-19,11,19,11,16,14,-16,14);
+ for(const y of [-5,4]){
+  rect(-19,y,38,1.6,'#815f43');
+  rect(-19,y+1.6,38,1,'#e2bf8b')
+ }
+ rect(-7,-10,9,1.5,'#ab815a');rect(1,-1,7,1.5,'#af855d');
+ for(const x of [-13,13]){
+  rect(x-4,-16,8,32,'#4d4940');
+  rect(x-2.5,-15,5,30,'#8a9287');
+  rect(x-2.5,-14,1.5,27,'#b2b6a0');
+  for(const y of [-11,11])oval(x,y,1.45,1.45,'#575851')
+ }
+ // Brass latch lies across the lower edge of the lid.
+ lid(6.5,6.5,1.8,'#514331',10);
+ lid(4.5,4.5,1,'#dfb46b',10);
+ rect(-3.5,6,7,1.5,'#fae0a5');
+ oval(0,9,1.9,1.9,'#514331');rect(-1.2,9,2.4,4,'#514331');
  if(cracked){
-  poly('#4d382c',-15,-16,-10,-11,-13,-10,-8,-3,-9,-9,-6,-11,-11,-17);
-  poly('#4d382c',-11,4,-6,10,-9,11,-6,17,-14,10,-10,9)
+  poly('#5c422f',-8,-15,-2,-8,-5,-7,-1,1,-9,-8,-6,-9,-12,-15);
+  poly('#705038',-21,-4,-16,1,-19,2,-16,8,-22,3)
  }
  if(broken){
-  poly('#46382f',-3,-18,-5,-12,0,-10,-3,-5,5,-7,4,-13,9,-18);
-  poly('#2e2824',-1,-16,-2,-13,3,-10,6,-16);
-  poly('#584334',1,14,8,5,7,10,12,9,12,16,4,17);
-  poly('#c39762',7,16,16,13,13,17,9,19)
+  poly('#514031',2,-14,7,-10,11,-13,9,-3,3,2,4,-4,-1,-6);
+  poly('#342e28',3,-10,8,-8,6,-3,1,-6);
+  poly('#624634',8,13,15,5,14,9,21,8,16,15,10,16);
+  poly('#d0a474',10,15,17,11,15,15,12,17)
  }
- c.restore()
 }
 function drawResources(previewOnly=false){
  for(const r of resources){
@@ -2388,6 +2396,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
  const size=pad?fieldGun[level-1]:level===1?.84:level===2?.98:1.11;
  const baseRadius=pad?fieldBase[level-1]:26+4*(level-1);
  towerBase(baseRadius);
+ if(pad?.boost)boostStar(26,-26,7);
  if(focus)ring(0,0,pad?buildRadius:baseRadius+3,'#b5fff5',2);
  if(pad===null)drawRank(level,0,baseRadius+2,Infinity);
  c.save();c.rotate(angle);c.scale(size,size);
@@ -2409,7 +2418,6 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
  c.restore();
  // Keep all chevrons visible over the enlarged housing, inside the tile.
  if(pad){
-  if(pad.boost)boostStar(20,-20,8);
   c.translate(0,cellSize/2-6);
   c.scale(.76,level===3?.6:.72);
   drawRank(level,0,0,time-rankUpAt.get(pad))
@@ -2439,12 +2447,12 @@ function towerPreview(p){
  box.hidden=!p||p.type<0;
  if(box.hidden)return;
  const names=[];
- box.innerHTML=[15,-15].map(v=>{
-  const strong=v>0,label=strong?'Güçlü':'Zayıf';
-  const ids=unitsDB.map((_,i)=>i).filter(i=>matchup[p.type][i]===v);
-  names.push(label+' '+ids.map(i=>unitsDB[i][0]).join(', '));
-  return '<span class="versus '+(strong?'good':'bad')+'"><b>'+icon(strong?'up':'down')+'%15</b>'+
-   ids.map(i=>'<span title="'+unitsDB[i][0]+'">'+emblem(i,true)+'</span>').join('')+'</span>'
+ box.innerHTML=weaponClasses[p.type].map(group=>{
+  const [name,,members]=unitClasses[group],bonus=classBonus(p.type,group);
+  const [style,arrow,label]=bonus>0?['good','up','Güçlü']:bonus<0?['bad','down','Zayıf']:['even','shield','Normal'];
+  names.push(label+' · '+name);
+  return '<span class="versus '+style+'"><b>'+icon(arrow)+(bonus?'%15':'Şahi')+'</b>'+
+   emblem(members[0],true)+'<span>'+name+'</span></span>'
  }).join('');
  box.setAttribute('aria-label',names.join('. '))
 }

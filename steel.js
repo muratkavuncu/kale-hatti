@@ -108,7 +108,7 @@ function introduceUnit(k){
  if(!dialog||seenUnits.has(k)||demo)return false;
  const [name,,,damage,bounty,,,,description]=unitsDB[k];
  const [group,,members,tint]=unitClasses.find(row=>row[2].includes(k));
- const counter=matchup.findIndex(row=>row[k]>0);
+ const [counter]=classCounters(k);
  dialog.style.setProperty('--team',tint);
  $('enemyPortrait').innerHTML=emblem(k,true);
  $('enemyName').textContent=name;

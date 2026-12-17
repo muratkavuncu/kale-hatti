@@ -422,11 +422,12 @@
 #playArea #home #grid.shop button:disabled{opacity:.76}
 #playArea #game #heading .boostLabel{color:#dadadacc}
 #playArea #game[data-focus=yes] #ranks:not([hidden]){display:grid;grid-template-rows:repeat(2,minmax(0,1fr));width:min(31cqw,260px);padding:2px 4px;gap:1px;overflow:hidden}
-#ranks .versus{display:grid;grid-template-columns:clamp(48px,11cqh,68px) repeat(5,minmax(0,1fr));align-items:center;border-radius:5px;background:#14493170;color:#abf0af;min-height:0}
+#ranks .versus{display:grid;grid-template-columns:30% 20% 50%;align-items:center;border-radius:5px;background:#14493170;color:#abf0af;min-height:0}
 #ranks .versus.bad{color:#ffb3a7;background:#672e3470}
 #ranks .versus b{display:flex;align-items:center;justify-content:center;font-size:clamp(13px,2.8cqh,19px)}
 #ranks .versus .ico{width:1em;height:1em}
-#ranks .versus span{display:grid;place-items:center;min-width:0;height:100%;min-height:0}
+#ranks .versus.even{color:#dee3e5;background:#53626c66}
+#ranks .versus span{font-size:clamp(13px,3cqh,19px);line-height:1;text-align:left;padding-left:5px;white-space:nowrap}
 #playArea #game #ranks .gem{display:block;float:none;width:100%;height:min(7cqh,40px);max-height:100%;object-fit:contain;margin:0}
 #playArea #game[data-focus=yes][data-side=left] #intel{bottom:1cqh;left:calc(var(--edge) + max(56px,13cqh) + 4px);max-height:max(48px,12cqh)}
 #playArea #game[data-focus=yes][data-side=left] #intel .waveRow+.waveRow{display:none}

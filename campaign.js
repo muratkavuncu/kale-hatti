@@ -160,7 +160,6 @@ const unitClasses=[
 const infantry=k=>unitClasses[0][2].includes(k);
 const airborne=k=>unitClasses[3][2].includes(k);
 const boss=k=>unitClasses[4][2].includes(k);
-const armored=k=>k===2||k===5||k===8||k===14;
 const usesClassic=r=>r?.pads?.length===12&&r.contentVersion!==3;
 function expandMaps(maps){
  for(let [name,y,...coords] of routes){
@@ -205,9 +204,9 @@ const unitsDB=[
  ['Doria',5.4,52,4,44,29,16,12,'Yakındaki bir kuleyi 2 sn susturur.'],
  ['Bohemond',5.8,44,4,46,29,16,12,'Yenilince iki Stradiot çıkar.'],
  ['Tabor',.9,81,1,8,20,0,0,'Her virajdan sonra kısa süreliğine %35 hızlanır.'],
- ['Keşif Arabası',.94,83,1,7,18,0,0,'Hızlı ve hafif. Yıldırım seri atışla etkilidir.'],
- ['İkmal Kamyonu',1.26,65,1,9,20,0,0,'Kasası darbelere dayanır. Fatih toplu geçişlerde etkilidir.'],
- ['Zırhlı Kamyon',1.69,54,2,11,22,0,0,'Zırhlı gövdesi seri atışa dayanır. Fatih zırhı deler.']
+ ['Keşif Arabası',.94,83,1,7,18,0,0,'Hızlı ve hafif. Tuna ile yavaşlat.'],
+ ['İkmal Kamyonu',1.26,65,1,9,20,0,0,'Motorlu konvoyun ikmal aracı.'],
+ ['Zırhlı Kamyon',1.69,54,2,11,22,0,0,'Motorlu birliğin en dayanıklı aracı.']
 ];
 // Icon and value pairs in unitsDB order. The full sentence stays in the accessible label.
 const unitTraits=[
@@ -217,9 +216,10 @@ const unitTraits=[
  [['rate','83']],[['group',''],['rate','65']],[['shield',''],['heart','−2']]
 ];
 function unitBrief(i){
- const better=matchup.findIndex(row=>row[i]>0),worse=matchup.findIndex(row=>row[i]<0);
+ const [better,worse]=classCounters(i);
  return '<span class="traits">'+unitTraits[i].map(t=>chip(...t)).join('')+'</span>'+
-  '<span class="duel good">'+icon('up')+emblem(better)+'</span><span class="duel bad">'+icon('down')+emblem(worse)+'</span>'
+  (better<0?'':'<span class="duel good">'+icon('up')+emblem(better)+'</span>')+
+  (worse<0?'':'<span class="duel bad">'+icon('down')+emblem(worse)+'</span>')
 }
 const perks=[
  {name:'Darphane',stat:'Başlangıç altını',glyph:'coin',value:n=>225+20*n,shade:'#65533b'},
@@ -293,7 +293,7 @@ function perkBadge(i,n){
 const tactics=[
  [['Surre','Kırılan her sandıktan 4 ek altın',()=>chip('chest','')+chip('coin','+4')],['Menzilhane','Erken çağrıya 10 ek altın',()=>chip('early','')+chip('coin','+10')]],
  [['Turan','Tam canlı hedefe ilk vuruş %30 güçlü',()=>chip('heart','%100')+chip('power','+%30')],['Hilal','Son %25 canda vuruşlar %30 güçlü',()=>chip('heart','%25')+chip('power','+%30')]],
- [['Hürkuş','Fatih patlaması havayı da vurur',()=>emblem(2)+chip('blast','')+icon('to')+chip('air','')],['Şahi','Tüm kuleler zırhı deler',()=>[0,1,2,3].map(k=>emblem(k)).join('')+chip('crack','')]],
+ [['Hürkuş','Fatih patlaması havayı da vurur',()=>emblem(2)+chip('blast','')+icon('to')+chip('air','')],['Şahi','Yıldırım zırhlılara tam hasar verir',()=>emblem(0)+chip('crack','')]],
  [['Taarruz','Altay sürerken %25 ek kule hasarı',()=>chip('chill','')+chip('power','+%25')],['Sakarya','Altay bitince yerde 2 sn %50 yavaşlama',()=>chip('chill','')+icon('to')+chip('slow','%50 · 2 sn')]]
 ];
 function loadTactics(){
@@ -723,7 +723,7 @@ function renderGuide(item){
  grid.setAttribute('aria-label',label);
  members.forEach((i,index)=>{
   const [name,,,damage,bounty,,,,desc]=unitsDB[i];
-  const tip='+%15 '+types[matchup.findIndex(row=>row[i]>0)][0]+' · −%15 '+types[matchup.findIndex(row=>row[i]<0)][0];
+  const tip=classCounters(i).map((k,j)=>k<0?'':(j?'−%15 ':'+%15 ')+types[k][0]).filter(Boolean).join(' · ')||'Normal hasar';
   const rank=rankName[index+1];
   const card=item('<span class="unitRank">'+rank+'</span>'+emblem(i,true)+'<span class="unitName">'+name+'</span><small>'+unitBrief(i)+'</small>',()=>{
    for(const b of grid.children)b.className=b===card?'active':'';
