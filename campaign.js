@@ -683,6 +683,7 @@ function renderMenu(){
   grid.setAttribute('aria-label',page?'Genel':'Cepheler');
   if(page===1)renderWeapons();else preview(picked)
  }
+ if(typeof renderCommand==="function")renderCommand()
 }
 function preview(i){
  // Use the actual battlefield at reduced resolution, without mutating the saved run.

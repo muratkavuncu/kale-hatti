@@ -557,7 +557,7 @@ function panel(){
   b.className='action '+kind;b.disabled=kind==='maxed'||(kind==='upgrade'&&coins<amount)
  }
  function note(s){$('hint').className=s.includes('gerekiyor')?'warn':'';$('hint').innerHTML=s;if($('hint').className){glint($('hint'),'#ff8466');glint($('gold'),'#ff8466')}}
- if(linkSource&&p===linkSource){linkMenu(p,box,button);return}
+ if(linkSource&&p===linkSource){linkMenu(p,box,button);if(typeof positionWheel==='function')positionWheel();return}
  if(p&&p.type>=0){
  let a=types[p.type],s=stats(p),refund=Math.floor(.7*p.spent);
  $('heading').textContent=a[0]+' '+rankName[p.level];
@@ -600,6 +600,7 @@ function panel(){
   if(trialStage(map)){box.className='tactics';addTactics(p,button)}
  }
  cascade(box)
+ if(typeof positionWheel==='function')positionWheel()
 }
 // Keep pointer input, canvas resolution and UI effects in the same landscape coordinates.
 const portraitView=typeof window!=='undefined'&&window.matchMedia('(orientation:portrait)');
@@ -2671,11 +2672,12 @@ function boot(){
  if(typeof location!=='undefined'&&location.hash==='#demo'){
   $('titleScreen').hidden=true;home=false;$('game').hidden=false;$('home').hidden=true;start();
   for(let [id,type] of [[0,0],[2,1],[4,2],[6,3]])Object.assign(pads[id],{type,level:1,spent:types[type][2],delay:0,angle:0});
+  if(typeof positionWheel==='function'){$('shutters').hidden=true;positionWheel()}
   demo=true;coins=65;wave=3;$('go').click();
   for(let i=0;i<510;i++)tick(1/60);
   draw()
  }else{
-  setupMenu();if(typeof window!=='undefined')setupTitle()
+  setupMenu();if(typeof window!=='undefined'){setupTitle();if(typeof setupSteel==='function')setupSteel()}
  }
  invalidate()
 }

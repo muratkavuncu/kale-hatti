@@ -32,6 +32,7 @@ function environmentOf(id){
 }
 const voiceLimits={ambient:1,launch:12,impact:5,link:3,motion:2,ability:3,ui:7,score:10};
 let lastCue={},variant={},buffers={},mixContext,master,fieldFilter,musicGain,fieldGain,voices;
+let scoreVolume=100;
 let volume=70,musicEnabled=true,scoreBeat=0,nextBeat=0,underIce=false,lastIntensity=-1;
 function initMix(){
  if(mixContext===audio)return;
@@ -46,7 +47,7 @@ function initMix(){
  fieldFilter.frequency.value=10400;fieldFilter.Q.value=-4;
  fieldGain=audio.createGain();musicGain=audio.createGain();
  fieldFilter.connect(fieldGain).connect(master);
- musicGain.connect(master)
+ musicGain.gain.value=scoreVolume/100;musicGain.connect(master)
 }
 function getClip(id){
  if(buffers[id])return buffers[id];
@@ -193,7 +194,7 @@ function updateScore(){
  const tension=enemies.some(e=>boss(e.k))||wave===waveCount()?2:wave>waveCount()/2||enemies.length>=6?1:0;
  const intensity=underIce?-1:tension;
  if(lastIntensity!==intensity){
-  musicGain.gain.setTargetAtTime(underIce?.21:1,now,.11);
+  musicGain.gain.setTargetAtTime((underIce?.21:1)*scoreVolume/100,now,.11);
   lastIntensity=intensity
  }
  if(nextBeat<=0)nextBeat=now+.07;
@@ -226,6 +227,7 @@ function syncVolume(){
   b.innerHTML=icon(id==='titleMusic'?(active?'music':'musicOff'):(active?'sound':'mute'))+label;
   b.setAttribute('aria-pressed',String(active))
  }
+ if(typeof paintMixer==="function")paintMixer();
  if(muted)quietVoices('all');
  if(audio&&master)master.gain.setTargetAtTime(muted?0:volume/100,audio.currentTime,.012);
  try{localStorage.setItem('kh-sound',muted?'0':'1');localStorage.setItem('kh-volume',volume)}catch{}

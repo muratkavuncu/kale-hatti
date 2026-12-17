@@ -21,22 +21,56 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=b20dc7718c">
+<link rel="stylesheet" href="menu.css?v=b20dc7718c"><link rel="stylesheet" href="steel.css?v=3df66e88cd">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
- <img class="battleBackdrop" src="kale-acilis.png?v=693807bd43" fetchpriority="high" alt="">
+ <img class="battleBackdrop" src="sefer.png?v=f8e0d9850f" fetchpriority="high" alt="">
  <h1><img src="logo.svg?v=5f4dac53ef" width="530" height="80" alt="Kale Hattı"></h1>
  <button id="begin" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>Başla</button>
  <button id="otherGames" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6l2-1q4-1 5 11c.2 4-2 4-4 2l-3-3H9l-3 3q-4 4-4-2Q3 4 7 5zM5 11h5M7.5 8.5v5M16 12h.1m2.3-2.4h.1"/></svg>Diğer Oyunlar</button>
  <button id="titleGear" title="Ayarlar" aria-label="Ayarlar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 3a8 8 0 0 1 2.1 1.2l3-.9 2 3.4-2.3 2.2a9 9 0 0 1 0 2.2l2.3 2.2-2 3.4-3-.9a8 8 0 0 1-2.1 1.2l-.7 3h-4l-.7-3a8 8 0 0 1-2.1-1.2l-3 .9-2-3.4 2.3-2.2a9 9 0 0 1 0-2.2L2.2 8.7l2-3.4 3 .9A8 8 0 0 1 9.3 5zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0"/></svg></button>
  <button id="titleFull" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
 </div>
-<dialog id="titleSettings" aria-labelledby="titleSettingsLabel">
- <form method="dialog"><h3 id="titleSettingsLabel">Ayarlar</h3><button aria-label="Kapat">✕</button></form>
- <label class="vol"><input id="titleVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="titleVolumeValue"></span></label>
- <div class="titleAudio"><button id="titleSound"></button><button id="titleMusic"></button></div>
+<div id="shutters" aria-live="polite"><b>Yükleniyor</b></div>
+<div id="campaignScreen" class="steel" hidden>
+ <button class="plate back" id="campaignBack" aria-label="Ana ekran">←</button>
+ <h2>Sefer</h2>
+ <div class="banner">
+ <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" fill="#9dc1ca"/><circle cx="60" cy="60" r="44" fill="#3c4557"/><path d="M60 3L73 43H116L81 68L95 110L60 84L25 110L39 68L4 43H47Z" fill="#749add"/><path d="M60 32L67 52H89L71 65L78 86L60 73L42 86L49 65L31 52H53Z" fill="#ced4dc"/></svg>
+ <div><h3>Türk tarihi</h3><small>Orhun’dan Dumlupınar’a</small><div id="honors"></div></div>
+ <div><button class="flat blue" id="campaignContinue">Devam</button><button class="flat" id="firstFront">İlk cephe</button></div>
+ </div>
+ <div class="banner drill">
+ <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#baa7a5" d="M36 8H84L112 36V84L84 112H36L8 84V36Z"/><path fill="#7d7572" d="M5 42L48 54L58 30H80L70 42L74 54L115 42L100 64L77 70L69 80L82 94H38L51 80L43 70L20 64Z"/><path fill="#cfc5ba" d="M53 61H67V72L60 78L53 72Z"/></svg>
+ <div><h3>Talim</h3><small>Kule kurma ve dalga yönetimi</small></div>
+ <button class="flat red" id="drill">Başla</button>
+ </div>
+</div>
+<dialog id="titleSettings" class="steel" aria-labelledby="titleSettingsLabel">
+ <form method="dialog"><h3 id="titleSettingsLabel">Ayarlar</h3><button class="plate back" aria-label="Kapat">←</button></form>
+ <div class="mix"><button id="titleMusic"></button><input type="range" min="0" max="100" step="5" id="scoreVolume" aria-label="Müzik seviyesi">
+ <button id="titleSound"></button><input id="titleVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span hidden id="titleVolumeValue"></span></div>
+ <div class="infoRow"><button class="plate" id="showCredits">Künye</button><button class="plate" id="showPrivacy">Gizlilik</button></div>
+ <button class="plate" id="settingsReturn">Geri dön</button>
 </dialog>
-<main id="home" hidden>
+<dialog id="information"><form method="dialog"><button aria-label="Kapat">×</button></form><h3></h3><p></p></dialog>
+<main id="home" class="steel" hidden><div id="atlasBlue" aria-hidden="true">
+<svg viewBox="0 0 1280 500" preserveAspectRatio="none">
+<path d="M92 295L110 264L148 241L192 253L254 208L259 167L250 135L275 107L313 101L352 113L411 103L439 107L457 123L486 133L519 162L511 195L487 214L501 244L530 248L537 261L509 265L498 289L504 312L472 337L432 344L333 312L301 321L298 351L264 384L210 395L179 381L177 349L150 330L110 326Z
+M211 184L217 164L239 148L251 168L245 193L223 201Z M169 221L190 202L213 205L206 226L183 239Z M301 365L311 329L334 331L352 348L316 380L300 378Z
+M534 108L554 103L586 122L602 140L628 149L666 132L737 143L784 141L817 124L841 124L863 147L856 170L837 183L828 206L845 243L842 264L817 285L776 290L730 270L704 224L661 218L623 236L589 241L555 225L551 208L563 176L552 147L534 129Z
+M679 103L687 82L722 75L732 63L724 46L749 33L772 40L802 73L843 73L848 88L830 102L806 106L783 125L729 127L697 120Z
+M528 366L542 361L556 394L591 418L645 407L664 381L657 359L618 323L629 295L651 292L684 338L736 369L828 337L864 345L905 381L905 416L886 455L844 475L818 469L808 445L827 425L815 413L790 410L745 423L685 465L609 478L553 459L529 414Z
+M575 370L610 352L635 360L633 386L602 397L585 391Z M739 464L751 444L778 434L794 444L792 460L764 473Z
+M889 175L921 135L915 87L934 75L980 79L1013 37L1070 52L1103 92L1130 108L1139 127L1124 158L1097 175L1059 163L1028 162L1010 184L975 192L968 217L995 233L1032 216L1071 215L1104 180L1154 146L1224 175L1219 210L1179 230L1139 239L1124 257L1129 286L1093 332L1086 382L1100 412L1082 432L1032 416L984 336L947 334L933 305L951 282L940 252L895 217Z
+M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 247L1184 263L1172 280L1141 276Z M1209 334L1237 319L1262 329L1264 351L1232 368L1209 362Z M1096 64L1109 45L1120 59L1104 76Z"/>
+</svg></div>
+<dialog id="mission" aria-labelledby="missionTitle"><h3 id="missionTitle"></h3><form method="dialog"><button aria-label="Kapat">×</button></form><div id="medals"></div></dialog>
+<button class="plate dock" id="treasury"><svg viewBox="0 0 60 46"><path fill="#e7b455" d="M7 24V16H14V11H20V6H37V12H48V23Z M14 12H39M7 17H46M24 12V17M33 17V24"/><path fill="#707b5f" d="M3 22H55V44H3ZM4 33H54"/><circle cx="48" cy="12" r="10" fill="#bd272b"/><path stroke="white" stroke-width="4" d="M48 6V18M42 12H54"/></svg><span>Hazine</span></button>
+<button class="plate" id="missionGo"></button>
+<div id="bench"><div id="benchTabs"><button class="flat" id="arms">Silahlar</button><button class="flat" id="general">Genel</button></div>
+<div id="branches"></div><div id="readout"></div><button id="refund" class="plate" aria-label="Silah geliştirmelerini geri al">↶</button></div>
+
 <header><h1 id="titleBack" role="button" tabindex="0" aria-label="Başlangıç ekranı"><img src="logo.svg?v=5f4dac53ef" alt="Kale Hattı" title="Orhun’dan Dumlupınar’a" width="530" height="80"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
 <label class="vol"><input id="menuVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="menuVolumeValue"></span></label><button id="menuSound">Ses</button><button id="full" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
@@ -63,7 +97,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 </dialog>
 <footer><b id="wallet"></b><a href="License.txt"><span>Görsel · </span>Kenney / CC0 ↗</a></footer>
 </main>
-<main id="game" hidden>
+<main id="game" hidden><canvas id="verge" aria-hidden="true"></canvas><div id="lesson" hidden><h3>Talim</h3><button id="skipLesson" class="flat">Çık</button><button id="advice"><span></span><svg viewBox="0 0 100 100"><path fill="#566464" d="M0 100Q6 78 41 76H71Q91 74 100 100"/><path fill="#db9971" d="M23 32L76 32L79 63L67 85H34L26 63L17 51Z"/><path fill="#485358" d="M10 37Q-1 19 49 3Q89 4 95 27L80 45L56 30Z"/><path fill="#202629" d="M13 34L54 24L80 38L51 36L28 43L9 40Z"/><path fill="#eee1bd" d="M49 8L53 14L60 14L55 19L56 25L49 21L42 25L43 19L38 14L45 14Z"/><path fill="#272524" d="M33 47L45 50L40 53ZM53 50L66 45L61 52ZM45 60L51 53L49 60ZM30 73Q43 56 61 67L68 74L47 69Z"/></svg></button></div>
 <header><button id="homeBtn" aria-label="Ana menü" title="Ana menü"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg></button><select id="map" aria-label="Harita"></select>
 <div class="stats"><i id="life"></i><b id="gold"></b><span id="wave"></span></div>
 <button id="speed">1×</button><button id="pause"></button><button id="settings" aria-label="Ayarlar">⚙</button><button id="gameFull" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
@@ -87,4 +121,4 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=cb45727c2c"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=99712a897a"></script><script src="game.js?v=a877b6472c"></script></html>
+</div><script src="campaign.js?v=42f69c4410"></script><script src="audio-bank.js?v=01b6452a26"></script><script src="sound.js?v=85bf2eb65b"></script><script src="steel.js?v=f482ccbe3c"></script><script src="game.js?v=a82f9fd840"></script></html>
