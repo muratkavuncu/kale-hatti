@@ -12,12 +12,31 @@ function drawCampaignRoute(){
   return '<g class="'+stage+'"><path class="bed" d="'+path+'"/><path class="trail" d="'+path+'"/></g>'
  }).join('')
 }
+// Each point folds toward the centre. Empty slots only show the recessed stamp.
+function missionStar(won){
+ const rim='M32 4 40.6 21.9 60 24.6 46 38.4 49.3 58 32 48.7 14.7 58 18 38.4 4 24.6 23.4 21.9Z';
+ return `<span class="${won?'won':''}"><svg viewBox="0 0 64 66" aria-hidden="true" stroke-linejoin="round">
+  <path d="${rim}" transform="translate(0 2.5)" fill="#141719" stroke="#77726b" stroke-width="4"/>
+  <path d="${rim}" stroke="#111317" stroke-width="5" fill="#191d21"/>
+  ${won?`<path d="${rim}" fill="#f9b232" stroke="#ad591b" stroke-width="2" transform="translate(0 1.6)"/>
+    <path d="M32 4V33L23.4 21.9Z M4 24.6 32 33 18 38.4Z" fill="#fff7bd"/>
+    <path d="M4 24.6 23.4 21.9 32 33Z M32 4 40.6 21.9 32 33Z" fill="#ffda59"/>
+    <path d="M60 24.6 32 33 40.6 21.9Z M14.7 58 18 38.4 32 33Z" fill="#ffe783"/>
+    <path d="M60 24.6 46 38.4 32 33Z M32 33 49.3 58 32 48.7Z" fill="#e97e18"/>
+    <path d="${rim}" fill="none" stroke="#ffdf74" stroke-width="1.4"/>`
+    :`<path d="${rim}" fill="#25272b" stroke="#101114" stroke-width="1.5"/>
+    <path d="M14.7 58 32 33 49.3 58 32 48.7Z M4 24.6 32 33 60 24.6 46 38.4 32 33 18 38.4Z" fill="#34363a"/>`}
+ </svg></span>`
+}
 function briefing(){
- const m=$('mission');
- $('missionTitle').textContent='Görev '+(picked+1);
- $('medals').innerHTML=[1,2,3].map(n=>'<span class="'+(best(picked)>=n?'won':'')+'">★</span>').join('');
- $('objective').innerHTML=needsTraining(picked)?trainingLabel(picked)+' '+icon('akce'):'Karargâhı savun';
- $('bounty').innerHTML=chip('akce','+'+rewardFor(picked,3)+' Akçe');
+ const m=$('mission'),stars=best(picked),locked=needsTraining(picked);
+ $('missionTitle').textContent='Görev '+String(picked+1).padStart(2,'0');
+ $('episode').textContent=chronicle[picked].caption;
+ $('medals').setAttribute('aria-label','Kazanılan yıldız '+stars+' / 3');
+ $('medals').innerHTML=[1,2,3].map(n=>missionStar(stars>=n)).join('');
+ m.classList.toggle('training',locked);
+ $('objective').innerHTML=locked?trainingLabel(picked)+' '+icon('akce'):icon('shield')+' Karargâhı savun';
+ $('bounty').innerHTML='<span>En yüksek ödül</span>'+chip('akce','+'+rewardFor(picked,3)+' Akçe');
  if(!m.open)m.showModal()
 }
 function renderCommand(){
