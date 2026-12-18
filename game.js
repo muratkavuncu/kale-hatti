@@ -975,7 +975,14 @@ function advanceShots(dt){
    if(!s.round)effect('hit'+s.kind,s.fromX,s.level,s.burst);
    if(!reduced){
     const pad=pads.find(p=>p.x===s.fromX&&p.y===s.fromY&&p.type===s.kind);
-    if(pad)firing.set(pad,{at:time,side:s.side,burst:s.burst})
+    if(pad){
+     const shot={at:time,side:s.side,burst:s.burst};
+     if(s.kind===3){
+      const last=firing.get(pad);
+      if(last?.side===-s.side)shot.other=last.at
+     }
+     firing.set(pad,shot)
+    }
    }
   }
   s.age+=dt;
@@ -1017,13 +1024,14 @@ function splitRocketPose(s,u,start,gap){
  const v=1-u,ax=v*x+u*cx,ay=v*y+u*cy,bx=v*cx+u*s.target.x,by=v*cy+u*s.target.y;
  return {x:v*ax+u*bx,y:v*ay+u*by,angle:Math.atan2(by-ay,bx-ax)}
 }
+function rocketGap(tier){return 9+tier}
 function projectilePose(s,u){
  const {target:e,kind:k,side=0,level=1}=s;
  const dx=e.x-s.fromX,dy=e.y-s.fromY;
  const d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
  const size=fieldGun[level-1];
  const start=Math.min(d,-towerTip(k,level-1,towerKit(k,level).modules[2])*size);
- const gap=(8+level)*size;
+ const gap=k===3?rocketGap(level-1)*size:0;
  const travel=start+(d-start)*u,bend=side*(gap*(1-u)+22*Math.sin(Math.PI*u));
  const lift=k===2?Math.sin(Math.PI*u)*Math.min(52,d*.34):0;
  return k===3&&Number.isFinite(s.heading)?splitRocketPose(s,u,start,gap):{
@@ -1039,7 +1047,7 @@ function paintShot(s){
  c.save();c.translate(x,y-lift);c.rotate(angle);
  c.scale(1+.09*(level-1),1+.09*(level-1));
  const tier=level-1;
- if(tier&&k!==0){
+ if(tier&&k!==0&&k!==3){
   const hue=['#ffbf40','#84f3ff','#ff873f','#da94ff'][k];
   if(!reduced){
    c.shadowColor=hue;c.shadowBlur=tier*3;
@@ -1069,10 +1077,12 @@ function paintShot(s){
  }else{
   c.rotate(Math.PI/2);
   if(!reduced){
-   poly('#b564ff',-5,11,0,27+tier*2+3*Math.sin(u*24),5,11);
-   poly('#fff2a7',-3,12,0,21,3,12)
+   const plume=22+2*tier+1.6*Math.sin(u*24);
+   poly('#b078f9ad',-2.7,10,0,plume+6,2.7,10);
+   poly('#edd4ff',-1.8,11,0,plume,1.8,11);
+   poly('#fff9d6',-1,11,0,16,1,11)
   }
-  prismRocket(tier)
+  barbarosMissile(tier)
  }
  if(level===3){
   if(k===1)poly('#ffffff',9,0,-4,-3,-8,0,-4,3);
@@ -2862,8 +2872,7 @@ function drawHealth(e){
 const shells=[
  [[13,-5,18,0,18,12,11,19],[12,-9,21,-2,21,11,12,19],[9,-13,17,-9,17,-5,23,-2,23,12,12,18]],
  [[16,-10,16,5,8,14],[17,-11,21,-4,16,10,8,17],[15,-14,22,-8,19,8,10,14,0,18]],
- [[11,-6,18,1,18,12,11,18],[14,-9,21,-2,21,12,14,19],[16,-12,24,-3,24,9,15,18]],
- [[17,-11,17,10,11,16],[18,-15,21,-8,21,10,11,19],[19,-17,24,-10,24,8,13,18]]
+ [[11,-6,18,1,18,12,11,18],[14,-9,21,-2,21,12,14,19],[16,-12,24,-3,24,9,15,18]]
 ];
 const shellTones=[
  ['#19af74','#1bb37b','#20b983'],['#4b89b3','#468db9','#4292bd'],
@@ -2906,31 +2915,81 @@ function muzzlePart(k,rank,tier=rank-1){
   rect(2-w,1,2*w-4,4,ink);rect(2-w,6,2*w-4,1.8,light);
   for(let i=0;i<rank;i++)rect(4*i-2*rank,8,2,3,ink)
  }else{
-  for(const x of [-9-tier,9+tier]){
-   const h=13+rank*2;
-   rect(x-6,0,12,h,ink);rect(x-4,1,8,h-3,'#676080');
-   rect(x-3,2,2,h-5,light);
-   for(let i=0;i<rank;i++)rect(x,3+4*i,4,2,'#cbabe7')
+  for(const d of [-1,1]){
+   const x=d*rocketGap(tier),h=13+rank*2;
+   armorPlate(x,h/2,15,h,3,'#746390','#d2c5ea');
+   rect(x-4,2,8,h-3,ink);
+   for(let i=0;i<rank;i++)rect(x+d*5.5-1,4+4*i,2,2,'#dfaaff')
   }
  }
 }
-function prismRocket(tier){
- const ink='#111d31',fin=['#a57cda','#b68ade','#c88ee1'][tier];
- poly(ink,-5,0,-10,8,-10,14,-3,11,3,11,10,14,10,8,5,0);
- for(const d of [-1,1])poly(fin,d*4,3,d*8,9,d*8,11,d*4,9);
- rect(-4,8,8,6,ink);rect(-2,11,4,2,'#94aec9');
- poly(ink,0,-18,-6,-8,-6,10,6,10,6,-8);
- rect(-4,-7,8,15,'#d4e3ed');rect(1,-7,3,15,'#a0c2df');
- poly('#e3533d',0,-15,-4,-7,4,-7);
- poly('#ffc680',0,-14,-3,-8,-1,-8);
- rect(-4,4,8,3,fin);
- if(tier)rect(-4,-4,8,2,ink);
- if(tier===2)rect(-2,-1,4,3,'#65389d')
+// Same missile on the launch rails and in flight. The nose is 17 units forward.
+function barbarosMissile(tier){
+ const fin=['#8d74c7','#a78be2','#c29af1'][tier];
+ const ink='#172238';
+ // Short swept fins sit behind the cylindrical body.
+ for(const d of [-1,1]){
+  poly(ink,d*2,1,d*5.8,7,d*5.8,11.5,d*2,9);
+  poly(fin,d*2.6,4,d*4.8,7.6,d*4.8,9.5,d*2.6,8)
+ }
+ rect(-2.5,8,5,4,ink);rect(-1.6,10,3.2,1.2,'#8c9db5');
+ poly(ink,0,-17,-2.7,-10,-3.5,-6,-3.5,8,-2.6,10,2.6,10,3.5,8,3.5,-6,2.7,-10);
+ rect(-2.4,-6.5,4.8,14.5,'#d3e2ec');
+ rect(.7,-6.5,1.7,14.5,'#8da7c6');
+ rect(-1.9,-6,1.4,13,'#fffcf4');
+ poly('#ec6555',0,-14.5,-1.9,-9,-2.4,-6,2.4,-6,1.9,-9);
+ poly('#ffba89',0,-14,-1.9,-7,-.7,-7);
+ rect(-2.5,5,5,2.3,fin);
+ if(tier)rect(-2.4,-4,4.8,1.6,'#515b89');
+ if(tier===2)rect(-2.4,-1,4.8,1.4,'#8868c0')
+}
+function barbarosLauncher(tier,tip,extension,shot){
+ const gap=rocketGap(tier),w=18+tier*2,back=16+tier;
+ const paint=shellTones[3][tier],rim=['#af9ade','#b9a3ed','#d0b5fb'][tier];
+ // Recessed turntable, stepped rear armour and a raised spine between the rails.
+ oval(2,4,w+1,17+tier,'#0b14278c');
+ armorPlate(0,4,2*w,2*back-4,6+tier,'#473379','#8871b9');
+ const top=-10-tier*3;
+ armorPlate(0,(top+back)/2,2*w-2,back-top,6,paint,rim);
+ poly('#513982',1-w,6,7-w,10,w-7,10,w-1,6,w-2,10,w-7,back-1,7-w,back-1,2-w,10);
+ poly('#ac90ec',2-w,5,8-w,9,w-8,9,w-2,5,w-7,12,7-w,12);
+ // Angled cheek plates catch the light above the darker base.
+ for(const d of [-1,1]){
+  const x=gap+6,outer=w-1+tier;
+  poly('#261e42',d*x,top,d*outer,top+4,d*outer,7,d*x,11);
+  poly(d<0?rim:paint,d*x,top+2,d*(outer-1),top+5,d*(outer-1),6,d*x,9);
+  if(tier===2)for(const y of [-5,-1,3])rect(d*20-1.5,y,3,1.6,'#392757')
+ }
+ if(tier){
+  armorPlate(0,1,8+tier,21+tier*4,3,'#7961aa',rim);
+  rect(-2,-4,4,8,'#453666');rect(-1.5,-4,3,5,'#76dcea')
+ }
+ // Grooved steel launch beds. The extension carries the actual missile forward.
+ for(const d of [-1,1]){
+  const x=d*gap,y=tip+9,h=8-y;
+  armorPlate(x,(8+y)/2,14,h,3,'#7774a1','#d3d1ed');
+  rect(x-4,y+3,8,h-6,'#232a43');
+  rect(x-2,y+3,1.5,h-6,'#505674');
+  for(let i=0;i<tier;i++)rect(x-3,3-i*4,6,1.6,'#8e85be')
+ }
+ if(extension){
+  c.save();c.translate(0,tip+7);muzzlePart(3,moduleRank(extension),tier);c.restore()
+ }
+ for(const d of [-1,1]){
+  const fired=d===shot?.side?shot.at:shot?.other;
+  const age=fired==null?Infinity:time-fired;
+  if(age<.17)continue;
+  const load=Math.min(1,(age-.17)/.18);
+  c.save();c.translate(d*gap,tip+17+6*(1-load)**2);
+  c.globalAlpha*=load;
+  poly('#080b1f78',2,-14,-3,-3,-3,10,5,12,5,-3);
+  barbarosMissile(tier);c.restore()
+ }
 }
 function drawDischarge(k,level,age,side,tip){
  const life=[.055,.16,.14,.085][k],u=age/life;
  if(u>=1)return;
- const tier=level-1,gap=[0,7+tier,0,9+tier][k];
+ const tier=level-1,gap=[0,7+tier,0,rocketGap(tier)][k];
  const hue=['#ffbf39','#80efff','#ff6327','#da8aff'][k];
  c.save();c.globalAlpha*=1-u*u;
  for(const x of k===3?[side*gap]:gap?[-gap,gap]:[0]){
@@ -2942,6 +3001,9 @@ function drawDischarge(k,level,age,side,tip){
   }else if(k===2){
    oval(0,-4,r,r,hue+'88');oval(0,-5,6,7,'#ffdd76');
    ring(0,-5,r+4*u,'#ffb34c',2)
+  }else if(k===3){
+   oval(0,2,5,7,'#c698ff77');
+   poly('#ffefcc',-2,3,0,-9,2,3)
   }else{
    poly(hue,-3,1,-r,-9,-3,-7,0,-18,3,-7,r,-9,3,1);
    poly('#fff9d7',-3,0,0,-12,3,0)
@@ -2999,12 +3061,7 @@ function towerShell(k,level,metal,tip,extension){
  }
  c.restore();
  if(extension){
-  c.save();c.translate(0,tip+(k===3?27:0));muzzlePart(k,moduleRank(extension),tier);c.restore()
- }
- if(k===3){
-  for(const side of [-1,1]){
-   c.save();c.translate(side*(9+tier),tip+18);prismRocket(tier);c.restore()
-  }
+  c.save();c.translate(0,tip);muzzlePart(k,moduleRank(extension),tier);c.restore()
  }
 }
 const towerLights=['#64d6ae','#82cde6','#ef8b70','#c096e4'];
@@ -3107,7 +3164,7 @@ function drawKit(k,level,modules){
   const mask=modules[i];if(!mask)continue;
   const rank=moduleRank(mask);
   c.save();
-  if(i===0)c.translate(-11-2*level,2);
+  if(i===0)c.translate(-11-2*level,k===3?7:2);
   else c.translate(0,k===3?17:14);
   const scale=(i===0?.49:.56)+(moduleCount(mask)-1)*.04;
   c.scale(scale,scale);
@@ -3163,7 +3220,7 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
  if(focus)ring(0,0,pad?buildRadius:baseRadius+3,'#b5fff5',2);
  if(pad===null)drawRank(level,0,baseRadius+2,Infinity);
  c.save();c.rotate(angle);c.scale(size,size);
- const shot=pad&&!reduced&&firing.get(pad);
+ const shot=pad&&!reduced?firing.get(pad):null;
  const age=shot?time-shot.at:Infinity;
  if(age>=0&&age<.28){
   const u=age/[(shot.burst??72)/1000,.2,.28,.135][k];
@@ -3174,7 +3231,8 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
   }
  }
  const extension=modules?.[2]??0,tip=towerTip(k,level-1,extension);
- towerShell(k,level,metal,tip,extension);
+ if(k===3)barbarosLauncher(level-1,tip,extension,shot);
+ else towerShell(k,level,metal,tip,extension);
  if(level>1)towerCore(k,level,color);
  if(modules)drawKit(k,level,modules);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side,tip);
