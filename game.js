@@ -869,9 +869,7 @@ function impactAt(s,e,origin){
  const a=direct?projectilePose(s,1).angle:Math.atan2(e.y-origin.y,e.x-origin.x);
  const dx=Math.cos(a),dy=Math.sin(a);
  const force=(blocked?1.4:[2.8,2.1,5.4,4.4][k])*(boss(e.k)?.42:infantry(e.k)?1:.72)*(direct?1:.6);
- const previous=reactions.get(e);
- const before=previous&&time-previous.at<.14?Math.max(previous.before,e.h):e.h;
- reactions.set(e,{at:time,dx:dx*force,dy:dy*force,before,blocked,a});
+ reactions.set(e,{at:time,dx:dx*force,dy:dy*force,blocked,a});
  // One explosion per shell. Secondary targets react to its pressure front.
  if(!direct)return;
  const setback=blocked?unitRadii[e.k]+3:k===2?0:9;
@@ -948,12 +946,13 @@ function drawContacts(){
 }
 function hitUnit(e,damage){
  if(e.h<=0)return;
- const absorbed=Math.min(e.shield||0,damage);
+ const before=e.h,absorbed=Math.min(e.shield||0,damage);
  if(absorbed){e.shield-=absorbed;if(!e.shield&&e.h>damage-absorbed)effect('break',e.x)}
  e.h=Math.round((e.h-damage+absorbed)*1e6)/1e6;
+ if(!reduced&&e.h<before&&e.max>0)trackHealth(e,before);
  if(e.h>0)return;
  if(e.k===10)splitBoss(e);
- leaveRemains(e);pulse(e.x,e.y,'#ffe379','+'+unitsDB[e.k][4]);
+ leaveRemains(e);pulse(e.x,e.y,'#ffe379','+'+unitsDB[e.k][4],32,null,true);
  coins+=unitsDB[e.k][4];effect(e.k===10?'split':boss(e.k)?'crash':airborne(e.k)?'fall':infantry(e.k)?'down':'wreck',e.x)
 }
 // Tuna saves its shot for units it can still slow. Sopwith cannot be slowed, so it stays a target.
@@ -1144,10 +1143,11 @@ function fireTowers(dt){
  return earned
 }
 const remains=[];
-function leaveRemains({k,x,y}){
+function leaveRemains(e){
+ const {k,x,y}=e;
  const foot=infantry(k),air=airborne(k),heavy=k===2||boss(k);
  const a=(x*.071+y*.13+time*2)%6.28;
- remains.push({x,y,a,at:time,foot,air,heavy,life:foot?4:heavy?6:5,size:boss(k)?1.23:1});
+ remains.push({x,y,k,bar:healthBars.get(e),a,at:time,foot,air,heavy,life:foot?4:heavy?6:5,size:boss(k)?1.23:1});
  if(remains.length>48)remains.shift()
 }
 function drawRemains(){
@@ -1251,7 +1251,7 @@ function closedPad(p){
 }
 const scoutRush=e=>e.k===4&&e.age%3<.7;
 function tick(dt){
- time+=dt;
+ time+=dt;healthClock+=dt/speed;
  for(let i=contacts.length-1;i>=0;i--){
   if(time-contacts[i].at>=contacts[i].life)contacts.splice(i,1)
  }
@@ -2571,9 +2571,9 @@ function terrain(){
 // All ranks share the original sprite and pivot. The trim rotates in local coordinates.
 const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sparks=[];
-function pulse(x,y,color,label='',size=32,debris=null){
+function pulse(x,y,color,label='',size=32,debris=null,bounty=false){
  if(reduced||sparks.length>36)return;
- sparks.push({x,y,color,label,size,debris,at:time})
+ sparks.push({x,y,color,label,size,debris,bounty,at:time})
 }
 function ring(x,y,r,color,w){
  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()
@@ -2604,7 +2604,7 @@ function feedback(){
    }else{rect(-6,-3,12,6,'#623215');rect(-5,-3,10,3,'#e89e49')}
    c.restore()
   }
-  if(f.label)badge(0,-25-t*37,f.label,f.color);
+  if(f.label)badge(0,f.bounty?4-t*16:-25-t*37,f.label,f.color);
   c.restore()
  }
 }
@@ -2886,21 +2886,45 @@ function drawUnit(e){
   c.strokeStyle='#cbfaff';c.lineWidth=5;c.stroke();c.restore()
  }
 }
+// Interpolate only the display. Combat and bounties always use the actual HP.
+const healthBars=new WeakMap();
+let healthClock=0;
+function barValue(bar,target,trail=false){
+ if(!bar)return target;
+ const u=Math.min(1,(healthClock-bar.at)/(bar.span+(trail?.105:0)));
+ const from=trail?bar.trail:bar.front;
+ return target+Math.max(0,from-target)*(1-u)*(1-.42*u)
+}
+function trackHealth(e,before){
+ const last=healthBars.get(e),value=before/e.max;
+ const front=barValue(last,value);
+ healthBars.set(e,{at:healthClock,front,trail:barValue(last,value,true),
+  span:.085+.215*(front-Math.max(0,e.h/e.max))})
+}
+function paintHealth(k,x,y,target,shield,bar){
+ const r=unitRadii[k],v=y-r-11,w=r*2-2,left=x-r+1;
+ const health=barValue(bar,target),trail=barValue(bar,target,true);
+ const fill=health<=.25?'#ff7565':health<=.5?'#edb567':boss(k)?'#ffc654':'#e5e5ca';
+ rect(left-2,v-1,w+4,8,'#182332');
+ rect(left,v+1,w,4,'#465260');
+ // Only the receding edge carries the orange damage tint.
+ if(trail>health)rect(left+w*health,v+1,w*(trail-health),4,'#bd764c');
+ if(health>0)rect(left,v+1,w*health,4,fill);
+ if(shield>0)rect(left,v-3,w*Math.min(1,shield),3,'#53e8ff')
+}
 function drawHealth(e){
- const {k,x,y}=e,r=unitRadii[k];
- if(infantry(k)&&e.h>=e.max&&!(e.shield>0))return;
- const hit=reactions.get(e),age=hit?time-hit.at:Infinity;
- const v=y-r-11;
- const health=Math.max(0,Math.min(1,e.h/e.max));
- const fill=health<=.25?'#ff7565':boss(k)?'#ffc654':health<=.5?'#edb567':'#e5e5ca';
- rect(x-r-1,v-1,r*2+2,8,'#182332');
- rect(x-r+1,v+1,r*2-2,4,'#465260');
- if(age<.29&&hit.before>e.h){
-  const lost=Math.min(1,hit.before/e.max)-health;
-  rect(x-r+1,v+1,(r*2-2)*(health+lost*(1-age/.29)),4,'#ffb067')
+ if(infantry(e.k)&&e.h>=e.max&&!(e.shield>0))return;
+ paintHealth(e.k,e.x,e.y,Math.max(0,Math.min(1,e.h/e.max)),e.shield/(e.max*.35),healthBars.get(e))
+}
+function drawFallenHealth(){
+ for(const m of remains){
+  const bar=m.bar;
+  if(!bar)continue;
+  const left=bar.span+.15-(healthClock-bar.at);
+  if(left<=0)continue;
+  c.save();c.globalAlpha*=Math.min(1,left/.13);
+  paintHealth(m.k,m.x,m.y,0,0,bar);c.restore()
  }
- rect(x-r+1,v+1,(r*2-2)*health,4,fill);
- if(e.shield>0)rect(x-r+1,v-3,(r*2-2)*Math.min(1,e.shield/(e.max*.35)),3,'#53e8ff')
 }
 // Each outline describes half of the rotating body, from front to rear.
 const shells=[
@@ -3476,6 +3500,7 @@ function draw(){
  const opening=reduced?0:Math.max(0,Math.min(1,(120-distance)/65));
  drawTracks();drawPressure();
 
+ drawFallenHealth();
  drawUnitLayer(opening,drawUnit);
  drawContacts();
  drawUnitLayer(opening,drawHealth);
