@@ -3266,46 +3266,53 @@ function drawRank(level,x,y,age){
  }
  c.restore()
 }
-// Only field placements carry equipment. Rank artwork always shows the bare model.
-// Keep the rank upright at the foot of the mount, clear of the firing arc.
-// A small dead band prevents swapping sides as a target passes due south.
-const rankSides=new WeakMap();
-function fieldRank(pad,level,angle){
- const front=-Math.cos(angle),side=Math.sin(angle);
- let sign=rankSides.get(pad)||-1;
- if(front>0&&side*sign>.08)sign=-sign;
- rankSides.set(pad,sign);
- const u=Math.max(0,Math.min(1,(front+.2)/1.1));
- const slide=u*u*(3-2*u);
- const seat=16+level*1.7;
- c.save();
- c.translate(sign*(seat+(23-seat)*slide),23.4);
- c.scale(.67,level===3?.56:.67);
- drawRank(level,0,0,time-rankUpAt.get(pad));
+// The badge stays inside the same corner of its 60 px cell at every rank.
+// Keep the metal backing below all guns and only the fine insignia above them.
+const rankX=-23.25,rankY=24;
+function rankPlate(){
+ c.save();c.translate(rankX,rankY);
+ poly('#091522',-6.75,-5.7,6.75,-5.7,6.75,3.6,4,6,-4,6,-6.75,3.6);
+ poly('#1c3040',-5.6,-4.7,5.6,-4.7,5.6,3,3.5,4.7,-3.5,4.7,-5.6,3);
+ rect(-5.6,-4.7,11.2,.85,'#526677');
  c.restore()
 }
-function towerMount(level,x,y,angle,focus,pad){
+function fieldRank(pad,level,x,y){
+ const age=time-rankUpAt.get(pad);
+ const glow=age>=0&&age<.36?Math.sin(Math.PI*age/.36):0;
+ c.save();c.translate(x+rankX,y+rankY);
+ c.lineJoin='round';c.lineCap='round';
+ for(let i=0;i<level;i++){
+  const row=(level-1-2*i)*1.45,lit=i===level-1?glow:0;
+  c.beginPath();c.moveTo(-4.4,row+1);c.lineTo(0,row-.85);c.lineTo(4.4,row+1);
+  c.strokeStyle='#08131e75';c.lineWidth=2.55;c.stroke();
+  if(lit){c.shadowColor='#ffce64';c.shadowBlur=4*lit}
+  c.strokeStyle=lit>.35?'#fff1ac':'#efc164ce';c.lineWidth=1.55;c.stroke()
+ }
+ c.restore()
+}
+function towerMount(level,x,y,focus,pad){
  const radius=pad?fieldBase[level-1]:26+4*(level-1);
  c.save();c.translate(x,y);
  towerBase(radius);
  if(pad?.boost)boostStar(26,-26,7);
  if(focus)ring(0,0,pad?buildRadius:radius+3,'#b5fff5',2);
- if(pad)fieldRank(pad,level,angle);
+ if(pad)rankPlate();
  else if(pad===null)drawRank(level,0,radius+2,Infinity);
  c.restore()
 }
-// All hardware draws over all mounts, including a neighbour's chevrons.
 function fieldTowers(sites,selection){
  for(const p of sites){
   if(p.type<0)continue;
   if(p.water)oval(p.x,p.y,28,28,'#435562');
-  towerMount(p.level,p.x,p.y,p.angle,p===selection,p)
+  towerMount(p.level,p.x,p.y,p===selection,p)
  }
  for(const p of sites)if(p.type>=0)turret(p.type,p.level,p.x,p.y,p.angle,p)
+ for(const p of sites)if(p.type>=0)fieldRank(p,p.level,p.x,p.y)
 }
 function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
- towerMount(level,x,y,angle,focus,pad);
+ towerMount(level,x,y,focus,pad);
  turret(k,level,x,y,angle,pad,preview)
+ if(pad)fieldRank(pad,level,x,y)
 }
 function turret(k,level,x,y,angle,pad,preview=null){
  const modules=pad?towerKit(k,level).modules:preview;
