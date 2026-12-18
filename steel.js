@@ -37,7 +37,7 @@ function briefing(){
  m.classList.toggle('training',locked);
  $('objective').innerHTML=locked?trainingLabel(picked)+' '+icon('akce'):icon('shield')+' Karargâhı savun';
  $('bounty').innerHTML='<span>En yüksek ödül</span>'+chip('akce','+'+rewardFor(picked,3)+' Akçe');
- if(!m.open)m.showModal()
+ if(!m.open){effect('mission');m.showModal()}
 }
 function renderCommand(){
  if(home)hideFirstWeapon();

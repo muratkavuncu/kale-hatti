@@ -1,11 +1,11 @@
 'use strict';
 // gain, minimum interval (real seconds), alternate takes, mix group
 const cues={
- tap:[.26,.045],page:[.32,.075],pin:[.34,.065],focus:[.26,.055],switch:[.27,.052],
+ tap:[.26,.045],page:[.32,.075],pin:[.34,.065],mission:[.32,.09],focus:[.26,.055],switch:[.27,.052],
  deny:[.31,.22],pause:[.32,.1],resume:[.32,.1],
  build:[.46,.09],upgrade:[.47,.14],perk:[.42,.12],sell:[.39,.11],
  chest:[.49,.15],connect:[.42,.12],unlink:[.38,.12],
- start:[.49,.6],wave:[.43,.32],early:[.44,.33],clear:[.41,.4],
+ start:[.45,.46],wave:[.39,.32],early:[.39,.33],clear:[.41,.4],
  win:[.6,1],loss:[.59,1],boss:[.54,.9],breach:[.51,.23],frost:[.56,.45],thaw:[.28,.35],
  hit0:[.175,.115,3,'launch'],hit1:[.17,.124,3,'launch'],
  hit2:[.29,.173,3,'launch'],hit3:[.18,.176,3,'launch'],
