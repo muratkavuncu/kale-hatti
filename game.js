@@ -119,7 +119,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:resources.findIndex(r=>r.focus),resources:resources.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -132,7 +132,7 @@ function save(){
 function alignRun(run){
  if(run.gridVersion||!Array.isArray(run.pads)||run.pads.length<pads.length||
     !run.pads.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p.y)))return run;
- const free=buildCells.filter(p=>!resources.some(r=>r.x===p.x&&r.y===p.y&&run.resources?.[r.id]!==0));
+ const free=buildCells.filter(p=>!breakables.some(r=>r.x===p.x&&r.y===p.y&&run.resources?.[r.id]!==0));
  const moved=new Map();
  const key=p=>p.x+','+p.y;
  const extras=run.pads.slice(pads.length);
@@ -241,7 +241,7 @@ function restore(){
   }
   loadResources(r.resources,r.paid,r.siteVersion);
   const focus=r.siteVersion>=2?r.focus:pads.find(p=>p.type>=0&&p.mine!=null)?.mine;
-  if(r.resources?.length!==3&&valid(focus,resources.length-1)&&canTargetChest(resources[focus]))resources[focus].focus=true;
+  if(r.resources?.length!==3&&valid(focus,breakables.length-1)&&canTargetResource(breakables[focus]))breakables[focus].focus=true;
   for(const p of pads){
    delete p.mine;
    if(!trialStage(map)||p.type<0||![1,2].includes(p.priority))delete p.priority;
@@ -249,7 +249,7 @@ function restore(){
    else p.picks=validPicks(p.type,p.picks,p.level,true)
   }
   // Discard pre-start chest shots from older saves without resetting earned gold or damage.
-  const resolveTarget=i=>i<0?(!wave||r.resources?.length===3?null:resources[-1-i]):enemies[i];
+  const resolveTarget=i=>i<0?(!wave||r.resources?.length===3?null:breakables[-1-i]):enemies[i];
   // Older saves can contain chest shots launched without a range check.
   const inRange=v=>v.target>=0||(v.level>=1&&v.level<=3&&
    dist({x:v.fromX,y:v.fromY},resolveTarget(v.target))<=stats({type:v.kind,level:v.level,picks:pads.find(p=>p.x===v.fromX&&p.y===v.fromY&&p.type===v.kind)?.picks}).radius);
@@ -305,7 +305,7 @@ function teachWave(lane){
   return
  }
  if(!lessons.has('chest')&&!hinted.has('chest')&&waveTime>=1){
-  const target=resources.find(canTargetChest);
+  const target=resources.find(canTargetResource);
   if(target){
    guideTarget=target;hinted.add('chest');
    receipt('Altın için işaretli sandığa dokun',2600,icon('chest')+icon('to')+icon('coin'));return
@@ -330,7 +330,7 @@ const cellCenters=Array.from({length:16*10},(_,i)=>({x:(i%16+.5)*cellSize,y:(Mat
 const boards=new Map();
 let buildCells=[];
 function vacant(p){
- return !resources.some(r=>r.h>0&&r.x===p.x&&r.y===p.y)
+ return !breakables.some(r=>r.h>0&&r.x===p.x&&r.y===p.y)
 }
 function savedSites(run){
  const sites=pads.slice();
@@ -338,8 +338,8 @@ function savedSites(run){
  for(const p of run.pads.slice(sites.length)){
   const cell=buildCells.find(q=>q.x===p?.x&&q.y===p?.y);
   if(!cell||sites.some(q=>q.x===cell.x&&q.y===cell.y))break;
-  const chest=resources.findIndex(r=>r.x===p.x&&r.y===p.y);
-  if(chest>=0&&run.resources?.[chest]!==0)break;
+  const obstacle=breakables.findIndex(r=>r.x===p.x&&r.y===p.y);
+  if(obstacle>=0&&run.resources?.[obstacle]!==0)break;
   sites.push({...cell,type:-1})
  }
  return sites
@@ -631,7 +631,7 @@ function panel(){
  if(coins<s.cost)return note(coinShort(s.cost-coins));
  coins-=s.cost;p.spent+=s.cost;p.level++;if(!reduced)rankUpAt.set(p,time);pulse(p.x,p.y,'#ffdd70',rankName[p.level],54);effect('upgrade',p.x);closeTowerPanel()
  });else {action('maxed',null,()=>{})}
- action('sell','+'+refund,()=>{effect('sell',p.x);clearTower(p);collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;p.type=-1;delete p.picks;rankUpAt.delete(p);firing.delete(p);const target=resources.find(r=>r.focus);if(target&&!canTargetChest(target))clearFocus();selected=null;panel()});
+ action('sell','+'+refund,()=>{effect('sell',p.x);clearTower(p);collectGold(p);pulse(p.x,p.y,'#ff827c','',36);coins+=refund;p.type=-1;delete p.picks;rankUpAt.delete(p);firing.delete(p);const target=breakables.find(r=>r.focus);if(target&&!canTargetResource(target))clearFocus();selected=null;panel()});
  }else{
  $('heading').innerHTML='';
  const preview=buildPreview();
@@ -684,10 +684,10 @@ field.onclick=e=>{
  // A direct cell hit takes precedence over neighbouring touch targets.
  const x=gridCenter(q.x),y=gridCenter(q.y);
  const matches=p=>p.x===x&&p.y===y;
- const chest=resources.find(t=>t.h>0&&matches(t));
- if(chest){
+ const obstacle=breakables.find(t=>t.h>0&&matches(t));
+ if(obstacle){
   if(markedCell){markedCell=null;invalidate()}
-  return paused?undefined:orderResource(chest)
+  return paused?undefined:orderResource(obstacle)
  }
  const cell=buildCells.find(matches);
  const site=pads.find(matches)||(cell?{...cell,type:-1}:null);
@@ -983,11 +983,13 @@ function advanceShots(dt){
   if(e.id!=null){
    if(!wave)continue;
    e.h=Math.max(0,e.h-s.damage);
-   if(e.h&&(!s.round||s.kind===3))effect('wood',e.x);
+   if(e.h&&(!s.round||s.kind===3))effect(e.form==='rock'?'casing':'wood',e.x);
    if(!e.h){
-    const gain=e.reward-(e.paid||0)+(tactic(0,0)?4:0);coins+=gain;earned=true;
+    const chest=e.form==='chest';
+    const gain=e.reward-(e.paid||0)+(chest&&tactic(0,0)?4:0);coins+=gain;earned=true;
     delete e.focus;collectGold(e);
-    pulse(e.x,e.y,'#ffdf69','+'+gain,48,true);effect('chest',e.x);hud()
+    pulse(e.x,e.y,'#ffdf69','+'+gain,chest?48:27,e.form);
+    effect(chest?'chest':e.form==='rock'?'wreck':'wood',e.x);hud()
    }
    continue
   }
@@ -1084,10 +1086,10 @@ function inProgress(){
  return nextWaveIn>0||combatRunning()
 }
 function combatRunning(){
- return active||shots.length>0||resources.some(r=>r.focus&&r.h>0)
+ return active||shots.length>0||breakables.some(r=>r.focus&&r.h>0)
 }
 function fireTowers(dt){
- const earned=advanceShots(dt),focus=resources.find(r=>r.focus&&r.h>0);
+ const earned=advanceShots(dt),focus=breakables.find(r=>r.focus&&r.h>0);
  for(let p of pads){
  if(p.jam>0){p.jam=Math.max(0,p.jam-dt);if(!p.jam)delete p.jam}
  if(p.type<0||p.jam>0||closedPad(p)||(p.delay-=dt)>0)continue;
@@ -1587,8 +1589,9 @@ function orhunObject(o){
  }
  if((x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90){
   const seed=()=>v;
-  rock(x-3,y,23,seed,'pine');rock(x+15,y+10,9,seed,'pine');rock(x-10,y+17,6,seed,'pine')
- }else orhunFir(x,y,23+3*v,v*5)
+  rock(x-3,y,23,seed,'pine');rock(x+15,y+10,9,seed,'pine');rock(x-10,y+17,6,seed,'pine');return 'rock'
+ }
+ orhunFir(x,y,23+3*v,v*5);return 'tree'
 }
 function landscape(rand,curve=roadCurve(path)){
  const [ground,edge,road,accent,kind]=scenes[map];
@@ -1761,24 +1764,36 @@ function habitats(rand,bank){
   if(objects.some(o=>dist(o,{x,y})<r+o.r+1))continue;
   objects.push({x,y,r,tree:woods&&rand()<(kind==='pine'?.83:.58)})
  }
+ // Keep chests first so saved target indices from older campaigns remain valid.
+ breakables=resources.slice();
  buildCells=free.filter(q=>!objects.some(o=>o.x===q.x&&o.y===q.y)).map(q=>({...q,water:bank(q.x,q.y)>0}));
  if(map===0){
   for(const q of buildCells)q.water=Math.abs(q.x-streamX(q.y))<31;
-  for(const r of resources)if(Math.abs(r.x-streamX(r.y))<35)r.shore=1;
-  objects.forEach(orhunObject);return
+  for(const r of resources)if(Math.abs(r.x-streamX(r.y))<35)r.shore=1
  }
  let special=0;
  for(const o of objects.sort((a,b)=>a.y-b.y)){
   const {x,y,r,tree}=o;
-  if(tree){
-   if(['pine','peaks','sky'].includes(kind)&&r>10&&rand()<.72){
-    conifer(x,y,r,rand,kind)
-   }else crown(x,y,r,rand,kind);
+  if(map===0&&(x===210&&y===210||x===810&&y===330)){orhunObject(o);continue}
+  if(map!==0&&!tree&&r>17&&special<2&&['harbor','trench','factory','ruins','core','crystal','marsh'].includes(kind)){
+   special++;landmark(x,y,r,rand);continue
+  }
+  // Draw once, off the ground layer. Reuse the artwork without sharing HP between runs.
+  const ground=c,sprite=document.createElement('canvas');
+  sprite.width=sprite.height=144;c=sprite.getContext('2d');c.scale(2,2);c.translate(36-x,36-y);
+  let form=tree?'tree':'rock';
+  if(map===0)form=orhunObject(o);
+  else if(tree){
+   if(['pine','peaks','sky'].includes(kind)&&r>10&&rand()<.72)conifer(x,y,r,rand,kind);
+   else crown(x,y,r,rand,kind);
    if(kind==='meadow')for(let i=0;i<4;i++)oval(x+rand()*r,y-r*rand(),2,2,'#ffd485');
    if(kind==='moon')oval(x-4,y-3,2,2,'#c3fef6')
-  }else if(r>17&&special<2&&['harbor','trench','factory','ruins','core','crystal','marsh'].includes(kind)){
-   special++;landmark(x,y,r,rand)
-  }else rock(x,y,r,rand,kind)
+  }else rock(x,y,r,rand,kind);
+  c=ground;
+  const water=map===0&&Math.abs(x-streamX(y))<31;
+  const reward=form==='tree'?1:2,max=form==='tree'?36:54;
+  breakables.push({x,y,form,reward,max,h:max,sprite,id:breakables.length,water});
+  buildCells.push({x,y,water})
  }
 }
 function landmark(x,y,r,rand){
@@ -1796,7 +1811,7 @@ function landmark(x,y,r,rand){
  }
  c.restore()
 }
-let resources=[];
+let resources=[],breakables=[];
 // Art direction per stage. Each pair of digits anchors a group in a 10 × 10 sketch.
 // Original anchors and weights preserve chest positions and payouts in existing saves.
 const sites={
@@ -1869,28 +1884,30 @@ function loadResources(health,paid,version){
   for(const r of resources){r.h=Math.max(r.paid===r.reward?0:1,r.max-damage);damage=Math.max(0,damage-r.max)}
   return
  }
- for(const r of resources){
+ for(const r of breakables){
   const saved=health?.[r.id],prior=version===3?chestStrength:version===2?12:4;
   const h=Number.isInteger(saved)?Math.round(saved*chestStrength/prior):NaN;
-  if(Number.isInteger(paid?.[r.id]))r.paid=Math.min(r.reward,Math.max(0,paid[r.id]));
+  if(r.form==='chest'&&Number.isInteger(paid?.[r.id]))r.paid=Math.min(r.reward,Math.max(0,paid[r.id]));
   if(Number.isInteger(h)&&h>=0&&h<=r.max)r.h=h
  }
 }
 function clearFocus(){
- for(const r of resources)delete r.focus
+ for(const r of breakables)delete r.focus
 }
-function canTargetChest(r){
+function canTargetResource(r){
  return wave>0&&r.h>0&&pads.some(p=>p.type>=0&&dist(p,r)<=stats(p).radius)
 }
 function orderResource(r){
  if(!wave){effect('deny');receipt('Önce dalgayı başlat',1250);return}
  if(r.focus){effect('tap');clearFocus();invalidate();save();return}
- if(!canTargetChest(r)){
+ if(!canTargetResource(r)){
   effect('deny');const armed=pads.some(p=>p.type>=0);
+  if(r.form!=='chest'){receipt(armed?'Menzil dışında':'Önce kule kur');return}
   receipt(armed?'Menzil dışında':'Önce kule kur',1550,armed?icon('chest')+icon('radius')+icon('no'):icon('slot')+icon('to')+icon('chest'));return
  }
  clearFocus();
- completeLesson('chest');effect('pin',r.x);r.focus=true;choice=-1;selected=null;
+ if(r.form==='chest')completeLesson('chest');
+ effect('pin',r.x);r.focus=true;choice=-1;selected=null;
  pulse(r.x,r.y,'#ffda69','',42);panel();save()
 }
 function treasureChest(r){
@@ -1940,12 +1957,56 @@ function treasureChest(r){
   poly('#d0a474',10,15,17,11,15,15,12,17)
  }
 }
+// The stamp is anchored to the cell, so it does not flicker or change on reload.
+function exposedSoil(r){
+ c.save();c.rotate(Math.sin(r.x*.39+r.y)*.38);
+ if(r.water)oval(0,0,26,20,'#d8b179');
+ oval(1,2,23,15,'#34291649');
+ poly('#745033',-23,-3,-16,-12,-7,-12,0,-16,15,-12,23,-3,21,7,11,14,1,13,-8,16,-19,10);
+ poly('#a1744f',-21,0,-15,-9,-6,-10,0,-13,13,-10,21,-2,18,7,9,13,0,11,-8,14,-18,8);
+ poly('#c59562',-19,5,-10,10,-4,9,-9,13,-16,9);
+ oval(0,-1,13,8,'#68432380');
+ for(let j=0;j<9;j++){
+  const a=j*2.4+r.x,d=15+j%4*3;
+  const x=Math.cos(a)*d,y=Math.sin(a)*d*.7;
+  oval(x,y,2.1,1.5,'#60422d');oval(x,y-.9,1.65,1,j%2?'#d2a36b':'#b08454')
+ }
+ if(r.form==='tree'){
+  oval(-1,0,7,6,'#513722');oval(-1,-2,6,5,'#c5935f');ring(-1,-2,3,'#94613f',1.2);
+  line(-2,-2,-5,-6,'#70422e',1.3)
+ }else{
+  for(const [x,y] of [[-9,2],[6,-4],[11,3]]){
+   poly('#544b3d',x-4,y,x,y-3,x+4,y,x+2,y+3,x-3,y+2);
+   poly('#a69a82',x-4,y,x,y-3,x+3,y,x-1,y+1)
+  }
+ }
+ c.restore()
+}
+function drawObstacle(r){
+ const scale=r.h<r.max*.35?.79:r.h<r.max*.7?.9:1;
+ c.save();c.scale(scale,scale);c.drawImage(r.sprite,-36,-36,72,72);
+ if(r.h<r.max*.7){
+  if(r.form==='rock'){
+   poly('#322e28',-5,-12,3,-4,0,0,7,8,-4,1,-1,-4);
+   if(scale<.9)poly('#39352e',0,1,-7,2,-13,7,-6,-1)
+  }else{
+   for(const side of [-1,1]){
+    oval(side*17,10,4,2,'#4f522c');oval(side*19,8,3,2,'#a9a04a')
+   }
+  }
+ }
+ c.restore()
+}
 function drawResources(previewOnly=false){
- for(const r of resources){
+ for(const r of breakables){
   const {x,y,h,max}=r;
-  if(!h)continue;
   c.save();c.translate(x,y);
-  treasureChest(r);
+  if(!h){
+   if(r.form!=='chest')exposedSoil(r);
+   c.restore();continue
+  }
+  if(r.form==='chest')treasureChest(r);
+  else drawObstacle(r);
   if(previewOnly){c.restore();continue}
   const busy=r.focus;
   if(busy){
@@ -2013,7 +2074,7 @@ function garageDoor(open,warning){
 }
 function terrain(){
  const cacheKey=map+":"+classicRun;
- if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;resources=cached.nodes.map(r=>({...r}));c=ctx;return}
+ if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;breakables=cached.nodes.map(r=>({...r}));resources=breakables.filter(r=>r.form==='chest');c=ctx;return}
  const scale=map===0?2:1;
  back=document.createElement('canvas');back.width=960*scale;back.height=600*scale;c=back.getContext('2d');
  c.scale(scale,scale);
@@ -2033,15 +2094,15 @@ function terrain(){
  for(const p of pads)if(p.boost)strongpoint(p);
  garageDeck();
  let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
- if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,buildCells,nodes:resources.map(r=>({...r}))})}
+ if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,buildCells,nodes:breakables.map(r=>({...r}))})}
  c=ctx;c.lineCap='round'
 }
 // All ranks share the original sprite and pivot. The trim rotates in local coordinates.
 const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sparks=[];
-function pulse(x,y,color,label='',size=32,wood=false){
+function pulse(x,y,color,label='',size=32,debris=null){
  if(reduced||sparks.length>36)return;
- sparks.push({x,y,color,label,size,wood,at:time})
+ sparks.push({x,y,color,label,size,debris,at:time})
 }
 function ring(x,y,r,color,w){
  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()
@@ -2060,10 +2121,16 @@ function feedback(){
    let r=f.size*(.48+Math.sqrt(t)*(.45+j%3*.26));
    line(r,0,r+(1-t)*9,0,f.color,4*(1-t))
   }
-  if(f.wood)for(let i=0;i<7;i++){
+  if(f.debris)for(let i=0;i<7;i++){
    const a=i*2.4;
    c.save();c.translate(Math.cos(a)*(12+t*43),Math.sin(a)*t*28-87*t+112*t*t);
-   c.rotate(a+t*7);rect(-6,-3,12,6,'#623215');rect(-5,-3,10,3,'#e89e49');c.restore()
+   c.rotate(a+t*7);
+   if(f.debris==='rock'){
+    poly('#474038',-5,-2,0,-5,6,0,3,4,-4,3);poly('#ada58e',-5,-2,0,-5,5,0,-2,1)
+   }else if(f.debris==='tree'&&i%2){
+    poly('#3f622b',-7,0,1,-4,7,0,-1,4);poly('#92aa51',-7,0,1,-4,7,0)
+   }else{rect(-6,-3,12,6,'#623215');rect(-5,-3,10,3,'#e89e49')}
+   c.restore()
   }
   if(f.label)badge(0,-25-t*37,f.label,f.color);
   c.restore()
@@ -2804,7 +2871,7 @@ function draw(){
   c.drawImage(nightMask,0,0)
  }
  if(freeze)glacialShade();
- if(guideTarget?.h>0&&active&&canTargetChest(guideTarget)){
+ if(guideTarget?.h>0&&active&&canTargetResource(guideTarget)){
   const {x,y}=guideTarget;
   ring(x,y,37,'#352514',6);ring(x,y,37,'#ffe183',3);
   const y0=y-44+(reduced?0:Math.sin(time*5)*3);

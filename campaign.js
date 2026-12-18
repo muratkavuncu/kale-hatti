@@ -782,7 +782,7 @@ function renderMenu(){
 function preview(i){
  // Use the actual battlefield at reduced resolution, without mutating the saved run.
  const canvas=$('preview'),p=canvas.getContext('2d');
- const prior={map,path,pads,length,back,resources,classicRun,buildCells};
+ const prior={map,path,pads,length,back,resources,breakables,classicRun,buildCells};
  prepare(i,usesClassic(readRun(i)));terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
  const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
@@ -795,7 +795,7 @@ function preview(i){
    paintTower(k,tower.level,x,y,tower.angle,false,{...tower,boost})
   }
  });
- p.restore();c=ctx;({map,path,pads,length,back,resources,classicRun,buildCells}=prior)
+ p.restore();c=ctx;({map,path,pads,length,back,resources,breakables,classicRun,buildCells}=prior)
 }
 function setupMenu(){
  weaponPicks=loadWeaponPicks();
