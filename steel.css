@@ -719,3 +719,38 @@
  #veil.victory .awards .won:nth-child(2){animation-delay:.12s}
  #veil.victory .awards .won:nth-child(3){animation-delay:.24s}
 }
+
+/* The same compact language switch is available during battle and at the title. */
+#playArea .languageChoice{
+ display:flex;align-items:center;gap:2px;padding:0 3px;border-radius:var(--corner);
+ background:#242324;box-shadow:0 1px #a39b90,inset 0 1px 4px #110e0b;
+ height:var(--btn);color:#ddd4c8
+}
+#playArea .languageChoice>svg{width:clamp(17px,4.6cqh,32px);margin:0 .4em}
+#playArea #titleSettings .languageChoice button,#playArea #game #options .languageChoice button{
+ flex:none;width:clamp(44px,11.5cqh,73px);height:var(--btn);margin:0;padding:0;position:relative;
+ background:none;border:none;border-radius:8px;box-shadow:none;color:#c9c3bb;
+ font:700 clamp(14px,3.7cqh,25px) Chakra,sans-serif;isolation:isolate
+}
+#playArea .languageChoice button[aria-pressed=true]:before{
+ content:"";display:block;position:absolute;inset:4px 1px;border-radius:6px;
+ background:linear-gradient(#437c93,#214d67);box-shadow:inset 0 1px #83b7cf,0 1px 2px #000;z-index:-1
+}
+#playArea .languageChoice button[aria-pressed=true]{color:white!important}
+#playArea #titleSettings .infoRow{align-items:center}
+#playArea #titleSettings .infoRow>.plate{width:clamp(100px,22cqw,215px);padding:0 6px}
+#playArea #game #options .settingsActions{gap:clamp(5px,1.9cqh,12px)}
+#playArea #game #options .languageChoice>svg{margin-inline:.2em}
+#playArea #game #options .settingsActions #dismiss{flex:2;gap:.3em}
+#playArea #game #options .settingsActions #dismiss span{font-size:.94em}
+html[lang=en] #playArea #game #music:after{content:'Music'}
+html[lang=en] #playArea #game #sound:after{content:'Sound'}
+html[lang=en] #playArea #game #cards .sealed b:after{content:none}
+html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
+@container(max-width:520px){
+ #playArea .languageChoice>svg{display:none}
+}
+
+@container(max-height:308px){
+ #playArea #titleSettings #settingsReturn{display:none}
+}

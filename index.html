@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=e909e59708">
+<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=29f3e970c1">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=693807bd43" fetchpriority="high" alt="">
@@ -72,7 +72,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <form method="dialog"><h3 id="titleSettingsLabel">Ayarlar</h3><button class="plate back" aria-label="Kapat">←</button></form>
  <div class="mix"><button id="titleMusic"></button><input type="range" min="0" max="100" step="5" id="scoreVolume" aria-label="Müzik seviyesi">
  <button id="titleSound"></button><input id="titleVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span hidden id="titleVolumeValue"></span></div>
- <div class="infoRow"><button class="plate" id="showCredits">Künye</button><button class="plate" id="showPrivacy">Gizlilik</button></div>
+ <div class="infoRow"><div class="languageChoice" role="group" aria-label="Dil"></div><button class="plate" id="showCredits">Künye</button><button class="plate" id="showPrivacy">Gizlilik</button></div>
  <button class="plate" id="settingsReturn">Geri dön</button>
 </dialog>
 <dialog id="encounter" aria-labelledby="enemyName" aria-describedby="enemyNote">
@@ -156,7 +156,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
   <button id="music">Müzik açık</button><input id="battleMusic" type="range" min="0" max="100" step="5" aria-label="Müzik seviyesi">
   <button id="sound">Ses kapalı</button><input id="gameVolume" type="range" min="0" max="100" step="5" aria-label="Ses seviyesi"><span id="gameVolumeValue" hidden></span>
  </div>
- <div class="settingsActions"><button id="reset" aria-label="Baştan başla" title="Baştan başla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><button id="expand">Tam ekran</button><button id="dismiss" aria-label="Oyuna dön" title="Oyuna dön"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Devam</span></button></div>
+ <div class="settingsActions"><button id="reset" aria-label="Baştan başla" title="Baştan başla"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button><button id="expand">Tam ekran</button><div class="languageChoice" role="group" aria-label="Dil"></div><button id="dismiss" aria-label="Oyuna dön" title="Oyuna dön"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Devam</span></button></div>
 </dialog>
 <dialog id="restartPrompt" aria-labelledby="restartTitle">
  <h3 id="restartTitle">Cepheyi baştan başlat?</h3>
@@ -169,4 +169,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=679137f896"></script><script src="audio-bank.js?v=55b8459214"></script><script src="sound.js?v=aaf43540c3"></script><script src="steel.js?v=28903a951b"></script><script src="game.js?v=d8feddc5e5"></script></html>
+</div><script src="campaign.js?v=679137f896"></script><script src="audio-bank.js?v=55b8459214"></script><script src="sound.js?v=aaf43540c3"></script><script src="steel.js?v=28903a951b"></script><script src="game.js?v=1d52675933"></script><script src="language.js?v=b3b89d75ba"></script></html>

@@ -2579,6 +2579,7 @@ function ring(x,y,r,color,w){
  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke()
 }
 function badge(x,y,str,color){
+ if(typeof languageUI!=='undefined')str=languageUI.text(str);
  c.textAlign='center';c.font='900 22px system-ui';c.strokeStyle='#071421';c.lineWidth=5;
  c.strokeText(str,x,y);c.fillStyle=color;c.fillText(str,x,y)
 }
