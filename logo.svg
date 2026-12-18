@@ -1,44 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 80" role="img" aria-label="Kale Hattı">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 126" role="img" aria-label="Kale Hattı">
 <defs>
- <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset="1" stop-color="#b5d4e1"/></linearGradient>
- <linearGradient id="sun" x2="0" y2="1">
-  <stop stop-color="#fff6c6"/><stop offset=".44" stop-color="#ffdf83"/>
-  <stop offset=".46" stop-color="#ffc052"/><stop offset="1" stop-color="#ff982d"/>
- </linearGradient>
- <linearGradient id="frost" x2="0" y2="1">
-  <stop stop-color="#ffffff"/><stop offset=".44" stop-color="#e5fffa"/>
-  <stop offset=".46" stop-color="#a1f5e6"/><stop offset="1" stop-color="#52c7bf"/>
- </linearGradient>
- <path id="gate" fill-rule="evenodd" d="M0 56V50L3 47 11 5 8 0H40L37 5 45 47 48 50V56H28V50L30 48 29 42H19L18 48 20 50V56ZM20 30H28L25 12H23Z"/>
- <path id="rampart" d="M0 0H44V18H38L34 12H30V47L34 51V56H10V51L14 47V12H10L6 18H0Z"/>
- <g id="keep">
-  <path d="M0 0H21V6L18 9V22L29 8 27 5V0H48V6L43 9 31 25 45 48 49 51V56H26V50L28 48 20 34 18 37V47L21 50V56H0V50L3 47V9L0 6Z"/>
-  <use href="#gate" x="51"/>
-  <path d="M102 0H125V6L121 9V44H132L136 36H143V56H102V50L105 47V9L102 6Z"/>
-  <path d="M148 0H190V16H184L180 11H166V22H181V33H166V45H180L185 39H191V56H148V50L151 47V9L148 6Z"/>
+ <linearGradient id="iron" x2="0" y2="1"><stop offset="0.000" stop-color="#fff5d9"/><stop offset="0.167" stop-color="#ddd6c3"/><stop offset="0.333" stop-color="#b7b7ad"/><stop offset="0.500" stop-color="#979a93"/><stop offset="0.667" stop-color="#c7c4b5"/><stop offset="0.833" stop-color="#eee3cc"/><stop offset="1.000" stop-color="#ab8866"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop offset="0.000" stop-color="#f9d699"/><stop offset="0.250" stop-color="#ab7e50"/><stop offset="0.500" stop-color="#f8da9a"/><stop offset="0.750" stop-color="#855334"/><stop offset="1.000" stop-color="#d5a46b"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop offset="0.000" stop-color="#fffbe6"/><stop offset="0.333" stop-color="#e0ceae"/><stop offset="0.667" stop-color="#907457"/><stop offset="1.000" stop-color="#674930"/></linearGradient>
+ <linearGradient id="enamel" x2="0" y2="1"><stop offset="0.000" stop-color="#640e11"/><stop offset="0.333" stop-color="#c83123"/><stop offset="0.667" stop-color="#8e1717"/><stop offset="1.000" stop-color="#410e11"/></linearGradient>
+ <pattern id="grain" width="39" height="29" patternUnits="userSpaceOnUse">
+  <path fill="#342117" opacity=".34" d="M3 17l8-1-6 1.7zm19 7 10-7-8 7zM12 6l.5-2 2 1zM25 9l7 .4-3 .6zM1 4l.8-2 1 1zM20 12l1-2 1 1zM5 29l7-5-4 5zM34 11l2 1-1 1z"/>
+  <path stroke="#fff6d9" stroke-width=".7" opacity=".38" d="M7 11l8-6m-3 16 9-.6M30 7l6-4M28 21l5-3"/>
+ </pattern>
+ <path id="K" d="M0 0h24l-5 5v23L36 5l-3-5h21l-9 7-14 19 17 32 7 6H29l4-5-12-23-2 3v20l5 5H0l5-5V5Z"/>
+ <path id="A" fill-rule="evenodd" d="M0 64l5-6L18 6l-4-6h25l-3 6 13 52 5 6H30l4-5-2-11H17l-2 11 4 5Zm19-25h11l-5.5-24Z"/>
+ <path id="L" d="M0 0h26l-6 5v51h14l12-15-2 23H0l5-5V5Z"/>
+ <path id="E" d="M0 0h45v17L34 8H20v19h11l6-6v20l-6-6H20v21h15l12-12-2 20H0l5-5V5Z"/>
+ <path id="H" d="M0 0h25l-5 5v22h14V5l-5-5h25l-5 5v54l5 5H29l5-5V35H20v24l5 5H0l5-5V5Z"/>
+ <path id="T" d="M0 0h46v19L35 8h-5v51l6 5H10l6-5V8h-5L0 19Z"/>
+ <path id="I" d="M0 0h26l-6 5v54l6 5H0l6-5V5Z"/>
+ <g id="name">
+  <g transform="translate(6 0) scale(1.018 1)">
+   <use href="#K"/><use href="#A" x="53"/><use href="#L" x="109"/><use href="#E" x="157"/>
+  </g>
+  <g transform="translate(317 0) scale(.877 1)">
+   <use href="#H"/><use href="#A" x="55"/><use href="#T" x="109"/><use href="#T" x="159"/><use href="#I" x="209"/>
+  </g>
  </g>
- <g id="line">
-  <path d="M0 0H21V6L18 9V22H30V9L27 6V0H48V6L45 9V47L48 50V56H27V50L30 47V34H18V47L21 50V56H0V50L3 47V9L0 6Z"/>
-  <use href="#gate" x="51"/><use href="#rampart" x="101"/><use href="#rampart" x="150"/>
-  <path d="M199 0H222V6L218 9V47L222 50V56H199V50L203 47V9L199 6Z"/>
- </g>
+ <path id="shield" d="M-38 0H38V35Q38 60 0 80Q-38 60-38 35Z"/>
+ <g id="stud"><circle r="2.5" fill="#231d1a"/><circle cy="-.5" r="1.7" fill="url(#iron)"/></g>
+ <path id="rail" d="M8 100l196-3 11 4-11 3Z"/>
 </defs>
-<path fill="#071a29" d="M3 4h74v41L64 64 40 79 16 64 3 45Z"/>
-<path fill="#39bda9" d="M7 9h66v35L60 61 40 73 20 61 7 44Z"/>
-<path fill="#113452" d="M11 12h58v30L57 58 40 68 23 58 11 42Z"/>
-<path fill="#081f31" d="M40 12h29v30L57 58 40 68Z"/>
-<path fill="url(#stone)" stroke="#071a29" stroke-width="3" stroke-linejoin="round" d="M9 4h14v10h9V4h16v10h9V4h14v21l-6 6v19H51V35l-5-5H34l-5 5v15H15V31l-6-6Z"/>
-<path fill="#789bb1" d="M9 22h62l-5 6H14Z"/>
-<path fill="#37e6ce" d="M18 33h8v11h-8zm36 0h8v11h-8z"/>
-<path fill="#ffc563" d="M40 35l8 8v6l-8-7-8 7v-6Z"/>
-<path fill="#ffe19b" d="m40 49 6 6-6 6-6-6Zm-12 0 4 4-4 4-4-4Zm24 0 4 4-4 4-4-4Z"/>
-<g transform="translate(90 9)" stroke-linejoin="round">
- <g stroke="#041421" stroke-width="7">
-  <use href="#keep" y="5"/><use href="#line" x="211" y="5"/>
-  <use href="#keep"/><use href="#line" x="211"/>
+<g stroke-linejoin="bevel" transform="translate(0 28)">
+ <g fill="#120f0e" stroke="#120f0e" stroke-width="6">
+  <use href="#name" y="4"/><use href="#name"/>
  </g>
- <use href="#keep" y="5" fill="#9d461b"/><use href="#line" x="211" y="5" fill="#186b78"/>
- <use href="#keep" fill="url(#sun)" stroke="#fff0ad" stroke-width="1"/>
- <use href="#line" x="211" fill="url(#frost)" stroke="#eefff7" stroke-width="1"/>
- <path d="m201 19 6 9-6 9-6-9Z" fill="#ffdf8d"/>
-</g></svg>
+ <use href="#name" fill="#624535" y="3" stroke="#503523" stroke-width="2"/>
+ <use href="#name" fill="url(#iron)" stroke="url(#edge)" stroke-width="2"/>
+ <use href="#name" fill="url(#grain)"/>
+ <path stroke="#fff3d9" stroke-width=".85" opacity=".6" d="M12 7v50M59 57l12-49M123 6v48M172 6v50M322 6v52M352 7v50M379 55l10-48M427 9v48M471 9v48M506 6v52"/>
+</g>
+<g fill="url(#rim)" stroke="#1f1916" stroke-width="1.6">
+ <use href="#rail"/><use href="#rail" transform="translate(530) scale(-1 1)"/>
+</g>
+<g transform="translate(265 34)" stroke-linejoin="round">
+ <use href="#shield" y="4" fill="#1a1210" stroke="#161210" stroke-width="10"/>
+ <use href="#shield" fill="url(#rim)" stroke="#170f0d" stroke-width="5"/>
+ <use href="#shield" transform="translate(0 5) scale(.86 .85)" fill="url(#enamel)" stroke="#391d15" stroke-width="3"/>
+ <path fill="#300709" opacity=".25" d="M0 6h31v29q0 19-31 36z"/>
+ <path fill="#ffcf93" opacity=".18" d="M-30 12h60v14Q0 19-30 34Z"/>
+ <path fill="#35211b" d="M-35 9h70l-4 6h-62Z"/>
+ <path fill="url(#iron)" stroke="#1e1917" stroke-width="4" d="M-42-21h12v8h8v-8h10v9h3v-17H9v17h3v-9h10v8h8v-8h12v23l-5 6h-74l-5-6Z"/>
+ <path fill="#403933" d="M-36-7h5v7h-5zm15 0h5v7h-5zm37 0h5v7h-5zm15 0h5v7h-5zM-4-2v-10a4 4 0 0 1 8 0v10Z"/>
+ <path fill="url(#rim)" d="M-39 2h78l-3 4h-72Z"/>
+ <path fill="url(#grain)" d="M-39-10h78V5h-78Z"/>
+ <use href="#stud" x="-35" y="22"/><use href="#stud" x="35" y="22"/><use href="#stud" y="75"/>
+ <g fill="#fff3d6">
+  <path d="M8 23a18 18 0 1 0 0 29 14.7 14.7 0 1 1 0-29Z"/>
+  <path d="M4 37.5l7-2.3v-7.5l4.4 6.1 7.2-2.3-4.5 6 4.5 6.1-7.2-2.3-4.4 6.1v-7.6Z"/>
+ </g>
+</g>
+</svg>
