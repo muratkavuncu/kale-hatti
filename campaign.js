@@ -122,20 +122,20 @@ function roadDistance(x,y,points){
  return d
 }
 // One authored sequence per front. Each token is a wave, each letter a formation.
-// Formation letters are stable IDs, in unitsDB order.
+// Introduce at most one new unit per front. Letters are stable IDs in unitsDB order.
 const formations='putcimofsybrvkn';
 const fronts=[
  [7, 'p8 p10 p12 p14 p16 p19', [0,1,2,3,4,7,10]],
- [8, 'p10 u8 v11 u11 p16 p12u5 u12p7', [0,1,2,3,5,7,9,10]],
- [10,'p10 t5 u11 v13 t7 p17 u12t4 p13t6'],
- [9, 'p11 r9 u12 r13 t8 k13 r12p6 r14t5'],
- [10,'p11 i10 u13 t8 i15 r15 k14 i12p8 i14t6'],
- [9, 'u11 u13 v14 t8 u20 i16 u22 u16t5s'],
- [10,'p11 i12 p10m4 k12 m7 t9 p14m5 m9 p10m6s'],
- [9, 'i11 r12 c9 t8 r17 n8 r20 i10r12 c12m6s'],
+ [8, 'p10 p11 v9 p13 v13 p12v5 v11p7', [0,1,2,3,5,7,9,10]],
+ [10,'p10 u8 v11 u12 p15 v15 u12p6 p13v8'],
+ [9, 'p11 r9 u12 r13 v15 p17 r12p6 r14v7'],
+ [10,'p11 i10 u13 v14 i15 r15 p18 i12p8 i14r8'],
+ [9, 'u11 u13 v14 r14 u20 i16 u22 u16r8s'],
+ [10,'p11 i12 m5 v15 m7 r15 p14m5 m9 p10m6s'],
+ [9, 'i11 r12 k9 m8 r17 k13 r20 i10r12 k12m6s'],
  [11,'p11 u12 t7 m7 r16 t9 k11t5 t11 u12t8 t10m6s'],
- [10,'u11 i13 u16 v17 i19 u20 u14p8 r11m6 i24 u17t6s'],
- [11,'p11 u10 i15 f9 n8 f12 p16f5 f13 i11f8 f10t5s'],
+ [10,'u11 i13 c12 v17 i19 c16 u14p8 r11m6 i24 u17t6s'],
+ [11,'p11 u10 i15 f9 k11 f12 p16f5 f13 i11f8 f10t5s'],
  [12,'p11 r13 u15 c13 m9 c16 k12t6 c18 r13c9 f12m6 c15t6y'],
  [11,'p11 m7 f10 r15 n9 t11 p12m7 m12 f11t6 m10t6 m10t7y'],
  [12,'i11 u14 i15 v17 t10 i22 r12c8 i23 m11 i15f8 u14t7 i14m7y'],

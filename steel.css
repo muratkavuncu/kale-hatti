@@ -76,7 +76,7 @@
 #playArea #titleSettings form{margin:0}
 #playArea #titleSettingsLabel{font-size:6.3cqh;color:white}
 /* Two channels share one recessed metal console. */
-#playArea #titleSettings .mix{
+#playArea :is(#titleSettings,#options) .mix{
  --track:clamp(13px,3.4cqh,25px);
  --grip:clamp(28px,6.9cqh,53px);
  --bolt-head:radial-gradient(circle,#393631 1.5px,#211f1e 2.5px,#999289 3px,transparent 4px);
@@ -91,18 +91,18 @@
   repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),
   linear-gradient(#524e49,#363331 49%,#474440 51%,#353230)
 }
-#playArea #titleSettings .mix button{
+#playArea :is(#titleSettings,#options) .mix button{
  display:grid;grid-template-columns:1.35em 1fr;align-items:center;justify-items:center;gap:.35em;
  font-size:clamp(14px,4cqh,30px);height:var(--btn);padding:0 .65em;
  border:2px solid #191816;border-radius:var(--corner);color:#fffbf2;
  background:linear-gradient(#635f59,#4a4642 50%,#3d3936 53%,#403d39);
  box-shadow:inset 0 1px #aaa498,inset 0 -3px #2d2a27,0 1px 1px #9892897d
 }
-#playArea #titleSettings .mix button:before{content:none}
-#playArea #titleSettings .mix button svg{width:1.27em;height:1.27em;color:#a4f2dc;filter:drop-shadow(0 1px 1px #101c1e)}
-#playArea #titleSettings .mix button[aria-pressed=false]{color:#c5bfb7;background:#302e2c;box-shadow:inset 0 2px 5px #100f0ed1,0 1px #8a857a}
-#playArea #titleSettings .mix button[aria-pressed=false] svg{color:#eb998b}
-#playArea #titleSettings .mix input{
+#playArea :is(#titleSettings,#options) .mix button:before{content:none}
+#playArea :is(#titleSettings,#options) .mix button svg{width:1.27em;height:1.27em;color:#a4f2dc;filter:drop-shadow(0 1px 1px #101c1e)}
+#playArea :is(#titleSettings,#options) .mix button[aria-pressed=false]{color:#c5bfb7;background:#302e2c;box-shadow:inset 0 2px 5px #100f0ed1,0 1px #8a857a}
+#playArea :is(#titleSettings,#options) .mix button[aria-pressed=false] svg{color:#eb998b}
+#playArea :is(#titleSettings,#options) .mix input{
  --fill:linear-gradient(to right,transparent var(--value),#242323 var(--value)),
   repeating-linear-gradient(to right,transparent 0 calc(5% - 1px),#24070055 calc(5% - 1px) 5%),
   linear-gradient(#fc9576,#cf4634 44%,#a92e23 55%,#ca412c);
@@ -586,10 +586,7 @@
 #playArea #weaponList button.sealed{position:relative}
 #playArea #weaponList button.sealed img,#playArea #cards .sealed img{opacity:.54;filter:grayscale(.65)}
 #playArea #weaponList .unseal{position:absolute;bottom:2px;right:5%;font-size:clamp(13px,2.7cqh,19px);display:flex;align-items:center;background:#242322e6;padding:2px 5px;border-radius:5px}
-#playArea #cards button.sealed:disabled{filter:none;background:#302f2e}
 #playArea #cards .sealed .ico,#playArea .unseal .ico{width:1em;height:1em}
-#veil .newGun{display:flex;gap:6px;align-items:center;justify-content:center;font-size:clamp(14px,3.7cqh,22px);color:#b1edb6}
-#veil .newGun .gem{width:clamp(28px,8cqh,52px);height:auto;margin:0}
 #playArea dialog#encounter[open]{width:min(86cqw,540px);margin:auto;padding:clamp(12px,3.8cqh,24px);background:var(--steel);text-align:left}
 #playArea #encounter[open]{display:grid;grid-template-columns:27% 1fr;align-items:center;gap:clamp(8px,2.8cqh,18px)}
 #enemyPortrait{display:grid;place-items:center;aspect-ratio:1;border-radius:var(--corner);background:radial-gradient(#656e72,#272c30);box-shadow:var(--bevel)}
@@ -647,3 +644,78 @@
 #marchRoute .current .trail{stroke:#adeda5;stroke-dasharray:5 5}
 #marchRoute .future .bed{stroke:#0d213e65;stroke-width:clamp(3px,.86cqh,7px)}
 #marchRoute .future .trail{stroke:#b5ceec9c;stroke-width:clamp(2px,.46cqh,4px);stroke-dasharray:2 6}
+
+/* Field controls use the title screen mixer and the same cast steel rim. */
+#playArea #game #options[open],#playArea #freshPrompt[open]{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(6px,2.6cqh,19px);
+ width:min(90cqw,131cqh,730px);max-height:97cqh;
+ padding:clamp(13px,4.5cqh,31px);background:linear-gradient(#665f59,#403d39 55%,#57524b);
+ border-radius:var(--panel-corner);box-shadow:var(--bevel),0 9px 32px #000b
+}
+#playArea #options .settingsHead,#playArea #freshPrompt h3{
+ display:flex;justify-content:space-between;align-items:center;
+ background:var(--metal);padding:.42em .7em;margin:0;border-radius:var(--corner);
+ border:2px solid #1b1918;box-shadow:inset 0 2px #aba498,inset 0 -3px #3f3933;
+ font-size:clamp(16px,4.7cqh,28px)
+}
+#playArea #options .settingsHead h3{font:inherit;padding:0;margin:0;background:none;border:none}
+#playArea #game #options #record{font-size:clamp(13px,3.7cqh,22px);color:#eee1c2}
+#playArea #game #options #storage:empty{display:none}
+#playArea #game #options .mix{
+ width:100%;padding:clamp(6px,2cqh,13px) clamp(17px,5cqh,30px);
+ gap:clamp(4px,1.6cqh,11px) clamp(11px,4cqh,26px);
+ grid-template-columns:clamp(96px,27cqh,165px) minmax(0,1fr)
+}
+#playArea #game #options button{margin:0;min-width:44px;height:var(--btn);font-size:clamp(14px,3.7cqh,24px)}
+#playArea #game #options .mix button{padding-inline:.5em}
+#playArea #game #music:after{content:'Müzik'}
+#playArea #game #sound:after{content:'Ses'}
+#playArea #options .settingsActions,#freshPrompt>div{display:flex;gap:clamp(7px,2cqh,15px)}
+#playArea #game #options .settingsActions button,#playArea #freshPrompt button{
+ flex:1;display:flex;align-items:center;justify-content:center;gap:.55em;color:#fff;
+ height:var(--btn);padding:0 .3em;border-radius:var(--corner);border:2px solid #161414;
+ background:linear-gradient(#636260,#393837);box-shadow:inset 0 2px #ffffff48,inset 0 -3px #120c0c66,0 1px #ada69c;
+ font-size:clamp(15px,4cqh,27px)
+}
+#playArea #game #options .settingsActions #dismiss{flex:2.4;background:linear-gradient(#357b91,#245473)}
+#playArea #game #options .settingsActions #reset,#playArea #freshPrompt #confirmFresh{background:linear-gradient(#ce3c31,#92201b)}
+#playArea #freshPrompt h3{justify-content:center}
+#playArea #freshPrompt p{text-align:center;color:#efe7d8;margin:.35em .7em;line-height:1.4;text-transform:none;font-size:clamp(14px,3.7cqh,22px)}
+#playArea #game #cards button.sealed:disabled{
+ background:linear-gradient(#3a3836,#252322);filter:none;animation:none;transition:none;
+ box-shadow:inset 0 0 0 2px #151312,inset 0 0 0 4px #655e57,inset 0 2px 6px 4px #100e0d;gap:1px
+}
+#playArea #game #cards .sealed>.ico{width:46%;height:46%;color:#c9c2b8}
+#playArea #game #cards .sealed b{font-size:clamp(13px,2.6cqh,17px);color:#d6cabe;white-space:nowrap}
+@container(min-height:410px){#playArea #game #cards .sealed b:after{content:'. Bölüm'}}
+#playArea .newGun{
+ display:flex;align-items:center;justify-content:center;gap:.55em;margin:.3em auto 0;
+ font-size:clamp(14px,4cqh,24px);color:#b6f5d0;line-height:1.12
+}
+#playArea .unlockedArt{position:relative;display:grid;place-items:center;width:clamp(42px,13cqh,86px);aspect-ratio:1}
+#playArea .unlockedArt .gem{width:100%;height:100%;margin:0;float:none;position:static}
+.gunLock{position:absolute;width:65%;filter:drop-shadow(0 2px 2px #000);opacity:0}
+#playArea #receipt:has(.newGun){background:#333435;box-shadow:var(--bevel);padding:9px 20px;border:none}
+#playArea #receipt .newGun{margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .unlockedArt .gem{animation:weaponLit 1.15s ease-out both}
+ .gunLock{animation:releaseLock 1.12s ease-in both}
+ .gunLock path{animation:liftShackle .72s ease-out both}
+ @keyframes liftShackle{0%,43%{transform:none}75%,100%{transform:translate(5px,-3px) rotate(-14deg)}}
+ @keyframes releaseLock{0%,54%{opacity:1;transform:none}100%{opacity:0;transform:translateY(45%) scale(.65)}}
+ @keyframes weaponLit{0%,46%{filter:grayscale(1) brightness(.43);transform:scale(.86)}76%{filter:brightness(1.4) drop-shadow(0 0 6px #95ffbc);transform:scale(1.1)}100%{filter:none;transform:none}}
+}
+@container(max-height:305px){
+ #playArea #game #options[open]{width:min(92cqw,465px);gap:5px;padding:11px}
+ #playArea #game #options .mix{padding-block:5px}
+ #playArea #game #options .settingsHead{padding-block:5px}
+}
+
+#playArea #game .victory #next{box-shadow:inset 0 2px #e1776c,inset 0 -3px #661815,0 2px 4px #0009}
+#playArea #veil .awards span{display:block;width:clamp(32px,11cqh,78px)}
+#playArea #veil .awards svg{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ #veil.victory .awards .won{animation:stampStar .36s ease-out backwards}
+ #veil.victory .awards .won:nth-child(2){animation-delay:.12s}
+ #veil.victory .awards .won:nth-child(3){animation-delay:.24s}
+}

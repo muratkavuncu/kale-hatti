@@ -259,7 +259,8 @@ function restore(){
  }catch{}
 }
 function openMap(){
- start(usesClassic(readRun(+$('map').value)));restore();lastStats=null;panel();hud();save();showFrontRule()
+ start(usesClassic(readRun(+$('map').value)));restore();lastStats=null;panel();hud();save();showFrontRule();
+ if(typeof firstWeapon==='function')firstWeapon()
 }
 if(typeof window!=='undefined'){
  window.addEventListener('pagehide',save);
@@ -318,7 +319,7 @@ function teachWave(lane){
  }
 }
 let markedCell=null;
-const waveBreak=5;
+const waveBreak=3;
 let classicRun=false,waveTime=0,nextWaveIn=0;
 const waveCount=()=>classicRun?10:fronts[map].waves.length;
 // Place objects on a 16 by 10 board, keeping the original slot order for saves.
@@ -447,13 +448,12 @@ function finish(win){
  $('title').textContent=win?'Cephe korundu!':'Kale düştü';
  if(!win)$('score').innerHTML=chip('wave',wave+'/'+waveCount());
  if(win){
-  $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
+  $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>typeof missionStar==='function'?missionStar(i<stars):'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
  }
- if(unlock)$('score').innerHTML+='<div class="newGun">'+emblem(map+1)+types[map+1][0]+' açıldı</div>';
+ if(unlock&&typeof weaponReveal==='function')$('score').innerHTML+=weaponReveal(map+1);
  if(!win)setIcon($('next'),'retry','Tekrar oyna');
- else if(needsTraining(map+1))setIcon($('next'),'up',trainingLabel(map+1)+' Akçe · Yükselt','Yükselt');
- else if(map<maps.length-1)setIcon($('next'),'play','Sonraki cephe, '+maps[map+1][0],maps[map+1][0]);
- else setIcon($('next'),'home','Ana menü');
+ else setIcon($('next'),'home','Sefer haritası','Harita');
+ if(win&&!demo&&typeof returnToCampaign==='function')returnToCampaign(unlock);
  quietVoices('end');effect(win?'win':'loss');hud();if(win)shower($('veil'),36,true);save()
 }
 // Repeated updates keep the existing nodes while the visible state is unchanged.
@@ -602,9 +602,12 @@ function closeTowerPanel(){
 }
 function panel(){
  invalidate();
+ if(selected&&typeof hideFirstWeapon==='function')hideFirstWeapon();
  let box=$('cards'),p=selected;box.replaceChildren();box.className='';towerPreview(p?.type>=0?p:buildPreview());
- function button(html,fn,highlight=false,allowPaused=false){
- let b=document.createElement('button');b.innerHTML=html;if(highlight)b.className='active';
+ function button(html,fn,highlight=false,allowPaused=false,sealed=false){
+ let b=document.createElement('button');
+ if(sealed){b.className='sealed';b.disabled=true}
+ b.innerHTML=html;if(highlight)b.className='active';
  b.onclick=()=>{if(!over&&(!paused||allowPaused)){if(b.className==='action cancel')effect('tap');fn();hud();save()}};box.append(b);return b
  }
  function action(kind,amount,fn){
@@ -639,8 +642,8 @@ function panel(){
  if(preview)$('heading').textContent=types[choice][0];
  types.forEach(([name,color,cost,,,,desc],i)=>{
  if(!weaponOpen(i)&&!pads.some(t=>t.type===i)){
-  const b=button(emblem(i)+'<b>'+icon('locked')+weaponFront[i]+'</b>',()=>{});
-  b.className='sealed';b.disabled=true;b.title=name+' · '+weaponFront[i]+'. bölümde açılır';
+  const b=button(icon('locked')+'<b>'+weaponFront[i]+'</b>',()=>{},false,false,true);
+  b.title=name+' · '+weaponFront[i]+'. bölümde açılır';
   b.setAttribute('aria-label',b.title);return
  }
  button('<b>'+icon(p&&choice===i?'check':'coin')+cost+'</b>'+emblem(i)+name+'<small title="'+desc+'">'+chip(...towerTraits[i])+'</small>',()=>{
@@ -716,7 +719,12 @@ $('reset').onclick=()=>{
 };
 $('keepRun').onclick=()=>$('restartPrompt').close();
 $('restartRun').onclick=()=>{$('restartPrompt').close();restartStage()};
-$('next').onclick=()=>{if(paused)return $('pause').click();if(demo)return openMap();if(hp>0&&map===maps.length-1)return goHome();if(hp>0&&map<maps.length-1){if(needsTraining(map+1)){const next=map+1;goHome();return enter(next)}$('map').value=map+1;openMap()}else{start();save()}};
+$('next').onclick=()=>{
+ if(paused)return $('pause').click();
+ if(demo)return openMap();
+ if(hp>0)return goHome();
+ start();save()
+};
 $('speed').onclick=()=>{speed=speed===1?2:1;effect('switch');hud();save()};
 $('pause').onclick=()=>{paused=!paused;if(paused)quietVoices();effect(paused?'pause':'resume');hud();save()};
 $('sound').onclick=toggleAudio;
@@ -762,6 +770,7 @@ function earlyBonus(){
 }
 $('go').onclick=startWave;
 function startWave(){
+ if(typeof hideFirstWeapon==='function')hideFirstWeapon();
  const bonus=earlyBonus();
  if(paused||over||wave>=waveCount()||active&&!bonus)return;
  if(bonus){
@@ -817,7 +826,7 @@ const nightStage=id=>id===2;
 const priorityNames=['İlk','En güçlü','En yakın'];
 let nightMask=null;
 function clearTower(p){
- delete p.priority;delete p.jam;nightMask=null
+ delete p.priority;delete p.jam;tracking.delete(p);nightMask=null
 }
 // Child units enter after all impacts in this tick, outside the splash loop.
 let childrenPending=[];
@@ -1098,15 +1107,39 @@ function inProgress(){
 function combatRunning(){
  return active||shots.length>0||breakables.some(r=>r.focus&&r.h>0)
 }
+// Keep visual tracking out of saved runs. Recheck moving targets during the cooldown.
+const tracking=new WeakMap();
+function trackTarget(p,focus){
+ let sight=tracking.get(p);
+ if(!sight||time>=sight.until||sight.focus!==focus||sight.target?.h<=0){
+  const radius=stats(p).radius;
+  // Aim a little ahead of the range boundary. Only the real range can fire.
+  const target=focus&&dist(p,focus)<=radius?focus:active?
+   (chooseEnemy(p,radius)||chooseEnemy(p,radius+34)):null;
+  sight={until:time+.08,focus,target};tracking.set(p,sight)
+ }
+ return sight.target
+}
+function turnToTarget(p,focus,dt){
+ const aim=trackTarget(p,focus);
+ if(!aim)return;
+ const targetAngle=Math.atan2(aim.y-p.y,aim.x-p.x)+Math.PI/2;
+ const delta=targetAngle-p.angle,turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+ p.angle+=reduced?turn:Math.max(-dt*10,Math.min(dt*10,turn))
+}
 function fireTowers(dt){
  const earned=advanceShots(dt),focus=breakables.find(r=>r.focus&&r.h>0);
  for(let p of pads){
  if(p.jam>0){p.jam=Math.max(0,p.jam-dt);if(!p.jam)delete p.jam}
- if(p.type<0||p.jam>0||closedPad(p)||(p.delay-=dt)>0)continue;
+ if(p.type<0||p.jam>0||closedPad(p))continue;
+ if((p.delay-=dt)>0){turnToTarget(p,focus,dt);continue}
  let s=stats(p),target=focus&&dist(p,focus)<=s.radius?focus:null;
  if(!target&&active)target=chooseEnemy(p,s.radius);
- if(!target)continue;
- p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=s.delay;launchVolley(p,target,s.power,s)
+ if(!target){if(active&&enemies.length)turnToTarget(p,focus,dt);continue}
+ p.angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.PI/2;p.delay=s.delay;
+ // Keep the barrel on this target until every round has left the turret.
+ tracking.set(p,{target,focus,until:time+Math.max(.16,2*s.burst/1000)});
+ launchVolley(p,target,s.power,s)
  }
  return earned
 }
@@ -3480,7 +3513,7 @@ function glint(node,color='#ffda76'){
 }
 function cascade(node){
  if(reduced||!node?.animate)return;
- Array.from(node.children).forEach((el,i)=>!(el.disabled&&el.classList?.contains('action'))&&animateUI(el,[
+ Array.from(node.children).forEach((el,i)=>!el.disabled&&animateUI(el,[
   {opacity:.58,filter:'brightness(1.45)'},{opacity:1,filter:'brightness(1)'}
  ],240,Math.min(9,i)*18))
 }
@@ -3652,6 +3685,7 @@ function setupDisplay(){
  $('settings').onclick=()=>{
   resume=inProgress()&&!paused;
   if(resume)$('pause').click();
+  if(typeof paintMixer==='function')paintMixer();
   dialog.showModal()
  };
  dialog.onclose=()=>{if(resume&&paused&&inProgress()&&!document.hidden)$('pause').click();resume=false};

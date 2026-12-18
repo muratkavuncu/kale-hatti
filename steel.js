@@ -40,6 +40,7 @@ function briefing(){
  if(!m.open)m.showModal()
 }
 function renderCommand(){
+ if(home)hideFirstWeapon();
  const root=$('home');
  root.dataset.page=page;
  root.dataset.arms=page===1&&!workshop?'on':'off';
@@ -199,7 +200,7 @@ function setupShutters(){
    doors.hidden=true;busy=false
   }
  }
- const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#firstFront,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
+ const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#confirmFresh,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
  // Replay just the original control once closed. Internal navigation stays synchronous.
  document.addEventListener('click',e=>{
   if(!e.isTrusted)return;
@@ -217,6 +218,34 @@ function setupShutters(){
  settings.addEventListener('cancel',e=>{e.preventDefault();changePage(()=>settings.close())});
  return changePage
 }
+function weaponReveal(k){
+ const lock='<svg class="gunLock" viewBox="0 0 40 44" aria-hidden="true">'+
+  '<path d="M10 22V15a10 10 0 0 1 20 0v7" fill="none" stroke="#d3e2ed" stroke-width="5"/>'+
+  '<rect x="3" y="19" width="34" height="23" rx="5" stroke="#171b1f" stroke-width="2" fill="#dfb775"/>'+
+  '<path d="M18 31a4 4 0 1 1 4 0l1 6h-6z" fill="#3b3131"/></svg>';
+ return '<span class="newGun"><span class="unlockedArt">'+emblem(k)+lock+'</span><span>'+types[k][0]+' açıldı</span></span>'
+}
+function hideFirstWeapon(){
+ const el=$('receipt');
+ if(el.querySelector('.newGun'))el.getAnimations?.().forEach(a=>a.cancel())
+}
+function firstWeapon(){
+ if(map!==0||demo||wave||best(0))return;
+ try{
+  if(campaignStore.getItem('kh-first-weapon'))return;
+  campaignStore.setItem('kh-first-weapon','1')
+ }catch{return}
+ receipt(types[0][0]+' açıldı',2350,weaponReveal(0))
+}
+function returnToCampaign(unlock){
+ hideFirstWeapon();
+ const run=pads;
+ // Do not leave a different fight if the player already used the map button.
+ setTimeout(()=>{
+  if(home||pads!==run||!over||!hp||document.querySelector('dialog:modal'))return;
+  $('next').click()
+ },unlock?3150:2200)
+}
 function setupSteel(){
  const campaign=$('campaignScreen'),mission=$('mission');
  const open=$('begin').onclick,back=$('titleBack').onclick,launch=$('launch').onclick;
@@ -224,7 +253,12 @@ function setupSteel(){
  $('begin').onclick=()=>{open();choose()};
  $('campaignBack').onclick=()=>{campaign.hidden=true;back()};
  $('campaignContinue').onclick=()=>{campaign.hidden=true;$('home').hidden=false;effect('page')};
- $('firstFront').onclick=()=>{
+ const prompt=$('freshPrompt');
+ $('firstFront').onclick=()=>{effect('tap');prompt.showModal()};
+ $('cancelFresh').onclick=()=>prompt.close();
+ dismissOnBackdrop(prompt);
+ $('confirmFresh').onclick=()=>{
+  prompt.close();
   if(!newCampaign()){effect('deny');receipt('Yeni kayıt açılamadı');return}
   campaign.hidden=true;enter(0)
  };
@@ -256,7 +290,7 @@ function setupSteel(){
  $('titleSettings').addEventListener('click',e=>{if(e.target===$('titleSettings'))changePage(()=>$('titleSettings').close())});
  for(const dialog of [mission,info])dismissOnBackdrop(dialog);
  try{const v=Number(localStorage.getItem('kh-score-level'));if(v>0&&v<=100)scoreVolume=v}catch{}
- $('scoreVolume').oninput=e=>{
+ $('battleMusic').oninput=$('scoreVolume').oninput=e=>{
   const v=+e.target.value;
   if(v)scoreVolume=v;
   if(!!v!==musicEnabled)$('music').click();
@@ -278,8 +312,8 @@ function setupSteel(){
  renderCommand()
 }
 function paintMixer(){
- for(const input of [$('scoreVolume'),$('titleVolume')]){
-  if(input.id==='scoreVolume')input.value=musicEnabled?scoreVolume:0;
+ for(const input of [$('scoreVolume'),$('titleVolume'),$('battleMusic'),$('gameVolume')]){
+  if(input.id==='scoreVolume'||input.id==='battleMusic')input.value=musicEnabled?scoreVolume:0;
   input.style.setProperty('--value',input.value+'%')
  }
 }
