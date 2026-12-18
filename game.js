@@ -248,7 +248,8 @@ function restore(){
    if(!Array.isArray(p.picks)||p.type<0)delete p.picks;
    else p.picks=validPicks(p.type,p.picks,p.level,true)
   }
-  const resolveTarget=i=>i<0?(r.resources?.length===3?null:resources[-1-i]):enemies[i];
+  // Discard pre-start chest shots from older saves without resetting earned gold or damage.
+  const resolveTarget=i=>i<0?(!wave||r.resources?.length===3?null:resources[-1-i]):enemies[i];
   // Older saves can contain chest shots launched without a range check.
   const inRange=v=>v.target>=0||(v.level>=1&&v.level<=3&&
    dist({x:v.fromX,y:v.fromY},resolveTarget(v.target))<=stats({type:v.kind,level:v.level,picks:pads.find(p=>p.x===v.fromX&&p.y===v.fromY&&p.type===v.kind)?.picks}).radius);
@@ -980,6 +981,7 @@ function advanceShots(dt){
   s.age+=dt;
   if(e.h<=0||s.age<s.duration)continue;
   if(e.id!=null){
+   if(!wave)continue;
    e.h=Math.max(0,e.h-s.damage);
    if(e.h&&(!s.round||s.kind===3))effect('wood',e.x);
    if(!e.h){
@@ -1077,7 +1079,7 @@ function paintShot(s){
  c.restore();
 
 }
-// A chest order can keep combat running without starting the wave clock.
+// Chest attacks can continue in the break after a wave.
 function inProgress(){
  return nextWaveIn>0||combatRunning()
 }
@@ -1878,9 +1880,10 @@ function clearFocus(){
  for(const r of resources)delete r.focus
 }
 function canTargetChest(r){
- return r.h>0&&pads.some(p=>p.type>=0&&dist(p,r)<=stats(p).radius)
+ return wave>0&&r.h>0&&pads.some(p=>p.type>=0&&dist(p,r)<=stats(p).radius)
 }
 function orderResource(r){
+ if(!wave){effect('deny');receipt('Önce dalgayı başlat',1250);return}
  if(r.focus){effect('tap');clearFocus();invalidate();save();return}
  if(!canTargetChest(r)){
   effect('deny');const armed=pads.some(p=>p.type>=0);
