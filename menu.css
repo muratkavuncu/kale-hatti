@@ -567,7 +567,6 @@ button:before{
 .waveTools{display:flex;flex:none;gap:5px;margin-top:auto;flex-direction:column}
 #game .waveTools button{flex:1;margin:0;padding:4px}
 #game #veil.paused{pointer-events:none;background:#06152250;place-content:start center;padding:7px}
-#game #veil.paused :not(button){display:none}
 #game #veil.paused #next{pointer-events:auto;margin:0;min-width:0}
 #restartPrompt{padding:18px;width:min(390px,90cqw);color:#d8e7f4;background:linear-gradient(145deg,#243c51,#101f2d);border:1px solid #668398;border-radius:16px;box-shadow:0 10px 42px #0008}
 #restartPrompt::backdrop{background:#05121cdb}

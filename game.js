@@ -497,10 +497,15 @@ function hud(){
  invalidate();
  const upgrade=$('cards').children[0];
  if(selected&&upgrade?.className==='action upgrade')upgrade.disabled=coins<stats(selected).cost;
- $('gold').textContent='● '+coins;$('life').textContent='♥ '+hp;$('wave').innerHTML=icon('wave')+wave+'/'+waveCount();$('wave').setAttribute('aria-label','Dalga '+wave+' / '+waveCount());
+ $('goldAmount').textContent=coins;$('gold').setAttribute('aria-label',coins+' altın');
+ $('life').innerHTML=icon('heart')+hp;$('life').setAttribute('aria-label',hp+' can');$('wave').innerHTML=icon('wave')+wave+'/'+waveCount();$('wave').setAttribute('aria-label','Dalga '+wave+' / '+waveCount());
  $('speed').textContent=speed+'×';setIcon($('pause'),paused?'play':'pause',paused?'Devam et':'Duraklat');
  $('veil').hidden=!paused&&!over;
- if(paused){$('title').textContent='Duraklatıldı';$('score').textContent='';setIcon($('next'),'play','Devam et')}
+ if(paused){
+  $('title').textContent='Duraklatıldı';
+  $('score').textContent=(map+1)+' · '+maps[map][0];
+  setIcon($('next'),'play','Devam et','Devam et')
+ }
  waveButton();
  $('spell').disabled=!active||paused||over||cool>0;
  setIcon($('spell'),'chill',cool>0?'Altay, '+Math.ceil(cool)+' saniye sonra hazır':'Altay, birlikleri 3 saniye durdur',(cool>0?Math.ceil(cool):3)+' sn');
@@ -672,6 +677,7 @@ function gamePoint(e){
 }
 field.onclick=e=>{
  if(over)return;
+ if(paused)$('veil').classList?.add('compact');
  const r=gameBox(field),point=gamePoint(e);
  const q={x:(point.x-r.left)*960/r.width,y:(point.y-r.top)*600/r.height};
  // A direct cell hit takes precedence over neighbouring touch targets.
@@ -2966,7 +2972,9 @@ function showStats(){
  ice.classList.toggle('charging',active&&cool>0);
  ice.style.setProperty('--fill',100*(1-cool/(25-2*levels[3]))+'%');
  $('speed').setAttribute('aria-pressed',String(speed===2));
- $('veil').className=over?(hp?'victory':'defeat'):paused?'paused':'';
+ const compact=paused&&(selected||markedCell||$('veil').classList.contains('compact'));
+ $('veil').className=over?(hp?'victory':'defeat'):paused?(compact?'paused compact':'paused'):'';
+ $('pause').setAttribute('aria-pressed',String(paused));
  if(prev){
   if(prev.coins!==coins)glint($('gold'),coins>prev.coins?'#ffce4e':'#f39166');
   if(prev.hp>hp){
