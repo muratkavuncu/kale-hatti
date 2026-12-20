@@ -27,6 +27,16 @@ maps.forEach((m,id)=>{
  if(id===2)points[5][1]=points[6][1]=450;
  m[1]=points
 });
+// Orhun pilot. Fold the approach across the west bank before crossing the bridge.
+const originalOrhun=maps[0][1];
+const orhunPilot=()=>activeRoad===maps[0][1];
+maps[0][1]=[[-30,90],[330,90],[330,270],[90,270],[90,450],[570,450],[570,90],[810,90],[810,450],[930,450]];
+let activeRoad;
+function battleRoad(id,run){
+ // An old fight keeps its exact lane, buildings, resource indices and projectiles.
+ if(id===0&&run&&run.roadEdition!==2&&(run.wave||run.pads?.some?.(p=>p?.type>=0)))return originalOrhun;
+ return maps[id][1]
+}
 const icons=[[19,10],[19,8],[20,10],[21,8]];
 const types=[
 // name, color, cost, damage, delay, radius, description
@@ -119,7 +129,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:map===0&&activeRoad!==originalOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -259,7 +269,7 @@ function restore(){
  }catch{}
 }
 function openMap(){
- const run=readRun(+$('map').value);start(usesClassic(run),shortRun(run));restore();lastStats=null;panel();hud();save();showFrontRule();
+ const run=readRun(+$('map').value);start(usesClassic(run),shortRun(run),run);restore();lastStats=null;panel();hud();save();showFrontRule();
  if(typeof firstWeapon==='function')firstWeapon()
 }
 if(typeof window!=='undefined'){
@@ -384,15 +394,17 @@ function strongpoint(p){
  boostStar(0,0,11);
  c.restore()
 }
-function boardPads(id,classic){
- const key=id+':'+classic;
+function boardPads(id,classic,road=maps[id][1]){
+ const key=id+':'+classic+(road===originalOrhun?':original':'');
  if(!boards.has(key)){
-  const candidates=cellCenters.filter(({x,y})=>x>=30&&x<=930&&y>=30&&y<=570&&dist({x,y},{x:maps[id][1].at(-1)[0],y:maps[id][1].at(-1)[1]})>=88&&
-   roadDistance(x,y,maps[id][1])>=cellSize&&(!forks[id]||roadDistance(x,y,forks[id].line)>=cellSize));
+  const candidates=cellCenters.filter(({x,y})=>x>=30&&x<=930&&y>=30&&y<=570&&dist({x,y},{x:road.at(-1)[0],y:road.at(-1)[1]})>=88&&
+   roadDistance(x,y,road)>=cellSize&&(!forks[id]||roadDistance(x,y,forks[id].line)>=cellSize));
   const result=[];
   for(const [x,y] of padLayout(id,classic)){
    // Two platforms flank the river bridge at equal distances on Taş Köprü.
-   const anchor=id===8&&result.length===8?{x:630,y:210}:{x:fromRight.has(id+1)?960-x:x,y};
+   let anchor={x:fromRight.has(id+1)?960-x:x,y};
+   if(id===8&&result.length===8)anchor={x:630,y:210};
+   if(road===maps[0][1]&&result.length===2)anchor={x:270,y:210};
    const best=candidates.filter(q=>result.every(p=>dist(p,q)>=80)).sort((a,b)=>dist(a,anchor)-dist(b,anchor))[0];
    if(!best)throw Error('Kule alanı eksik '+id);
    result.push(best)
@@ -401,10 +413,10 @@ function boardPads(id,classic){
  }
  return boards.get(key).map(({x,y},i)=>({x,y,type:-1,boost:strongpoints[id].includes(i)}))
 }
-function prepare(id,classic=false){
+function prepare(id,classic=false,run=null){
  classicRun=classic;
- map=id;path=maps[map][1].map(([x,y])=>({x,y}));
- pads=boardPads(id,classic);
+ map=id;activeRoad=battleRoad(id,run);path=activeRoad.map(([x,y])=>({x,y}));
+ pads=boardPads(id,classic,activeRoad);
  length=path.slice(1).reduce((n,b,i)=>n+dist(b,path[i]),0);
  }
 let waveScale;
@@ -417,15 +429,14 @@ const combatDistance=()=>length-(forks[map]?.offset||0)/2;
 function routeDifficulty(){
  return classicRun?Math.round(100*pressure[map]*combatDistance()/2100)/100:campaignHealth[map]*(shortCampaign?1:1.035+.002*map)
 }
-function start(classic=false,short=false){
- resetCamera();
+function start(classic=false,short=false,run=null){
  shortCampaign=!classic&&short;
  quietVoices('all');
  const limit=syncStageOptions();
  if(!maps[+$('map').value]||+$('map').value>limit)$('map').value=limit;
  nightMask=null;
  guideTarget=null;hinted=new Set();$('spell').classList?.remove('lesson');
- lastStats=null;tracks=[];remains.length=contacts.length=0;sparks=[];demo=false;prepare(+$('map').value,classic);waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
+ lastStats=null;tracks=[];remains.length=contacts.length=0;sparks=[];demo=false;prepare(+$('map').value,classic,run);resetCamera();waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
  coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
  enemies=[];shots=[];queue=[];gates=[];markedCell=selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
@@ -702,7 +713,7 @@ function syncCamera(view,area){
  moveField(camera.x,camera.y)
 }
 function paintLocator(){
- if(!camera.w||home||!back)return;
+ if(map===0||!camera.w||home||!back)return;
  const m=$('locator'),g=m.getContext('2d');
  if(camera.ground!==back){
   camera.ground=back;
@@ -721,15 +732,16 @@ function paintLocator(){
  g.strokeRect((dx-x)*160/w+2,(dy-y)*100/h+2,156-320*dx/w,96-200*dy/h)
 }
 function resetCamera(){
- camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=camera.wide=false;
+ camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=false;camera.wide=map===0;
  if(!atlas||typeof window==='undefined')return;
- $('game').removeAttribute('data-overview');$('overview').setAttribute('aria-pressed','false');
+ $('game').toggleAttribute('data-overview',camera.wide);
+ $('overview').hidden=map===0;$('overview').setAttribute('aria-pressed',String(camera.wide));
  field.style.left=field.style.top='';framedTerrain=null
 }
 function setupCamera(){
  const toggle=$('overview');
  toggle.onclick=()=>{
-  if(over)return;
+  if(over||map===0)return;
   if(selected)closeTowerPanel();
   camera.wide=!camera.wide;
   $('game').toggleAttribute('data-overview',camera.wide);
@@ -1577,9 +1589,10 @@ function waterfront(kind,shore,curve){
 // Orhun. A single stream meanders through the open centre of the first bend.
 // Keep all decoration independent of the random sequence used by saved build sites.
 const streamBanks=[485,480,466,459,475,438,384,369,412,436,408,410,452,508,528,540];
+const pilotBanks=[485,480,466,451,474,459,432,421,445,453,418,410,452,508,528,540];
 function streamX(y){
  const t=(y+90)/60,i=Math.floor(t),u=t-i;
- const [a,b,d,e]=streamBanks.slice(i,i+4);
+ const [a,b,d,e]=(orhunPilot()?pilotBanks:streamBanks).slice(i,i+4);
  return b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
 }
 function orhunGround(curve,n){
@@ -1692,11 +1705,14 @@ function orhunFir(x,y,r,spin,palette=null){
  }
  c.restore()
 }
+function orhunMarker(x,y){
+ return orhunPilot()?x===270&&y===150||x===870&&y===330:x===210&&y===210||x===810&&y===330
+}
 function orhunObject(o){
  const {x,y}=o;
  const v=Math.sin(x*.7+y)*.5+.5;
  const nearStream=Math.abs(x-streamX(y))<39;
- if(x===210&&y===210||x===810&&y===330){
+ if(orhunMarker(x,y)){
   // Twin carved markers beside the approach and the last turn.
   c.save();c.translate(x,y);c.rotate(x<480?-.12:.15);
   oval(4,7,25,20,'#13281f65');
@@ -1709,7 +1725,7 @@ function orhunObject(o){
   }
   line(0,-6,0,2,'#cdd4b4',2.6);c.restore();return
  }
- if((x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90){
+ if((x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90||orhunPilot()&&x===210&&y===390){
   const seed=()=>v;
   rock(x-3,y,23,seed,'pine');rock(x+15,y+10,9,seed,'pine');rock(x-10,y+17,6,seed,'pine');return 'rock'
  }
@@ -2465,9 +2481,9 @@ function habitats(rand,bank){
  const kind=scenes[map][4];
  const woods=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
  const objects=[];
- const free=cellCenters.filter(({x,y})=>roadDistance(x,y,maps[map][1])>=60&&
+ const free=cellCenters.filter(({x,y})=>roadDistance(x,y,activeRoad)>=60&&
   (!forks[map]||roadDistance(x,y,forks[map].line)>=60)&&dist({x,y},path.at(-1))>=81&&!pads.some(q=>q.x===x&&q.y===y));
- const slots=free.filter(q=>bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
+ const slots=free.filter(q=>(!orhunPilot()||Math.abs(q.x-streamX(q.y))>=57)&&bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
  for(let i=slots.length-1;i>0;i--){
   const j=Math.floor(rand()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]
  }
@@ -2490,7 +2506,7 @@ function habitats(rand,bank){
  let special=0;
  for(const o of objects.sort((a,b)=>a.y-b.y)){
   const {x,y,r,tree}=o;
-  if(map===0&&(x===210&&y===210||x===810&&y===330)){orhunObject(o);continue}
+  if(map===0&&orhunMarker(x,y)){orhunObject(o);continue}
   if(map!==0&&!tree&&r>17&&special<2&&['harbor','trench','factory','ruins','core','crystal','marsh'].includes(kind)){
    special++;landmark(x,y,r,rand);continue
   }
@@ -2588,8 +2604,9 @@ function placeResources(bank){
  for(const {x,y} of cellCenters){
   if(dist({x,y},path.at(-1))<81)continue;
   const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
-  if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,maps[map][1])<cellSize||
+  if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,activeRoad)<cellSize||
      (forks[map]&&roadDistance(x,y,forks[map].line)<cellSize))continue;
+  if(orhunPilot()&&Math.abs(x-streamX(y))<57)continue;
   const shore=bank(x,y);
   candidates.push({x,y,shore})
  }
@@ -2891,7 +2908,7 @@ function fitTerrain(){
  }
 }
 function terrain(){
- const cacheKey=map+":"+classicRun;
+ const cacheKey=map+':'+classicRun+(activeRoad===originalOrhun?':original':'');
  if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;breakables=cached.nodes.map(r=>({...r}));resources=breakables.filter(r=>r.form==='chest');c=ctx;return}
  const scale=2;
  back=document.createElement('canvas');back.width=960*scale;back.height=600*scale;c=back.getContext('2d');

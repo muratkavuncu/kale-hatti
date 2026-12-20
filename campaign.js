@@ -710,8 +710,8 @@ function enter(i){
  $('map').value=i;openMap();effect('start');animateUI(field,[{opacity:.55,filter:'brightness(1.3)'},{opacity:1,filter:'none'}],380)
 }
 function routeMark(i){
- const b=forks[i],line='M'+maps[i][1].map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
- const [x,y]=maps[i][1].at(-1);
+ const road=battleRoad(i,readRun(i)),b=forks[i],line='M'+road.map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
+ const [x,y]=road.at(-1);
  return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 1080 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
 }
 function syncWallet(left){
@@ -808,10 +808,11 @@ function renderMenu(){
 function preview(i){
  // Use the actual battlefield at reduced resolution, without mutating the saved run.
  const canvas=$('preview'),p=canvas.getContext('2d');
- const prior={map,path,pads,length,back,resources,breakables,classicRun,buildCells};
- prepare(i,usesClassic(readRun(i)));terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
+ const prior={map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells};
+ const run=readRun(i);
+ prepare(i,usesClassic(run),run);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
  p.save();p.scale(canvas.width/960,canvas.height/600);
- const r=adaptRoad(readRun(i));c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
+ const r=adaptRoad(run);c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
  paintRunLighting(r);
  entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);
  const deployed=[];
@@ -823,7 +824,7 @@ function preview(i){
   }
  });
  fieldTowers(deployed,null);
- p.restore();c=ctx;({map,path,pads,length,back,resources,breakables,classicRun,buildCells}=prior)
+ p.restore();c=ctx;({map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells}=prior)
 }
 function setupMenu(){
  weaponPicks=loadWeaponPicks();
