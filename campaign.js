@@ -722,7 +722,7 @@ function enter(i){
  $('map').value=i;openMap();effect('start');animateUI(field,[{opacity:.55,filter:'brightness(1.3)'},{opacity:1,filter:'none'}],380)
 }
 function routeMark(i){
- const road=battleRoad(i,readRun(i)),b=forks[i],line='M'+road.map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
+ const road=battleRoad(i,readRun(i)),b=forkFor(i,road),line='M'+road.map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
  const [x,y]=road.at(-1);
  return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 '+(boardWidth(road)+120)+' 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
 }

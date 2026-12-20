@@ -27,21 +27,63 @@ maps.forEach((m,id)=>{
  if(id===2)points[5][1]=points[6][1]=450;
  m[1]=points
 });
-// Orhun pilot. Fold the approach across the west bank before crossing the bridge.
-const originalOrhun=maps[0][1];
+// Grid coordinates follow each road from the entrance to the garage. Keep
+// 16-column routes as a separate edition so active saves retain their geometry.
+const narrowRoads=maps.map(m=>m[1]);
+const originalOrhun=narrowRoads[0];
 const foldedOrhun=[[-30,90],[330,90],[330,270],[90,270],[90,450],[570,450],[570,90],[810,90],[810,450],[930,450]];
-// The valley uses the same 60-unit cells, but extends across thirty columns.
-maps[0][1]=[[-30,330],[150,330],[150,90],[450,90],[450,450],[810,450],[810,150],[1230,150],[1230,330],[1050,330],[1050,510],[1470,510],[1470,150],[1590,150],[1590,390],[1770,390]];
+const routes30=[
+ // Orhun — the original wide pilot
+ [[-1,5],[2,5],[2,1],[7,1],[7,7],[13,7],[13,2],[20,2],[20,5],[17,5],[17,8],[24,8],[24,2],[26,2],[26,6],[29,6]],
+ // Talas — two mesas and a narrow pass
+ [[30,7],[26,7],[26,2],[20,2],[20,6],[16,6],[16,1],[10,1],[10,7],[4,7],[4,3],[0,3]],
+ // Dandanakan — switchbacks between the lamps
+ [[2,-1],[2,2],[11,2],[11,5],[5,5],[5,8],[17,8],[17,1],[26,1],[26,5],[22,5],[22,9]],
+ // Ani — circle the inner walls
+ [[-1,6],[4,6],[4,1],[13,1],[13,5],[9,5],[9,8],[19,8],[19,2],[25,2],[25,7],[29,7]],
+ // Malazgirt — keep the middle of row 3 clear for the bridge
+ [[30,2],[25,2],[25,8],[19,8],[19,3],[11,3],[11,7],[6,7],[6,1],[0,1]],
+ // İznik — wharf
+ [[2,10],[2,8],[8,8],[8,4],[3,4],[3,1],[15,1],[15,6],[21,6],[21,2],[26,2],[26,7],[29,7]],
+ // Miryokefalon — long northern ridge
+ [[30,1],[17,1],[17,4],[24,4],[24,8],[11,8],[11,2],[5,2],[5,6],[0,6]],
+ // Koyunhisar — stepping stones
+ [[-1,5],[3,5],[3,1],[9,1],[9,7],[14,7],[14,4],[19,4],[19,8],[25,8],[25,2],[29,2]],
+ // Bursa — two gates and three crossings
+ [[-1,8],[4,8],[4,1],[20,1],[20,5],[10,5],[10,8],[25,8],[25,3],[29,3]],
+ // Kosova — high plateau
+ [[30,2],[26,2],[26,7],[21,7],[21,1],[13,1],[13,4],[17,4],[17,8],[5,8],[5,3],[0,3]],
+ // Niğbolu — canyon
+ [[1,-1],[1,6],[6,6],[6,2],[12,2],[12,8],[22,8],[22,5],[17,5],[17,1],[26,1],[26,5],[29,5]],
+ // İstanbul — harbour causeway
+ [[-1,2],[6,2],[6,8],[14,8],[14,5],[10,5],[10,1],[21,1],[21,7],[26,7],[26,3],[29,3]],
+ // Otlukbeli — foundry
+ [[30,7],[24,7],[24,3],[19,3],[19,8],[14,8],[14,1],[5,1],[5,4],[9,4],[9,7],[0,7]],
+ // Çaldıran — crystal basin
+ [[-1,1],[12,1],[12,4],[5,4],[5,8],[19,8],[19,2],[25,2],[25,6],[29,6]],
+ // Mohaç — field boundaries
+ [[1,10],[1,7],[8,7],[8,4],[4,4],[4,1],[17,1],[17,4],[12,4],[12,8],[23,8],[23,3],[28,3],[28,9]],
+ // Preveze — intersecting piers
+ [[30,4],[27,4],[27,8],[13,8],[13,5],[23,5],[23,2],[6,2],[6,5],[10,5],[10,8],[3,8],[3,5],[0,5]],
+ // Plevne — across the rift
+ [[3,-1],[3,1],[9,1],[9,5],[4,5],[4,8],[16,8],[16,2],[23,2],[23,6],[29,6]],
+ // Aziziye — ice shelves
+ [[1,10],[1,7],[13,7],[13,4],[6,4],[6,1],[21,1],[21,7],[26,7],[26,0]],
+ // Çanakkale — trench lines
+ [[30,2],[26,2],[26,8],[18,8],[18,1],[11,1],[11,5],[14,5],[14,8],[5,8],[5,3],[0,3]],
+ // Dumlupınar — perimeter and inner keep
+ [[-1,8],[3,8],[3,1],[13,1],[13,5],[8,5],[8,8],[22,8],[22,4],[18,4],[18,1],[26,1],[26,6],[29,6]]
+];
+maps.forEach((m,i)=>{m[1]=routes30[i].map(pair=>pair.map(v=>cellSize*(v+.5)))});
+const wideRoads=new Set(maps.map(m=>m[1]));
 let activeRoad;
-const wideValley=(road=activeRoad)=>road===maps[0][1];
-const orhunPilot=()=>activeRoad===foldedOrhun||wideValley();
-const boardWidth=(road=activeRoad)=>wideValley(road)?1800:960;
-const routeKey=road=>road===originalOrhun?':original':road===foldedOrhun?':folded':'';
-
+const wideField=(road=activeRoad)=>wideRoads.has(road);
+const orhunPilot=()=>map===0&&(activeRoad===foldedOrhun||wideField());
+const boardWidth=(road=activeRoad)=>wideField(road)?1800:960;
+const routeKey=road=>wideField(road)?':wide':road===foldedOrhun?':folded':':original';
 function battleRoad(id,run){
- // An old fight keeps its exact lane, buildings, resource indices and projectiles.
- if(id===0&&run&&run.roadEdition!==3&&(run.wave||run.pads?.some?.(p=>p?.type>=0))){
-  return run.roadEdition===2?foldedOrhun:originalOrhun
+ if(run&&run.roadEdition!==3&&(run.wave||run.pads?.some?.(p=>p?.type>=0))){
+  return id===0&&run.roadEdition===2?foldedOrhun:narrowRoads[id]
  }
  return maps[id][1]
 }
@@ -80,19 +122,21 @@ const entries = {
  5:[-25,295], 9:[-25,330], 12:[-25,410],
  16:[158,-25], 19:[-25,360], 20:[-25,340]
 };
-function branch(id,old=false){
+function branch(id,old=false,road=maps[id][1]){
  const entry=entries[id+1];
  if(!entry)return null;
- const [[sx,sy],[x,y]]=old?preGridRoads[id]:maps[id][1];
- const [ex,v]=old?entry:entry.map(gridCenter),u=fromRight.has(id+1)?960-ex:ex;
+ const [[sx,sy],[x,y]]=old?preGridRoads[id]:road;
+ const [ex,v]=old?entry:entry.map(gridCenter),u=fromRight.has(id+1)?(old?960:boardWidth(road))-ex:ex;
  const joinY=u===x?y:v,join=Math.abs(x-sx)+Math.abs(joinY-y);
  const span=Math.hypot(x-u,joinY-v);
  return {u,v,x,y:joinY,join,span,offset:join-span,line:[[u,v],[x,joinY]]}
 }
-const forks=maps.map((_,i)=>branch(i));
+const forks=maps.map((_,i)=>branch(i)),narrowForks=narrowRoads.map((r,i)=>branch(i,false,r));
+const forkFor=(id,road)=>(wideField(road)?forks:narrowForks)[id];
+const currentFork=()=>forkFor(map,activeRoad);
 // Keep turns in the same distance coordinates as routePoint, including side entrances.
-const wheelTurns=maps.map(([,points],id)=>{
- const turns=[],b=forks[id];
+function turnsFor(points,id){
+ const turns=[],b=forkFor(id,points);
  let d=0;
  for(let i=1;i<points.length-1;i++){
   const [x,y]=points[i],[u,v]=points[i-1],[a,h]=points[i+1];
@@ -104,12 +148,13 @@ const wheelTurns=maps.map(([,points],id)=>{
  // Only a horizontal side road turns when it joins the first vertical stretch.
  if(b.u!==b.x)side.unshift(b.join);
  return [turns,side]
-});
+}
+const wheelTurns=maps.map((m,i)=>turnsFor(m[1],i)),narrowTurns=narrowRoads.map(turnsFor);
 function wheelRush(e){
- return e.k===11&&wheelTurns[map][e.lane||0].some(d=>e.d>=d&&e.d<d+78)
+ return e.k===11&&(wideField()?wheelTurns:narrowTurns)[map][e.lane||0].some(d=>e.d>=d&&e.d<d+78)
 }
 function routePoint(d,lane){
- const b=forks[map];
+ const b=currentFork();
  if(lane&&b&&b.u===b.x&&d<b.join+turnRadius)return {x:b.x,y:b.y+d-b.join};
  if(lane&&b&&b.u!==b.x&&Math.abs(d-b.join)<turnRadius){
   return bendPoint({x:b.u,y:b.v},b,path[2],turnRadius,(d-b.join+turnRadius)/(2*turnRadius))
@@ -119,7 +164,7 @@ function routePoint(d,lane){
  return {x:b.u+(b.x-b.u)*t,y:b.v+(b.y-b.v)*t}
 }
 function entrySigns(lane){
- const fork=forks[map];
+ const fork=currentFork();
  if(!fork||(lane!==0&&lane!==1))return;
  const p=routePoint((lane?fork.offset:0)+49,lane);
  c.save();c.translate(p.x,p.y);
@@ -137,7 +182,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideValley()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideField()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -178,7 +223,7 @@ function alignRun(run){
  const span=old.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-old[i][0],y-old[i][1]),0);
  for(const e of Array.isArray(run.enemies)?run.enemies:[]){
   if(!Number.isFinite(e?.d))continue;
-  const a=e.lane&&fork?fork.offset:0,b=e.lane&&fork?forks[map].offset:0;
+  const a=e.lane&&fork?fork.offset:0,b=e.lane&&fork?currentFork().offset:0;
   e.d=b+(e.d-a)*(length-b)/(span-a);
   Object.assign(e,routePoint(e.d,e.lane))
  }
@@ -195,7 +240,7 @@ function adaptRoad(run){
   }
   run.pads.forEach((p,i)=>{p.x=pads[i].x;p.y=pads[i].y});
   const previous=previousRoads[map];
-  const join=forks[map]?.join||0;
+  const join=currentFork()?.join||0;
   const span=previous.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-previous[i][0],y-previous[i][1]),0);
   for(const e of Array.isArray(run.enemies)?run.enemies:[]){
    if(!Number.isFinite(e?.d))continue;
@@ -223,7 +268,7 @@ function adaptRoad(run){
   built.splice(built.indexOf(from),1)
  }
  run.pads=next;
- const join=forks[map]?.join||0;
+ const join=currentFork()?.join||0;
  if(Array.isArray(run.enemies))for(const e of run.enemies){
   if(!Number.isFinite(e?.d))continue;
   if(e.d>join)e.d=join+(e.d-join)*(length-join)/(oldLength-join);
@@ -248,7 +293,7 @@ function restore(){
    queue=queue.map(k=>k===3?8:k);
    for(const e of enemies)if(e.k===3)e.k=8
   }
-  gates=forks[map]&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
+  gates=currentFork()&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
   speed=Math.min(speed,2);waveTime=Number.isFinite(r.waveTime)?r.waveTime:0;
   nextWaveIn=active||!wave?0:
    Number.isFinite(r.nextWaveIn)&&r.nextWaveIn>0?Math.min(waveBreak,r.nextWaveIn):waveBreak;
@@ -314,7 +359,7 @@ function showFrontRule(){
 }
 function teachWave(lane){
  if(demo||classicRun)return;
- if(forks[map]&&!lessons.has('fork')){
+ if(currentFork()&&!lessons.has('fork')){
   if(!hinted.has('fork')){
    hinted.add('fork');receipt('Çift giriş · Oku izle',3000,icon('fork')+icon('rate'))
   }else if(lane!==wave%2){
@@ -349,7 +394,7 @@ const fieldBase=[25,26.5,28],fieldGun=[.93,.97,1.01];
 const buildRadius=cellSize/2-1.5;
 const gridCells=cols=>Array.from({length:cols*10},(_,i)=>({x:(i%cols+.5)*cellSize,y:(Math.floor(i/cols)+.5)*cellSize}));
 const cellCenters=gridCells(16),valleyCells=gridCells(30);
-const fieldCells=(road=activeRoad)=>wideValley(road)?valleyCells:cellCenters;
+const fieldCells=(road=activeRoad)=>wideField(road)?valleyCells:cellCenters;
 const valleySites=[[210,270],[330,150],[390,390],[870,210],[1170,270],[1530,330],[1110,390],
  [270,390],[750,390],[930,330],[1410,210],[1350,450]];
 const boards=new Map();
@@ -406,19 +451,48 @@ function strongpoint(p){
  boostStar(0,0,11);
  c.restore()
 }
+// Distribute sockets along the whole approach. Prefer inside bends so a
+// tower can cover both sides of a turn without blocking either lane.
+function frontSites(road,candidates,count){
+ const samples=[];
+ for(let j=1;j<road.length;j++){
+  const [x,y]=road[j-1],[u,v]=road[j],steps=(Math.abs(x-u)+Math.abs(y-v))/30;
+  for(let i=0;i<steps;i++)samples.push({x:x+(u-x)*i/steps,y:y+(v-y)*i/steps})
+ }
+ const sites=[];
+ const choices=candidates.filter(p=>p.x>=90&&p.x<=1710&&p.y>=90&&p.y<=510).map(p=>{
+  const covered=[];
+  samples.forEach((s,i)=>{if(dist(s,p)<=138)covered.push(i)});
+  return {p,mid:((covered[0]+covered.at(-1))/2),hits:covered.length}
+ }).filter(q=>q.hits>0);
+ for(let j=0;j<count;j++){
+  const target=(j+.5)*samples.length/count;
+  let best,value=-Infinity;
+  for(const {p,mid,hits} of choices){
+   const gap=Math.min(210,...sites.map(s=>dist(p,s)));
+   if(gap<120)continue;
+   const score=hits*1.5-Math.abs(mid-target)+gap*.025;
+   if(score>value){best=p;value=score}
+  }
+  sites.push(best)
+ }
+ return sites.map(p=>[p.x,p.y])
+}
 function boardPads(id,classic,road=maps[id][1]){
  const key=id+':'+classic+routeKey(road);
  if(!boards.has(key)){
+  const fork=forkFor(id,road);
   const candidates=fieldCells(road).filter(({x,y})=>dist({x,y},{x:road.at(-1)[0],y:road.at(-1)[1]})>=88&&
-   roadDistance(x,y,road)>=cellSize&&(!forks[id]||roadDistance(x,y,forks[id].line)>=cellSize));
-  const result=[];
-  for(const [x,y] of padLayout(id,classic)){
+   roadDistance(x,y,road)>=cellSize&&(!fork||roadDistance(x,y,fork.line)>=cellSize));
+  const result=[],layout=padLayout(id,classic);
+  const anchors=wideField(road)&&id!==0?frontSites(road,candidates,layout.length):null;
+  for(const [x,y] of layout){
    // Two platforms flank the river bridge at equal distances on Taş Köprü.
    let anchor={x:fromRight.has(id+1)?960-x:x,y};
    if(id===8&&result.length===8)anchor={x:630,y:210};
    if(road===foldedOrhun&&result.length===2)anchor={x:270,y:210};
-   if(wideValley(road)){
-    const [x,y]=valleySites[result.length];anchor={x,y}
+   if(wideField(road)){
+    const [x,y]=id===0?valleySites[result.length]:anchors[result.length];anchor={x,y}
    }
    const best=candidates.filter(q=>result.every(p=>dist(p,q)>=80)).sort((a,b)=>dist(a,anchor)-dist(b,anchor))[0];
    if(!best)throw Error('Kule alanı eksik '+id);
@@ -440,7 +514,7 @@ const pressure=[0.758,0.815,0.947,1.053,1.146,1.084,1.173,1.079,1.37,1.09,1.249,
 // Health rises by front. On shorter routes space the formations out instead
 // of giving the same enemy less health than it had on the preceding front.
 const campaignHealth=[.60,.69,.78,.85,.90,.96,1.02,1.07,1.12,1.17,1.22,1.27,1.32,1.37,1.42,1.47,1.52,1.57,1.62,1.68];
-const combatDistance=()=>length-(forks[map]?.offset||0)/2;
+const combatDistance=()=>length-(currentFork()?.offset||0)/2;
 function routeDifficulty(){
  return classicRun?Math.round(100*pressure[map]*combatDistance()/2100)/100:campaignHealth[map]*(shortCampaign?1:1.035+.002*map)
 }
@@ -721,15 +795,15 @@ function moveField(x,y){
  paintLocator()
 }
 function syncCamera(view,area){
- const fraction=camera.dx&&camera.w?camera.x/camera.dx:1;
+ const fraction=camera.dx&&camera.w?camera.x/camera.dx:path[0].x>boardWidth()/2?-1:1;
  camera.dx=Math.max(0,(area.width-view.width)/2);
  camera.dy=Math.max(0,(area.height-view.height)/2);
  camera.w=area.width;camera.h=area.height;
  camera.drag=null;
- moveField(wideValley()?fraction*camera.dx:camera.x,camera.y)
+ moveField(wideField()?fraction*camera.dx:camera.x,camera.y)
 }
 function paintLocator(){
- if(camera.wide&&map===0||!camera.w||home||!back)return;
+ if((camera.wide&&map===0)||!camera.w||home||!back)return;
  const m=$('locator'),g=m.getContext('2d');
  if(camera.ground!==back){
   camera.ground=back;m.width=boardWidth()/6;
@@ -748,26 +822,26 @@ function paintLocator(){
  g.strokeRect((dx-x)*m.width/w+2,(dy-y)*100/h+2,m.width*(1-2*dx/w)-4,96-200*dy/h)
 }
 function resetCamera(){
- camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=false;camera.wide=map===0&&!wideValley();
+ camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=false;camera.wide=map===0&&!wideField();
  if(!atlas||typeof window==='undefined')return;
  $('game').toggleAttribute('data-overview',camera.wide);
- $('game').toggleAttribute('data-valley',wideValley());
+ $('game').toggleAttribute('data-valley',wideField());
  $('game').removeAttribute('data-clear');
- $('hideHud').hidden=!wideValley();$('hideHud').setAttribute('aria-pressed','false');
+ $('hideHud').hidden=!wideField();$('hideHud').setAttribute('aria-pressed','false');
  $('overview').hidden=camera.wide;$('overview').setAttribute('aria-pressed',String(camera.wide));
  field.style.left=field.style.top='';framedTerrain=null;sizeField()
 }
 function setupCamera(){
  const toggle=$('overview');
  $('hideHud').onclick=()=>{
-  if(!wideValley()||over)return;
+  if(!wideField()||over)return;
   const clear=$('game').toggleAttribute('data-clear');
   $('hideHud').setAttribute('aria-pressed',String(clear));
   effect('switch')
  };
  toggle.onclick=e=>{
   if(over)return;
-  if(wideValley()){
+  if(wideField()){
    const r=gameBox($('locator'));
    const next=e.detail?(.5-(gamePoint(e).x-r.left)/r.width)*camera.w:camera.x>0?-camera.dx:camera.dx;
    moveField(next,0);return
@@ -780,7 +854,7 @@ function setupCamera(){
   camera.x=camera.y=0;fitTerrain();invalidate();effect('switch')
  };
  field.addEventListener('wheel',e=>{
-  if(!wideValley()||over)return;
+  if(!wideField()||over)return;
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   e.preventDefault();
   if(selected)closeTowerPanel();
@@ -802,7 +876,7 @@ function setupCamera(){
    camera.block=true;
    if(selected)closeTowerPanel()
   }
-  moveField(drag.x+dx,wideValley()?0:drag.y+dy)
+  moveField(drag.x+dx,wideField()?0:drag.y+dy)
  });
  field.addEventListener('lostpointercapture',e=>{
   if(camera.drag?.id===e.pointerId)camera.drag=null
@@ -886,7 +960,7 @@ function classicRoster(n){
 }
 let gates=[];
 function assignGates(list,n){
- if(!forks[map])return list.map(()=>0);
+ if(!currentFork())return list.map(()=>0);
  let gate=n%2;
  const end=classicRun&&list.includes(8)?list.length-3:list.length;
  const single=list.slice(0,end).every(k=>k===list[0]);
@@ -965,7 +1039,7 @@ let childrenPending=[];
 function splitBoss(e){
  const lane=e.lane||0,max=Math.ceil(e.max*.16);
  for(const offset of [0,42]){
-  const d=Math.max(lane?forks[map].offset:0,e.d-offset);
+  const d=Math.max(lane?currentFork().offset:0,e.d-offset);
   childrenPending.push({...routePoint(d,lane),lane,d,k:4,max,h:max,v:unitsDB[4][2]+wave*2,slow:0,age:0})
  }
 }
@@ -1338,7 +1412,7 @@ function leaveTrack(e,prev){
  const k=e.k,flight=airborne(k),foot=infantry(k);
  const pitch=flight?7:foot?13:10,step=Math.floor(e.d/pitch);
  if(step===Math.floor(prev/pitch))return;
- const origin=e.lane?forks[map].offset:0;
+ const origin=e.lane?currentFork().offset:0;
  if(e.d-origin>36&&(step%12===0||e.d-origin<36+pitch))movementSound(k,e.x);
  if(reduced)return;
  const d=step*pitch,p=routePoint(d,e.lane),q=routePoint(d+1,e.lane);
@@ -1423,18 +1497,18 @@ function tick(dt){
   const pressure=(wave-fronts[map].original.length+1)/(waveCount()-fronts[map].original.length+1);
   max=Math.round(max*(1+pressure*(map===15?.04:map===19?.35:.12)))
  }
- const lane=gates.shift()||0,d=lane?forks[map].offset:0;
+ const lane=gates.shift()||0,d=lane?currentFork().offset:0;
  if(boss(k)){const mark=routePoint(d+115,lane);effect('boss',mark.x);pulse(mark.x,mark.y,'#ffe16b',unit[0],45)}
  enemies.push({...routePoint(d,lane),d,lane,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
  teachWave(lane);
  timer=.94-difficulty*.032-.004*map;
  if(!classicRun)timer*=Math.max(.92,Math.min(1.14,Math.sqrt(2100/combatDistance())));
- // The two short approaches at Preveze converge before the first bend.
+ // The Preveze gates share a storm penalty and converge at the first bend.
  if(!classicRun&&!shortCampaign&&map===15)timer*=1.20;
  if(!classicRun&&queue.length&&boss(k)&&boss(queue[0]))timer+=2.6;
  if(queue.length&&(gates[0]!==lane||queue[0]!==k)&&!boss(k)&&!boss(queue[0])){
   timer+=.65;
-  if(gates[0]===1&&lane===0)timer+=Math.max(0,forks[map].offset)/(unit[2]+wave*2)
+  if(gates[0]===1&&lane===0)timer+=Math.max(0,currentFork().offset)/(unit[2]+wave*2)
  }
  hud()
  }
@@ -1546,7 +1620,7 @@ function roadMarks(points){
 }
 // Decks follow the same centre lines as the units, including the second entrance.
 function waterfront(kind,shore,curve){
- const branch=forks[map],routes=[path];
+ const branch=currentFork(),routes=[path];
  if(branch)routes.push([{x:branch.u,y:branch.v},{x:branch.x,y:branch.y}]);
  const masonry=kind==='ruins',steel=kind==='storm';
  const [frame,rail,deck,trim]=({
@@ -1631,7 +1705,7 @@ const pilotBanks=[485,480,466,451,474,459,432,421,445,453,418,410,452,508,528,54
 function streamX(y){
  const t=(y+90)/60,i=Math.floor(t),u=t-i;
  const [a,b,d,e]=(orhunPilot()?pilotBanks:streamBanks).slice(i,i+4);
- return (wideValley()?210:0)+b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
+ return (wideField()?210:0)+b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
 }
 function orhunGround(curve,n){
  const rolls=[],width=boardWidth(),cols=Math.ceil(width/94)+1;
@@ -1659,7 +1733,7 @@ function orhunGround(curve,n){
    }
   }
  }
- if(wideValley()){
+ if(wideField()){
   // Short pasture furrows on the east bank, clear of the bridge.
   for(const [x,y,a] of [[964,68,-.18],[1324,290,.22],[836,536,.07],[375,529,-.12],[269,402,.24],[1429,70,-.12]]){
    c.save();c.translate(x,y);c.rotate(a);
@@ -1755,7 +1829,7 @@ function orhunFir(x,y,r,spin,palette=null){
  c.restore()
 }
 function orhunMarker(x,y){
- if(wideValley())return x===330&&y===330||x===1410&&y===390;
+ if(wideField())return x===330&&y===330||x===1410&&y===390;
  return orhunPilot()?x===270&&y===150||x===870&&y===330:x===210&&y===210||x===810&&y===330
 }
 function orhunObject(o){
@@ -1775,7 +1849,7 @@ function orhunObject(o){
   }
   line(0,-6,0,2,'#cdd4b4',2.6);c.restore();return
  }
- const rockSite=wideValley()?Math.sin(x*.46+y*.17)>.54:
+ const rockSite=wideField()?Math.sin(x*.46+y*.17)>.54:
   (x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90||orhunPilot()&&x===210&&y===390;
  if(rockSite){
   const seed=()=>v;
@@ -1785,20 +1859,26 @@ function orhunObject(o){
 }
 // Talas: paint the ground and the recessed track once. All raised objects use
 // separate sprites. Sampling n never advances the saved layout's random stream.
+// Spread landmark anchors, never their artwork, across the wider landscape.
+function landmarks(rows){
+ return wideField()?rows.map(([x,...rest])=>[x*boardWidth()/960,...rest]):rows
+}
 function talasGround(n){
- rect(0,0,960,600,'#c98551');
+ const width=boardWidth();
+ rect(0,0,width,600,'#c98551');
  // Wind-blown patches over a warmer, darker clay floor.
  for(let j=0;j<7;j++){
   const rim=[];
-  for(let x=-20;x<=1000;x+=17){
+  for(let x=-20;x<=width+40;x+=17){
    const y=35+96*j+45*Math.sin(x*.008+j*.92)+48*(n(x/180,13+j)-.5);
    rim.push(x,y)
   }
-  poly(j%2?'#f6bc7623':'#7d3f3023',...rim,1000,620,-20,620)
+  poly(j%2?'#f6bc7623':'#7d3f3023',...rim,width+40,620,-20,620)
  }
  // Eroded shelves. Extrude the same silhouette on each level so the
  // shaded wall follows the lip rather than looking like a second trail.
  function shelf(points,depth){
+  if(wideField()&&points[0][0]>500)points=points.map(([x,y])=>[x+840,y]);
   const edge=points.slice(0,-2),foreground=points.at(-1)[1]>600;
   function top(dx,dy,tint){
    poly(tint,...points.flatMap(([x,y])=>[x+dx,y+dy]))
@@ -1829,10 +1909,14 @@ function talasGround(n){
  shelf([[550,-22],[604,18],[664,23],[691,50],[742,47],[759,73],[845,90],[871,73],[917,81],[990,66],[995,-50],[550,-50]],18);
  shelf([[-20,357],[45,371],[57,393],[87,403],[83,451],[115,462],[130,482],[197,493],[211,516],[236,525],[259,573],[310,590],[349,637],[355,688],[-40,688]],13);
  shelf([[728,633],[737,577],[771,568],[791,552],[851,561],[870,526],[919,517],[938,499],[990,504],[996,660],[720,651]],12);
+ if(wideField()){
+  shelf([[528,-16],[580,27],[664,24],[699,41],[773,25],[812,6],[852,-18],[850,-56],[512,-56]],14);
+  shelf([[884,625],[969,572],[1058,569],[1112,535],[1171,550],[1208,532],[1260,570],[1324,625],[1342,660],[870,660]],14)
+ }
  // Faint lee-side ripples, hairline cracks, gravel and tufts of dry grass.
  c.save();c.lineCap='round';
- for(let i=0;i<68;i++){
-  const x=960*n(i,34),y=600*n(i,35);
+ for(let i=0;i<(wideField()?126:68);i++){
+  const x=width*n(i,34),y=600*n(i,35);
   c.save();c.translate(x,y);c.rotate(-.21+n(i,36)*.4);
   if(i%4===0){
    poly('#7d3c2a4a',-17,8,-3,-2,-10,-12,-1,-4,9,-11,1,-2,9,1,21,-3,9,3,-2,0);
@@ -1845,8 +1929,8 @@ function talasGround(n){
   }
   c.restore()
  }
- for(let i=0;i<255;i++){
-  const x=n(i%85,55+Math.floor(i/85))*960,y=n(i%85,58+Math.floor(i/85))*600;
+ for(let i=0;i<(wideField()?470:255);i++){
+  const x=n(i%85,55+Math.floor(i/85))*width,y=n(i%85,58+Math.floor(i/85))*600;
   for(let j=0;j<3;j++){
    const a=x+14*n(i,62+j),b=y+10*n(i,67+j),r=.65+1.6*n(i+j,72);
    oval(a+1,b+1,r*1.2,r*.86,'#77372750');oval(a,b,r,r*.68,j===2?'#95533388':'#ffd38b90')
@@ -1997,16 +2081,17 @@ function fieldBand(points,width,paint,dy=0){
  c.beginPath();traceRoad(points,dy);c.lineWidth=width;c.strokeStyle=paint;c.stroke()
 }
 function meadow(n,night){
- rect(0,0,960,600,night?'#31566b':'#8faa69');
+ const width=boardWidth();
+ rect(0,0,width,600,night?'#31566b':'#8faa69');
  for(let j=0;j<10;j++){
   const rim=[];
-  for(let i=0;i<20;i++){
+  for(let i=0;i<width/60+4;i++){
    rim.push(i*60-50,j*78-65+90*(n(i/3,j+65)-.5)+30*Math.sin(i*.61+j*.3))
   }
-  poly((night?['#47397838','#317b752e']:['#396b5821','#bcd66429'])[j%2],...rim,1060,720,-80,720)
+  poly((night?['#47397838','#317b752e']:['#396b5821','#bcd66429'])[j%2],...rim,width+100,720,-80,720)
  }
- for(let i=0;i<480;i++){
-  const x=n(i%128,33+(i>>7))*960,y=n(i%128,43+(i>>7))*600,r=2+4*n(i,11);
+ for(let i=0;i<width/2;i++){
+  const x=n(i%128,33+(i>>7))*width,y=n(i%128,43+(i>>7))*600,r=2+4*n(i,11);
   if(i%8===0){
    oval(x,y,r*4,r*1.8,night?'#1c3a5738':'#526e442f');
    oval(x+10,y-6,r*3,r,night?'#519e9230':'#dfdb743f')
@@ -2022,7 +2107,7 @@ function meadow(n,night){
 function dandanakan(n){
  meadow(n,true);
  // Drifts of blue wildflowers and broken, silver-lit slate ledges.
- for(const [x,y,spin] of [[832,80,.17],[22,389,1.36],[399,565,-.14],[770,577,.23],[16,179,-1.3]]){
+ for(const [x,y,spin] of landmarks([[832,80,.17],[22,389,1.36],[399,565,-.14],[770,577,.23],[16,179,-1.3]])){
   c.save();c.translate(x,y);c.rotate(spin);
   for(let i=-3;i<=3;i++){
    const dx=i*28,dy=10*Math.sin(i*1.31+x);
@@ -2034,23 +2119,24 @@ function dandanakan(n){
  }
 }
 function aniGround(n){
- rect(0,0,960,600,'#a05b42');
+ const width=boardWidth();
+ rect(0,0,width,600,'#a05b42');
  // Exposed courses of red tuff and worn paving in the citadel.
- for(let j=0;j<29;j++)for(let i=0;i<24;i++){
+ for(let j=0;j<29;j++)for(let i=0;i<Math.ceil(width/44)+2;i++){
   const x=i*44-(j%2)*22,y=j*22;
   if(n(i*.32,j*.29)<.54)continue;
   const tint=n(i,j+8);
   rect(x,y,43,21,tint<.4?'#c9885c61':'#713d3540');
   rect(x+1,y+1,40,2,'#e6b57a38');rect(x+2,y+19,40,1,'#55302452')
  }
- for(let i=0;i<240;i++){
-  const x=n(i,19+(i>>7))*960,y=n(i,29+(i>>7))*600;
+ for(let i=0;i<width/4;i++){
+  const x=n(i,19+(i>>7))*width,y=n(i,29+(i>>7))*600;
   oval(x,y,7,3,'#602b2542');
   poly('#ce8c61',x-5,y,x-3,y-3,x+3,y-3,x+5,y,x,y+1);
   if(i%5===0)poly('#65403291',x-7,y-13,x-4,y-5,x-10,y,x-7,y+9,x-7,y+1,x,y-3,x+10,y+3,x-2,y-6)
  }
  // Partly buried walls, with offsets at the corners to show thickness.
- for(const [x,y,turn,count] of [[-5,114,0,5],[34,240,1,3],[325,156,0,3],[660,21,0,6],[892,36,1,5],[38,536,0,7],[630,431,0,3],[766,275,0,4]]){
+ for(const [x,y,turn,count] of landmarks([[-5,114,0,5],[34,240,1,3],[325,156,0,3],[660,21,0,6],[892,36,1,5],[38,536,0,7],[630,431,0,3],[766,275,0,4]])){
   c.save();c.translate(x,y);c.rotate(turn*Math.PI/2);
   for(let i=0;i<count;i++){
    const v=i*28,w=i===count-1?17:27;
@@ -2063,12 +2149,12 @@ function aniGround(n){
  }
 }
 function mountainWater(y){
- return 462+23*Math.sin((y-47)/39)-45*Math.exp(-((y-35)**2)/5000)+16*Math.cos(y/61)
+ return (wideField()?882:462)+23*Math.sin((y-47)/39)-45*Math.exp(-((y-35)**2)/5000)+16*Math.cos(y/61)
 }
 function malazgirt(n){
  meadow(n,false);
  // Snow shelves along the high ground to the north.
- for(const [x,y,w] of [[12,23,96],[112,12,84],[253,-9,125],[356,14,104],[546,6,114],[669,-18,96],[871,5,163]]){
+ for(const [x,y,w] of landmarks([[12,23,96],[112,12,84],[253,-9,125],[356,14,104],[546,6,114],[669,-18,96],[871,5,163]])){
   c.save();c.translate(x,y);c.scale(w/100,w/100);
   poly('#39545570',-100,-31,102,-22,81,34,26,46,-3,39,-47,52,-79,28);
   poly('#485e65',-100,-30,100,-30,75,26,25,39,-6,31,-50,46,-84,23);
@@ -2092,7 +2178,7 @@ function malazgirt(n){
  c.restore()
 }
 function mountainBridge(){
- c.save();c.translate(447,210);
+ c.save();c.translate(wideField()?867:447,210);
  rect(-72,-28,150,73,'#192e38a3');rect(-72,-34,144,68,'#394748');
  for(let i=0;i<6;i++){
   const x=-71+i*24;
@@ -2110,8 +2196,23 @@ function mountainBridge(){
  c.restore()
 }
 const guideLights=[[298,60],[530,120],[660,206],[343,301],[118,383],[298,479],[620,420],[899,518]];
+function pathLights(){
+ if(!wideField())return guideLights;
+ const lamps=[];
+ for(let i=1;i<path.length;i++){
+  const p=path[i-1],q=path[i],d=dist(p,q);
+  const count=Math.floor(d/165);
+  for(let j=0;j<count;j++){
+   const f=(j+.5)/count,side=lamps.length%2?30:-30;
+   const x=p.x+(q.x-p.x)*f+Math.sign(q.y-p.y)*side;
+   const y=p.y+(q.y-p.y)*f-Math.sign(q.x-p.x)*side;
+   if(x>0&&x<boardWidth()&&y>0&&y<600)lamps.push([x,y])
+  }
+ }
+ return lamps
+}
 function frontRoad(curve,n){
- const night=map===2,ani=map===3,branch=forks[map]?.line?.map(([x,y])=>({x,y}));
+ const night=map===2,ani=map===3,branch=currentFork()?.line?.map(([x,y])=>({x,y}));
  const bands=night?
   [[69,'#091c365c',4],[64,'#15253a',0],[60,'#6ba0ac',0],[56,'#384f71',0],[51,'#8298af',1],[43,'#99b5c5',1],[18,'#839eb3',1]]:
   ani?[[69,'#491e2070',4],[64,'#4c2928',0],[61,'#e5ad75',0],[53,'#704332',0],[50,'#c69062',0],[45,'#ddb17a',0]]:
@@ -2154,7 +2255,7 @@ function frontRoad(curve,n){
  if(ani)fieldBand(curve,1.4,'#996446');
  if(night){
   // Guide lights mark straight stretches without sitting on tower cells.
-  for(const [x,y] of guideLights){
+  for(const [x,y] of pathLights()){
    const glow=c.createRadialGradient(x,y,1,x,y,40);
    glow.addColorStop(0,'#ffce6fa8');glow.addColorStop(1,'#ffc25800');
    oval(x,y,40,40,glow);
@@ -2243,7 +2344,7 @@ function frontRelief(n,style){
   geode:['#372747','#735581','#ad84b8'],redoubt:['#483721','#886539','#c29b5e'],
   citadel:['#1b2d3c','#496573','#8597a0']
  }[style];
- for(const [x,y,dir,count] of runs){
+ for(const [x,y,dir,count] of landmarks(runs)){
   c.save();c.translate(x,y);c.rotate(dir*Math.PI/2);
   const ridge=['moor','shelf','geode'].includes(style);
   if(style==='redoubt'){
@@ -2275,7 +2376,7 @@ function frontRelief(n,style){
   const lava=style==='rift',ice=style==='snow';
   const splits=lava?[[0,201,12],[285,0,110],[792,600,200],[950,307,162],[472,582,218]]:
    ice?[[550,0,40],[0,304,6],[306,600,-38],[928,100,156]]:[[920,80,157],[325,600,-66],[44,204,36]];
-  for(const [x,y,a] of splits){
+  for(const [x,y,a] of landmarks(splits)){
    c.save();c.translate(x,y);c.rotate(a*Math.PI/180);
    const seam=Array.from({length:10},(_,j)=>({x:j*27,y:(n(j,x+y)-.5)*63}));
    c.lineJoin='bevel';
@@ -2290,6 +2391,7 @@ function frontRelief(n,style){
  }
 }
 function lateGround(n,kind,shore){
+ const width=boardWidth();
  const [ground,,,,,,style]=lateFronts[kind];
  const sea={
   harbor:['#e5c38c','#5ebcac','#349c9c','#237b89','#165d77'],
@@ -2298,11 +2400,11 @@ function lateGround(n,kind,shore){
   marsh:['#73844c','#668863','#487765','#31655e','#285155'],
   storm:['#929c8d','#75a9b0','#508ca0','#326a85','#244b66']
  }[kind];
- rect(0,0,960,600,ground);
+ rect(0,0,width,600,ground);
  const metal=style==='works'||style==='citadel',dry=style==='sand'||style==='shelf';
  if(metal||style==='wall'){
   const w=metal?96:48,h=metal?72:24;
-  for(let y=0;y<600;y+=h)for(let x=-w/2*((y/h)%2);x<960;x+=w){
+  for(let y=0;y<600;y+=h)for(let x=-w/2*((y/h)%2);x<width;x+=w){
    const t=n(x/w+24,y/h);
    if(!metal&&n(x/104,y/124)>.55)continue;
    rect(x,y,w,h,metal?'#08151d53':'#53433230');
@@ -2312,7 +2414,7 @@ function lateGround(n,kind,shore){
     oval(x+u,y+v+1,2.6,2.6,'#101b2790');oval(x+u-1,y+v-1,1.6,1.6,'#9db1af81')
    }
   }
-  if(style==='works')for(const [x,y,vertical] of [[65,143,0],[245,360,1],[434,64,0],[760,38,1],[736,572,0]]){
+  if(style==='works')for(const [x,y,vertical] of landmarks([[65,143,0],[245,360,1],[434,64,0],[760,38,1],[736,572,0]])){
    c.save();c.translate(x,y);c.rotate(vertical*Math.PI/2);
    for(const dy of [-7,7]){
     rect(0,dy-6,192,14,'#233340');rect(0,dy-4,192,9,'#758484');rect(0,dy-3,192,2,'#b0bab2')
@@ -2324,7 +2426,7 @@ function lateGround(n,kind,shore){
   let previous;
   for(let j=0;j<11;j++){
    const edge=[];
-   for(let i=-1;i<19;i++)edge.push(i*60,j*68-52+(n(i/3,j)-.5)*90+Math.sin(i*.6+j*.42)*42);
+   for(let i=-1;i<width/60+3;i++)edge.push(i*60,j*68-52+(n(i/3,j)-.5)*90+Math.sin(i*.6+j*.42)*42);
    if(previous){
     const back=[];
     for(let k=edge.length-2;k>=0;k-=2)back.push(edge[k],edge[k+1]);
@@ -2333,8 +2435,8 @@ function lateGround(n,kind,shore){
    previous=edge
   }
   if(dry||style==='wheat'||style==='snow'){
-   for(let j=0;j<36;j++){
-    const x=n(j,10)*1080-80,y=n(j,40)*660-30,d=55+100*n(j,22);
+   for(let j=0;j<(wideField()?65:36);j++){
+    const x=n(j,10)*(width+120)-80,y=n(j,40)*660-30,d=55+100*n(j,22);
     if(style==='wheat'){
      c.save();c.translate(x,y);c.rotate(-.23);
      for(let k=0;k<9;k++)rect(0,k*8,d-5*(k%3),5,'#edcf6f49');
@@ -2352,22 +2454,22 @@ function lateGround(n,kind,shore){
  }
  // Coast contours use the very same function as build sites and rafts.
  if(sea&&atlas){
-  const t=document.createElement('canvas');t.width=960;t.height=600;
-  const g=t.getContext('2d'),im=g.createImageData(960,600);
+  const t=document.createElement('canvas');t.width=width;t.height=600;
+  const g=t.getContext('2d'),im=g.createImageData(width,600);
   const rgb=sea.map(color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)));
-  for(let y=0;y<600;y++)for(let x=0;x<960;x++){
+  for(let y=0;y<600;y++)for(let x=0;x<width;x++){
    const d=shore(x,y);
    if(d<-.023)continue;
    const tone=rgb[d<0?0:d<.016?1:d<.047?2:d<.106?3:4];
    const light=4*Math.sin(.055*y+.015*x)+3*Math.sin(.097*y-.023*x);
-   const i=(y*960+x)*4;
+   const i=(y*width+x)*4;
    for(let k=0;k<3;k++)im.data[i+k]=tone[k]+light;
    im.data[i+3]=255
   }
   g.putImageData(im,0,0);c.drawImage(t,0,0)
  }
- for(let i=0;i<430;i++){
-  const x=n(i,21+(i>>7))*960,y=n(i,33+(i>>7))*600,s=2+n(i,47)*4;
+ for(let i=0;i<(wideField()?790:430);i++){
+  const x=n(i,21+(i>>7))*width,y=n(i,33+(i>>7))*600,s=2+n(i,47)*4;
   const bank=sea?shore(x,y):-1;
   if(bank>0){
    if(style==='reed'&&bank<.07&&i%5===0){
@@ -2390,7 +2492,7 @@ function lateGround(n,kind,shore){
 function lateRoad(curve,n,kind){
  const [,rim,shoulder,surface,tracks,,style]=lateFronts[kind];
  const panels=['wall','works','wharf','citadel','pier'].includes(style);
- const fork=forks[map],spur=fork&&[{x:fork.u,y:fork.v},fork];
+ const fork=currentFork(),spur=fork&&[{x:fork.u,y:fork.v},fork];
  const routes=[curve];
  if(fork){
   if(style==='wall'){
@@ -2460,7 +2562,7 @@ function landscape(rand,curve=roadCurve(path)){
  }
  function bank(x,y,h){
   if(kind==='lake')return y/600+.12*Math.sin(x/140)+.48*(h-.5)-.67;
-  if(kind==='ruins')return .099-Math.abs(x/960-.48-.14*Math.sin(y/112)+.15*(h-.5));
+  if(kind==='ruins')return .099-Math.abs(x/boardWidth()-.48-.14*Math.sin(y/112)+.15*(h-.5));
   if(kind==='marsh')return .46-h;
   if(ocean)return y/600+.13*Math.sin(x/172)+.53*(h-.5)-(kind==='storm'?.24:.35);
   return -1
@@ -2469,7 +2571,7 @@ function landscape(rand,curve=roadCurve(path)){
  const docks=water?waterfront(kind,shore,curve):null;
  lateGround(n,kind,shore);
  // Preserve the placement sequence for previously saved obstacles and chests.
- if(industrial)for(const {x,y} of cellCenters)if(shore(x,y)<=0)rand();
+ if(industrial)for(const {x,y} of fieldCells())if(shore(x,y)<=0)rand();
  docks?.supports();
  lateRoad(curve,n,kind);
  docks?.crossings();
@@ -2534,20 +2636,32 @@ function habitats(rand,bank){
  const woods=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
  const objects=[];
  const free=fieldCells().filter(({x,y})=>roadDistance(x,y,activeRoad)>=60&&
-  (!forks[map]||roadDistance(x,y,forks[map].line)>=60)&&dist({x,y},path.at(-1))>=81&&!pads.some(q=>q.x===x&&q.y===y));
- const slots=free.filter(q=>(!orhunPilot()||Math.abs(q.x-streamX(q.y))>=57)&&bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
+  (!currentFork()||roadDistance(x,y,currentFork().line)>=60)&&dist({x,y},path.at(-1))>=81&&!pads.some(q=>q.x===x&&q.y===y));
+ const slots=free.filter(q=>(map!==4||!wideField()||Math.abs(q.x-mountainWater(q.y))>=50)&&(!orhunPilot()||Math.abs(q.x-streamX(q.y))>=57)&&bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
  for(let i=slots.length-1;i>0;i--){
   const j=Math.floor(rand()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]
  }
- if(wideValley()){
+ if(map===0&&wideField()){
   for(const q of slots)if(orhunMarker(q.x,q.y))objects.push({...q,r:20,tree:false})
  }
+ // Leave a neighbouring firing position even for short-range towers.
+ const open=wideField()&&map!==0?new Set([...pads,...free.filter(vacantCell)].map(p=>p.x+p.y*1800)):null;
+ function vacantCell(p){return !resources.some(r=>dist(r,p)<55)}
+ const accessible=p=>[-60,0,60].some(dx=>p.x+dx>=0&&p.x+dx<1800&&
+  [-60,0,60].some(dy=>open.has(p.x+dx+(p.y+dy)*1800)));
  for(const {x,y} of slots){
-  if(objects.length>=Math.min(wideValley()?40:20,Math.ceil(free.length*.34)))break;
+  if(objects.length>=Math.min(wideField()?40:20,Math.ceil(free.length*.34)))break;
   const edge=x===30||y===30||x===boardWidth()-30||y===570;
   if(edge&&rand()<.62)continue;
   const r=edge?14:17+rand()*4;
   if(objects.some(o=>dist(o,{x,y})<r+o.r+1))continue;
+  if(open){
+   const key=x+y*1800;
+   open.delete(key);
+   if(!accessible({x,y})||objects.some(o=>dist(o,{x,y})<86&&!accessible(o))){
+    open.add(key);continue
+   }
+  }
   objects.push({x,y,r,tree:woods&&rand()<(kind==='pine'?.83:.58)})
  }
  // Keep chests first so saved target indices from older campaigns remain valid.
@@ -2571,7 +2685,7 @@ function habitats(rand,bank){
   let form=tree?'tree':'rock';
   if(map===0)form=orhunObject(o);
   else if(map===1){
-   if(talasPlants.has(x+','+y)){form='cactus';talasCactus(x,y)}
+   if(wideField()?Math.sin(x*.157+y*.281)>0:talasPlants.has(x+','+y)){form='cactus';talasCactus(x,y)}
    else stoneCluster(x,y,r)
   }else if(map>=2&&map<=4){
    if(!tree)mineralCluster(x,y,r);
@@ -2660,8 +2774,8 @@ function placeResources(bank){
   if(dist({x,y},path.at(-1))<81)continue;
   const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
   if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,activeRoad)<cellSize||
-     (forks[map]&&roadDistance(x,y,forks[map].line)<cellSize))continue;
-  if(orhunPilot()&&Math.abs(x-streamX(y))<57)continue;
+     (currentFork()&&roadDistance(x,y,currentFork().line)<cellSize))continue;
+  if(orhunPilot()&&Math.abs(x-streamX(y))<57||map===4&&wideField()&&Math.abs(x-mountainWater(y))<47)continue;
   const shore=bank(x,y);
   candidates.push({x,y,shore})
  }
@@ -2902,7 +3016,7 @@ function garageDoor(open,warning){
 const terrainEdges=new WeakMap();
 let framedTerrain=null;
 function sampleTerrain(){
- if(!atlas||typeof window==='undefined'||wideValley())return;
+ if(!atlas||typeof window==='undefined'||wideField())return;
  const source=document.createElement('canvas');
  source.width=960;source.height=600;
  const g=source.getContext('2d');
@@ -2920,7 +3034,7 @@ function sampleTerrain(){
 }
 function fitTerrain(){
  const ground=terrainEdges.get(back);
- if(home||!atlas||(!ground&&!wideValley()))return;
+ if(home||!atlas||(!ground&&!wideField()))return;
  const canvas=$('surround'),box=gameBox(canvas),area=gameBox(field);
  if(!box.width||!area.width)return;
  framedTerrain=back;
@@ -2975,7 +3089,7 @@ function terrain(){
  let p=marks[Math.floor(rand()*marks.length)];oval(p.x+rand()*45-22,p.y+rand()*45-22,1+rand()*4,2,rand()>.5?'#99462824':'#fff1be47')
  }
  for(let i=10;i<marks.length-9;i+=26){
- if(forks[map]&&i*8<forks[map].join+40)continue;
+ if(currentFork()&&i*8<currentFork().join+40)continue;
  let p=marks[i],q=marks[i+1];c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.y-p.y,q.x-p.x));
  poly('#fff3d333',-6,-8,-1,-8,6,0,-1,8,-6,8,1,0);c.restore()
  }
@@ -3873,11 +3987,11 @@ function glacialOverlay(){
 }
 // A single transparent stencil is reused until construction or sale.
 function makeNightMask(sites){
- const layer=document.createElement('canvas');layer.width=960;layer.height=600;
+ const layer=document.createElement('canvas');layer.width=boardWidth();layer.height=600;
  const g=layer.getContext('2d');
- g.fillStyle='#030d346d';g.fillRect(0,0,960,600);
+ g.fillStyle='#030d346d';g.fillRect(0,0,layer.width,600);
  g.globalCompositeOperation='destination-out';
- for(const [x,y] of guideLights){
+ for(const [x,y] of pathLights()){
   const glow=g.createRadialGradient(x,y,6,x,y,38);
   glow.addColorStop(0,'#000');glow.addColorStop(1,'#0000');
   g.fillStyle=glow;g.fillRect(x-38,y-38,76,76)
@@ -4170,7 +4284,7 @@ function dismissOnBackdrop(dialog){
 function sizeField(){
  const w=gameBox(field).width;
  if(!w)return false;
- const unit=wideValley()?3:8,limit=wideValley()?3600:2400;
+ const unit=wideField()?3:8,limit=wideField()?3600:2400;
  const width=Math.min(limit,unit*Math.round(w*(window.devicePixelRatio||1)/unit));
  const height=width*600/boardWidth();
  if(width===field.width&&height===field.height)return false;
