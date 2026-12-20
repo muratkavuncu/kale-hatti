@@ -277,7 +277,7 @@ function setupSteel(){
  };
  $('titleBack').className='plate back';
  for(const button of document.querySelectorAll('.plate.back'))button.innerHTML='<svg aria-hidden="true" viewBox="0 0 60 26"><path d="M1 13L15 1H26L18 9H57V17H18L26 25H15Z" fill="white" stroke="#151515" stroke-width="1.5"/></svg>';
- $('titleBack').onclick=()=>{if(page)$('tab0').click();else choose()};
+ $('titleBack').onclick=()=>{if(page)$('tab0').click();else{effect('back');choose()}};
  const book='<svg viewBox="0 0 60 46"><path fill="#cab899" d="M2 9Q15 4 30 9Q44 4 58 9V43Q44 38 30 43Q15 38 2 43Z M30 9V43"/><path fill="none" d="M7 15Q15 12 25 15M7 23Q15 20 25 23M7 31Q15 28 25 31M35 15Q45 12 53 15M35 23Q45 20 53 23M35 31Q45 28 53 31"/></svg>';
  const wrench='<svg viewBox="0 0 60 46"><path fill="#aba9a4" d="M5 37L28 18Q28 -1 49 4L39 13L47 20L56 11Q58 29 38 28L15 46Z"/></svg>';
  $('tab1').innerHTML=wrench+'<span>Yükselt</span>';
@@ -295,9 +295,29 @@ function setupSteel(){
  function explain(title,text){
   info.querySelector('h3').textContent=title;info.querySelector('p').innerHTML=text;info.showModal()
  }
- $('treasury').onclick=()=>explain('Hazine',akce+' Akçe · '+(starsTotal()-starsUsed())+' ★<br>Her zaferde Akçe kazanırsın. Aynı cepheyi tekrar oynayabilirsin.');
+ const market=$('market'),buyFinish=$('getBronze');
+ function drawMarket(){
+  $('marketBalance').innerHTML=chip('akce',akce+' Akçe');
+  buyFinish.disabled=bronze==='locked'&&akce<bronzePrice;
+  buyFinish.innerHTML=bronze==='locked'?chip('akce',bronzePrice+' Akçe'):bronze==='on'?'Çıkar':'Kuşan';
+  const previous=c;
+  c=$('finishPreview').getContext('2d');
+  c.save();
+  try{
+   c.clearRect(0,0,200,180);c.translate(100,99);c.scale(2.6,2.6);
+   towerBase(28,true);turret(0,2,0,0,.54,null)
+  }finally{c.restore();c=previous}
+ }
+ $('treasury').onclick=()=>{drawMarket();market.showModal();effect('page')};
+ buyFinish.onclick=()=>{
+  if(!switchBronze()){effect('deny');buyFinish.textContent='Kaydedilemedi';return}
+  drawMarket();syncWallet(starsTotal()-starsUsed());effect(bronze==='on'?'perk':'switch')
+ };
+ market.addEventListener('close',()=>effect('back'));
+ dismissOnBackdrop(market);
  $('showCredits').onclick=()=>explain('Kale Hattı','<a href="License.txt">Kenney · CC0</a><br><a href="ChakraPetch-OFL.txt">Chakra Petch · OFL</a>');
  $('showPrivacy').onclick=()=>explain('Gizlilik','İlerleme ve ses ayarların bu tarayıcıda saklanır.');
+ $('titleSettings').addEventListener('close',()=>effect('back'));
  $('settingsReturn').onclick=()=>$('titleSettings').close();
  const changePage=setupShutters();
  $('titleSettings').addEventListener('click',e=>{if(e.target===$('titleSettings'))changePage(()=>$('titleSettings').close())});
@@ -345,8 +365,9 @@ function positionWheel(){
  let x=f.left-a.left+selected.x*f.width/960,y=f.top-a.top+selected.y*f.height/600;
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  const margin=radius+d*.55;
- const left=f.left-a.left,top=f.top-a.top;
- x=clamp(x,left+margin,left+f.width-margin);y=clamp(y,top+margin,top+f.height-margin);
+ const left=Math.max(0,f.left-a.left),top=Math.max(0,f.top-a.top);
+ const inset=Math.min((a.width-2*margin)/2,Math.max(left,parseFloat(getComputedStyle($('spell')).width)+10));
+ x=clamp(x,inset+margin,a.width-inset-margin);y=clamp(y,top+margin,a.height-top-margin);
  box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--size',d+'px');
  game.dataset.side=x>a.width/2?'left':'right';
  game.dataset.lower=y>a.height*.54?'yes':'no';

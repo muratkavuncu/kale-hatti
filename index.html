@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=212f27c9a5">
+<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=ce645b63ff">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -36,7 +36,17 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <button class="plate back" id="campaignBack" aria-label="Ana ekran">←</button>
  <h2>Sefer</h2>
  <div class="banner">
- <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" fill="#9dc1ca"/><circle cx="60" cy="60" r="44" fill="#3c4557"/><path d="M60 3L73 43H116L81 68L95 110L60 84L25 110L39 68L4 43H47Z" fill="#749add"/><path d="M60 32L67 52H89L71 65L78 86L60 73L42 86L49 65L31 52H53Z" fill="#ced4dc"/></svg>
+ <svg viewBox="0 0 120 120" aria-hidden="true" stroke-linejoin="round">
+  <defs><linearGradient id="blueMetal" x2=".4" y2="1"><stop stop-color="#e4f6ff"/><stop offset=".55" stop-color="#86afca"/><stop offset="1" stop-color="#466480"/></linearGradient></defs>
+  <path fill="url(#blueMetal)" d="M60 4 108 23V60Q105 96 60 116 15 96 12 60V23Z"/>
+  <path fill="#183247" d="M60 12 101 28V60Q98 90 60 108 22 90 19 60V28Z"/>
+  <path fill="#345f7e" stroke="#719db6" d="M60 18 95 32V60Q93 87 60 101 27 87 25 60V32Z"/>
+  <path fill="#244461" stroke="none" d="M60 18 95 32V60Q93 87 60 101Z"/>
+  <path fill="url(#eagleSteel)" d="M31 34H41V42H50V32H57V42H64V32H71V42H79V34H89V52L84 58V79H68V66Q60 55 52 66V79H36V58L31 52Z"/>
+  <path fill="#38455a" d="M42 60H46V69H42Z M74 60H78V69H74Z"/>
+  <path fill="#fff3ce" stroke="none" d="M33 48H87L85 51H35Z"/>
+  <path fill="#dcb16c" d="M48 82L60 87 72 82 60 95Z"/>
+ </svg>
  <div><h3>Türk tarihi</h3><small>Orhun’dan Dumlupınar’a</small><div id="honors"></div></div>
  <div><button class="flat blue" id="campaignContinue">Devam</button><button class="flat" id="firstFront">Yeni Oyun</button></div>
  </div>
@@ -57,7 +67,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
   <use href="#eagleWing"/><use href="#eagleWing" transform="translate(120 0) scale(-1 1)"/>
   <path fill="url(#eagleSteel)" d="m60 59 14 36-8-3-6 10-6-10-8 3Z"/>
   <path fill="#913d36" stroke="#dbccb4" stroke-width="3" d="M46 47 60 42 74 47V62L60 77 46 62Z"/>
-  <path fill="#efdfc6" stroke="none" d="M64 50a9 9 0 1 0 0 15 8 8 0 1 1 0-15ZM65 53l1 3 4 1-4 1-1 4-1-4-3-1 3-1Z"/>
+  <path fill="#efdfc6" stroke="none" d="M50 51 60 56 70 51V56L60 62 50 56Z M53 61 60 65 67 61 60 71Z"/>
  </svg>
  <div><h3>Talim</h3><small>Yeni cephe · Yakında</small></div>
  <button class="flat" id="drill" disabled aria-label="Talim kilitli"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="9" width="16" height="13" rx="3" fill="currentColor"/><path d="M12 13v5" stroke="#332f2e" stroke-width="3"/></svg></button>
@@ -82,6 +92,24 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <div id="enemyFacts"></div>
  <form method="dialog"><button class="flat blue" autofocus>Devam</button></form>
 </dialog>
+<dialog id="market" aria-labelledby="marketTitle">
+ <form method="dialog"><h3 id="marketTitle">Market</h3><strong id="marketBalance"></strong><button aria-label="Kapat">×</button></form>
+ <div class="stock">
+  <div><canvas id="finishPreview" width="200" height="180" aria-hidden="true"></canvas><h4>Bronz kaplama</h4><small>Tüm kuleler · Bu sefer</small>
+   <button id="getBronze" class="flat blue"></button></div>
+  <div>
+   <svg viewBox="0 0 100 90" aria-hidden="true" stroke-linejoin="round">
+    <path fill="#334756" stroke="#172029" stroke-width="4" d="M50 4 85 17V44Q85 70 50 86 15 70 15 44V17Z"/>
+    <path fill="#355f71" stroke="#92acb7" stroke-width="3" d="M50 11 79 21V42Q79 65 50 79 21 65 21 42V21Z"/>
+    <rect x="28" y="26" width="44" height="33" rx="6" stroke="#071e29" stroke-width="4" fill="#acc6cd"/>
+    <path fill="#24394a" d="M45 33 60 42 45 52Z"/>
+    <path stroke="#321d1a" stroke-width="10" d="M25 65 75 19"/><path stroke="#da755d" stroke-width="6" d="M25 65 75 19"/>
+   </svg>
+   <h4>Reklamsız oyun</h4><small>Web sürümü zaten reklamsız</small>
+   <button class="flat" disabled><span>1 USD</span><span>Yakında</span></button>
+  </div>
+ </div>
+</dialog>
 <dialog id="information"><form method="dialog"><button aria-label="Kapat">×</button></form><h3></h3><p></p></dialog>
 <main id="home" class="steel" hidden><div id="atlasBlue" aria-hidden="true">
 <svg viewBox="0 0 1280 500" preserveAspectRatio="none">
@@ -99,7 +127,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <form method="dialog"><button aria-label="Kapat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></form>
  <div id="medals" role="img"></div>
 </dialog>
-<button class="plate dock" id="treasury"><svg viewBox="0 0 60 46"><path fill="#e7b455" d="M7 24V16H14V11H20V6H37V12H48V23Z M14 12H39M7 17H46M24 12V17M33 17V24"/><path fill="#707b5f" d="M3 22H55V44H3ZM4 33H54"/><circle cx="48" cy="12" r="10" fill="#bd272b"/><path stroke="white" stroke-width="4" d="M48 6V18M42 12H54"/></svg><span>Hazine</span></button>
+<button class="plate dock" id="treasury"><svg viewBox="0 0 60 46"><path fill="#e7b455" d="M7 24V16H14V11H20V6H37V12H48V23Z M14 12H39M7 17H46M24 12V17M33 17V24"/><path fill="#707b5f" d="M3 22H55V44H3ZM4 33H54"/><circle cx="48" cy="12" r="10" fill="#bd272b"/><path stroke="white" stroke-width="4" d="M48 6V18M42 12H54"/></svg><span>Market</span></button>
 <button class="plate" id="missionGo"></button>
 <div id="bench"><div id="benchTabs"><button class="flat" id="arms">Silahlar</button><button class="flat" id="general">Genel</button></div>
 <output id="weaponProgress" hidden></output><div id="branches"></div><div id="readout"></div></div>
@@ -145,6 +173,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <path d="M13 13a10 10 0 0 1 11-9M4 13l4 1m-4 4 4 1m-4 4 4 1" fill="none" stroke="#fff4a1" stroke-width="1.7" stroke-linecap="round"/>
 </svg><span id="goldAmount"></span></b><span id="wave"></span></div>
 <button id="speed">1×</button><button id="pause"></button><button id="settings" aria-label="Ayarlar">⚙</button><button id="gameFull" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
+<button id="overview" aria-label="Harita görünümü" aria-pressed="false"><canvas id="locator" width="160" height="100" aria-hidden="true"></canvas></button>
 <section><article><canvas id="surround" aria-hidden="true"></canvas><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
 <div id="iceVeil" hidden aria-hidden="true"><canvas id="iceArt"></canvas><div id="iceTimer"></div></div>
 <div id="veil" hidden><div id="battlePanel"><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></div></article>
@@ -170,4 +199,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=a7f6e87c6c"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=b8672e8ff2"></script><script src="steel.js?v=743cb0f9d5"></script><script src="game.js?v=d84d2f09d6"></script><script src="language.js?v=b3b89d75ba"></script></html>
+</div><script src="campaign.js?v=e609d199a4"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=f19f7af123"></script><script src="steel.js?v=1847d86f91"></script><script src="game.js?v=7670ad2ca1"></script><script src="language.js?v=1cae7aa799"></script></html>

@@ -2,12 +2,15 @@
 const languageUI=(()=>{
  const en={
   "Başla":"Start","Diğer Oyunlar":"More games","YÜKLENİYOR":"LOADING","Yükleniyor…":"Loading…",
-  "Sefer":"Campaign","Türk tarihi":"Turkish history","Orhun’dan Dumlupınar’a":"From Orhun to Dumlupınar",
+  "Harita görünümü":"Map overview","Sefer":"Campaign","Türk tarihi":"Turkish history","Orhun’dan Dumlupınar’a":"From Orhun to Dumlupınar",
   "Devam":"Continue","Yeni Oyun":"New game","Yeni oyun":"New game","Talim":"Training","Talim kilitli":"Training locked",
   "Yeni cephe · Yakında":"New front · Coming soon","Yeni oyun başlatılsın mı?":"Start a new game?",
   "Mevcut sefere dönemezsin. İlk bölümden başlayacaksın.":"You’ll start at mission one. You won’t be able to return to this campaign.",
   "Yeni kayıt açılamadı":"Could not start a new save","Vazgeç":"Cancel","Ayarlar":"Settings","Künye":"Credits",
   "Gizlilik":"Privacy","Geri dön":"Back","Yeni düşman":"New enemy","Hazine":"Treasury",
+  "Market":"Shop","Bronz kaplama":"Bronze finish","Tüm kuleler · Bu sefer":"All towers · This campaign",
+  "Reklamsız oyun":"Ad-free play","Web sürümü zaten reklamsız":"Web version is already ad-free","Yakında":"Coming soon",
+  "Çıkar":"Remove","Kuşan":"Equip",
   "Her zaferde Akçe kazanırsın. Aynı cepheyi tekrar oynayabilirsin.":"Earn Akçe for each victory. Replay missions to earn more.",
   "İlerleme ve ses ayarların bu tarayıcıda saklanır.":"Progress and audio settings are saved in this browser.",
   "Rehber":"Guide","Silahlar":"Weapons","Genel":"General","Yükseltmeler":"Upgrades","Düşmanlar":"Enemies",

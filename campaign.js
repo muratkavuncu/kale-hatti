@@ -124,6 +124,16 @@ function roadDistance(x,y,points){
 // One authored sequence per front. Each token is a wave, each letter a formation.
 // Introduce at most one new unit per front. Letters are stable IDs in unitsDB order.
 const formations='putcimofsybrvkn';
+// Reinforcements enter before the final escort. Keep the original order for saved battles.
+const reinforcements=[
+ 'p17 p18','p16 v13p4','u15 v12p7','r16 v11u8','i17 v14r6 u12i9',
+ 'u21 i16r6 r14u9','m9 i15m5 v12r9','k15 m8r8 k13i7','t11 r15m5 k13t7',
+ 'c19 i15u8 v15t6','f14 k13i8 t9f8','c20 f14r8 k13t7 c16m6',
+ 'n13 m12 f14t7 n12m6','i24 c16r8 t13 i17m6','o21 n12o6 t10f9 o16c8',
+ 'u22 o13f6 k14m6 i17o7','c22 n13t5 f16i9 c17t8','o23 u19n7 f14m8 p17t9',
+ 'f18 n14o7 t13m6 i19f10 o17c11','c23 n14o8 m14t7 f17c10 o19t10'
+];
+const shortRun=run=>!!(run?.wave&&run.waveEdition!==2);
 const fronts=[
  [7, 'p8 p10 p12 p14 p16 p19', [0,1,2,3,4,7,10]],
  [8, 'p10 p11 v9 p13 v13 p12v5 v11p7', [0,1,2,3,5,7,9,10]],
@@ -145,10 +155,12 @@ const fronts=[
  [12,'p12 i14 u16 i18 o17 n11 u15f7 o20 r15t7 c14f8 o14m8 m10f9 p16t8b'],
  [13,'i12 m7 u16 f12 r12t5 o13f7 n11 u14o8 f16 p15t8 o14t8 f12m8 m10t9 i16c12b'],
  [14,'p12 u15 i17 n9 u14t5 o14f7 c19 m12 r16t7 o14m9 f13t8 u17o11 c15t9 m11t9 c14t8syb']
-].map(([slots,script,indices])=>({
- slots,indices,waves:script.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
-  ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat())
-}));
+].map(([slots,script,indices],i)=>{
+ const parse=line=>line.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
+  ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat());
+ const original=parse(script),waves=[...original.slice(0,-1),...parse(reinforcements[i]),original.at(-1)];
+ return {slots,indices,waves,original}
+});
 // Stable save IDs, ordered by rank within each branch of the field guide.
 const unitClasses=[
  ['Piyade','group',[0,4,3],'#a2dc95'],
@@ -414,6 +426,14 @@ function validPicks(k,row,limit,battle=false){
 const armoryKey='kh-armory-v1',prices=[60,100,150];
 const rewardFor=(id,stars)=>45+id*2+5*stars;
 const rankCosts=[0,60,100];
+// Finish ownership belongs to the same campaign and is saved atomically with Akçe.
+const bronzePrice=25;
+let bronze='locked';
+function switchBronze(){
+ const cost=bronze==='locked'?bronzePrice:0;
+ const finish=bronze==='on'?'off':'on';
+ return commitArmory(akce-cost,weaponPicks,invested,racks,finish)
+}
 let akce=0,invested=[0,0,0,0];
 const newRack=()=>({rank:1,floor:1,slots:[],free:0});
 let racks=weaponTrees.map(newRack);
@@ -461,10 +481,10 @@ function nextPart(k,key){
  for(let rank=1;rank<=racks[k].rank;rank++)if(nextRankPart(k,rank)===key)return rank;
  return 0
 }
-function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks){
+function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks,finish=bronze){
  if(!Number.isSafeInteger(balance)||balance<0)return false;
- try{campaignStore.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear}))}catch{return false}
- akce=balance;weaponPicks=picks;invested=spent;racks=gear;return true
+ try{campaignStore.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear,finish}))}catch{return false}
+ bronze=finish;akce=balance;weaponPicks=picks;invested=spent;racks=gear;return true
 }
 function buyWeaponStep(k,rank,key=null){
  const rack=racks[k];
@@ -526,6 +546,7 @@ function loadWeaponPicks(){
  try{data=JSON.parse(campaignStore.getItem(armoryKey))}catch{}
  if(!data||!Number.isSafeInteger(data.balance)||data.balance<0||!Array.isArray(data.picks))data=null;
  akce=data?.balance||0;
+ bronze=['on','off'].includes(data?.finish)?data.finish:'locked';
  if(!data)try{saved=JSON.parse(campaignStore.getItem(weaponKey)??campaignStore.getItem('kh-weapon-trees-v1'))}catch{}
  const cap=data?12:legacyCapacity(starsTotal());
  const rows=weaponTrees.map((_,k)=>validPicks(k,data?data.picks[k]:Array.isArray(saved)&&saved[k],cap));
@@ -672,7 +693,7 @@ function syncStageOptions(){
  return limit
 }
 function goHome(){
- if(!home){save();paused=true;quietVoices('all');effect('page')}
+ if(!home){save();paused=true;quietVoices('all');effect('back')}
  home=true;page=0;
  let lastId=0;
  try{lastId=Number(campaignStore.getItem('kh-last'))}catch{}
@@ -702,7 +723,7 @@ function updateBrief(){
  const locked=needsTraining(picked);
  $('launch').textContent=locked?'Yükselt':resume?'Devam':'Savun';
  $('launch').setAttribute('aria-label',locked?trainingLabel(picked)+' Akçe · Yükselt':$('launch').textContent);
- const count=usesClassic(run)?10:fronts[picked].waves.length;
+ const count=usesClassic(run)?10:(shortRun(run)?fronts[picked].original:fronts[picked].waves).length;
  const bounty=rewardFor(picked,3),money=resume?run.coins:225+20*levels[0];
  const waves=resume?run.wave+'/'+count:count;
  $('details').innerHTML=chip('wave',waves)+(resume?chip('heart',run.hp):chip('akce','+'+bounty))+chip('coin',money);
@@ -809,7 +830,7 @@ function setupMenu(){
  $('homeBtn').onclick=goHome;
  $('launch').onclick=()=>{if(needsTraining(picked)&&page===1){page=0;renderMenu();return}enter(picked)};
  $('menuSound').onclick=toggleAudio;
- for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{page=i;effect('page');renderMenu();cascade($('grid'))};
+ for(let i=0;i<3;i++)$('tab'+i).onclick=()=>{page=i;effect(i?'page':'back');renderMenu();cascade($('grid'))};
  goHome()
 }
 

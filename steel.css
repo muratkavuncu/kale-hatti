@@ -848,3 +848,75 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 #iceTimer:after{background:#9ed7e7;transform-origin:left;transform:scaleX(var(--remaining))}
 @container(max-aspect-ratio:3/2){#playArea #game #iceTimer{left:calc((100cqw - 3 * var(--pitch)) / 2)}}
 #playArea #game:has(#iceVeil:not([hidden])) #spell{background:linear-gradient(#42697d,#21405a);color:#d7f3fb;filter:none;box-shadow:var(--bevel),0 0 9px #79c9dd96}
+
+/* The interactive field fills the viewport. The small command map restores the overview. */
+#playArea #game:not([data-overview]) #field{width:max(112cqw,168cqh);max-width:none;touch-action:none;cursor:grab}
+#playArea #game:not([data-overview]) #field:active{cursor:grabbing}
+#playArea #game #overview{
+ position:absolute;z-index:2;top:var(--safeY);left:50%;translate:-50% 0;
+ width:clamp(70px,17cqh,108px);height:auto;min-height:44px;padding:3px;
+ border-radius:7px;border:1px solid #162129;box-shadow:inset 0 0 0 1px #95a099,0 2px 4px #09192475;
+ background:#2e3c42
+}
+#playArea #game #locator{box-shadow:none;border:0;border-radius:3px;width:100%;pointer-events:none}
+#playArea #game #overview[aria-pressed=true]{background:#6dadac}
+#playArea #game:has(#lesson:not([hidden])) #overview,#playArea #game[data-focus=yes] #overview{visibility:hidden}
+@container(max-aspect-ratio:3/2){#playArea #game #overview{left:calc(var(--safeX) + 2 * var(--hud) + 12px);translate:0 0}}
+@container(max-width:480px) and (max-aspect-ratio:3/2){#playArea #game #overview{top:calc(var(--safeY) + var(--pitch) * 1.5);left:var(--safeX)}}
+#playArea #campaignScreen .banner{
+ --glow:#83caff;--ink:#23394f;position:relative;isolation:isolate;
+ background:linear-gradient(112deg,#122431ed,#335575d9 38%,#20364ddb 72%,#152432eb);
+ box-shadow:inset 0 0 0 2px #b4e3fb38,inset 0 0 3cqh #040e18ad,0 2px #aca29959;overflow:hidden
+}
+#playArea #campaignScreen .drill{
+ --glow:#e2a281;--ink:#422e2d;background:linear-gradient(112deg,#271e20ef,#6a3c3ada 38%,#492c30db 72%,#261f21ec)
+}
+#campaignScreen .banner:before,#campaignScreen .banner:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1
+}
+#campaignScreen .banner:before{
+ opacity:.21;background:repeating-linear-gradient(90deg,var(--glow) 0 1px,transparent 1px 5cqh),repeating-linear-gradient(var(--glow) 0 1px,transparent 1px 5cqh);
+ mask-image:linear-gradient(90deg,#000,transparent 37%,transparent 63%,#000)
+}
+#campaignScreen .banner:after{
+ background:repeating-radial-gradient(circle at 5% 105%,transparent 0 5cqh,var(--glow) 5.1cqh 5.31cqh,transparent 5.41cqh 8cqh);
+ opacity:.22;mask-image:linear-gradient(90deg,#000,transparent 30%)
+}
+#campaignScreen .banner>svg{filter:drop-shadow(0 4px 2px #0b12188c)}
+#campaignScreen .banner small{color:#f3eade}
+#campaignScreen #honors{border-radius:8px;margin:1.2cqh auto 0;background:#0b171f66;box-shadow:0 1px #afdbf538,inset 0 2px 3px #0006;padding:.7cqh 1.8cqw;width:max-content}
+#campaignScreen .banner button{box-shadow:0 2px #12151b,inset 0 1px #f7fbff63,inset 0 -4px #10131940}
+#campaignScreen .banner #campaignContinue{background:linear-gradient(#407e9e,#215473)}
+#campaignScreen .banner #firstFront{background:linear-gradient(#736862,#504745)}
+@container(min-aspect-ratio:1.501){
+ #playArea #game[data-overview] #overview{translate:0 -50%;left:var(--safeX);top:63%;width:var(--dock);height:var(--hud);display:grid;place-items:center}
+}
+@container(max-height:280px) and (min-aspect-ratio:1.501){
+ #playArea #game[data-overview] #overview{top:auto;bottom:calc(var(--safeY) + 52px);translate:0 0}
+}
+
+#playArea #market{
+ width:min(88cqw,145cqh,660px);padding:clamp(9px,2.6cqh,22px);
+ background:var(--steel);color:#f9f3dd
+}
+#market form{display:flex;align-items:center;gap:14px;margin:0 0 2cqh}
+#playArea #market h3{font-size:clamp(17px,5.3cqh,32px);margin:0}
+#marketBalance{margin-left:auto;display:flex;font-size:clamp(14px,3.5cqh,21px)}
+#playArea #market form button{font:700 28px/1 Arial;width:44px;height:44px;padding:0;background:#803935;border:2px solid #231718}
+#market .stock{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}
+#market .stock>div{
+ display:grid;justify-items:center;align-content:center;gap:1.3cqh;padding:2cqh 5px;
+ border:2px solid #14191c;border-radius:12px;background:linear-gradient(140deg,#394a53,#1d272e);
+ box-shadow:inset 0 1px #859394,inset 0 -4px #0002
+}
+#market .stock>div:last-child{background:linear-gradient(145deg,#494749,#292729)}
+#market .stock :is(canvas,svg:not(.ico)){width:auto;height:min(27cqh,148px);max-height:none;box-shadow:none;border:0;cursor:default}
+#market .stock h4{margin:0;font-size:clamp(14px,3.6cqh,22px)}
+#market .stock small{color:#d3d5d3;font-size:clamp(13px,2.4cqh,15px);text-align:center;line-height:1.1;min-height:2.2em}
+#playArea #market .stock button{width:94%;min-height:44px;display:flex;gap:.5em;padding:0;justify-content:center;align-items:center;font-size:clamp(13px,3.1cqh,20px)}
+#playArea #market .stock button:disabled{background:#363635;box-shadow:inset 0 1px 4px #171616;color:#ceccbf}
+#playArea #market .stock button span+span{color:#b9b6af;font-size:13px}
+@container(max-height:315px){
+ #market .stock :is(canvas,svg:not(.ico)){height:19cqh}
+ #market .stock>div{gap:2px;padding:4px}
+}

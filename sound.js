@@ -124,7 +124,17 @@ const ranks={
  hit2:[-.053,'drum',.83,.056],hit3:[.027,'burst',1.23,.038]
 };
 function effect(key,x=480,rank=1,burst=72){
- if(muted||!audio||!volume||!cues[key]||typeof clips==='undefined')return;
+ if(muted||!audio||!volume||typeof clips==='undefined')return;
+ if(key==='back'){
+  initMix();
+  const now=audio.currentTime;
+  if(now-(lastCue.back??-1)<.14)return;
+  lastCue.back=now;
+  playVoice('switch','ui',.19,1.06,480,now);
+  playVoice('tap','ui',.28,.72,480,now+.062);
+  return
+ }
+ if(!cues[key])return;
  initMix();
  const now=audio.currentTime,[gain,spacing,count,group='ui']=cues[key];
  if(now-(lastCue[key]??-10)<spacing)return;
