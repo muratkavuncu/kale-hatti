@@ -2,7 +2,7 @@
 const languageUI=(()=>{
  const en={
   "Başla":"Start","Diğer Oyunlar":"More games","YÜKLENİYOR":"LOADING","Yükleniyor…":"Loading…",
-  "Harita görünümü":"Map overview","Sefer":"Campaign","Türk tarihi":"Turkish history","Orhun’dan Dumlupınar’a":"From Orhun to Dumlupınar",
+  "Savaş kontrollerini gizle":"Hide battle controls","Harita görünümü":"Map overview","Sefer":"Campaign","Türk tarihi":"Turkish history","Orhun’dan Dumlupınar’a":"From Orhun to Dumlupınar",
   "Devam":"Continue","Yeni Oyun":"New game","Yeni oyun":"New game","Talim":"Training","Talim kilitli":"Training locked",
   "Yeni cephe · Yakında":"New front · Coming soon","Yeni oyun başlatılsın mı?":"Start a new game?",
   "Mevcut sefere dönemezsin. İlk bölümden başlayacaksın.":"You’ll start at mission one. You won’t be able to return to this campaign.",

@@ -724,7 +724,7 @@ function enter(i){
 function routeMark(i){
  const road=battleRoad(i,readRun(i)),b=forks[i],line='M'+road.map(p=>p.join(' ')).join(' L')+(b?' M'+b.u+' '+b.v+' L'+b.x+' '+b.y:'');
  const [x,y]=road.at(-1);
- return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 1080 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
+ return '<svg aria-hidden="true" class="routeMark" viewBox="-60 -30 '+(boardWidth(road)+120)+' 680"><path pathLength="1" d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="65"/></svg>'
 }
 function syncWallet(left){
  $('wallet').innerHTML=left+' ★　'+chip('akce',akce);
@@ -822,8 +822,10 @@ function preview(i){
  const canvas=$('preview'),p=canvas.getContext('2d');
  const prior={map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells};
  const run=readRun(i);
- prepare(i,usesClassic(run),run);terrain();p.drawImage(back,0,0,canvas.width,canvas.height);
- p.save();p.scale(canvas.width/960,canvas.height/600);
+ prepare(i,usesClassic(run),run);terrain();
+ canvas.style.aspectRatio=boardWidth()+' / 600';
+ p.drawImage(back,0,0,canvas.width,canvas.height);
+ p.save();p.scale(canvas.width/boardWidth(),canvas.height/600);
  const r=adaptRoad(run);c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
  paintRunLighting(r);
  entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);

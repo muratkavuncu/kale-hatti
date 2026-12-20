@@ -362,7 +362,7 @@ function positionWheel(){
  game.dataset.focus=selected?'yes':'no';
  if(!selected)return;
  const f=gameBox(field),a=gameBox(game),d=Math.max(44,Math.min(90,a.height*.145)),radius=d*1.32;
- let x=f.left-a.left+selected.x*f.width/960,y=f.top-a.top+selected.y*f.height/600;
+ let x=f.left-a.left+selected.x*f.width/boardWidth(),y=f.top-a.top+selected.y*f.height/600;
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  const margin=radius+d*.55;
  const left=Math.max(0,f.left-a.left),top=Math.max(0,f.top-a.top);

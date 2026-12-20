@@ -29,12 +29,20 @@ maps.forEach((m,id)=>{
 });
 // Orhun pilot. Fold the approach across the west bank before crossing the bridge.
 const originalOrhun=maps[0][1];
-const orhunPilot=()=>activeRoad===maps[0][1];
-maps[0][1]=[[-30,90],[330,90],[330,270],[90,270],[90,450],[570,450],[570,90],[810,90],[810,450],[930,450]];
+const foldedOrhun=[[-30,90],[330,90],[330,270],[90,270],[90,450],[570,450],[570,90],[810,90],[810,450],[930,450]];
+// The valley uses the same 60-unit cells, but extends across thirty columns.
+maps[0][1]=[[-30,330],[150,330],[150,90],[450,90],[450,450],[810,450],[810,150],[1230,150],[1230,330],[1050,330],[1050,510],[1470,510],[1470,150],[1590,150],[1590,390],[1770,390]];
 let activeRoad;
+const wideValley=(road=activeRoad)=>road===maps[0][1];
+const orhunPilot=()=>activeRoad===foldedOrhun||wideValley();
+const boardWidth=(road=activeRoad)=>wideValley(road)?1800:960;
+const routeKey=road=>road===originalOrhun?':original':road===foldedOrhun?':folded':'';
+
 function battleRoad(id,run){
  // An old fight keeps its exact lane, buildings, resource indices and projectiles.
- if(id===0&&run&&run.roadEdition!==2&&(run.wave||run.pads?.some?.(p=>p?.type>=0)))return originalOrhun;
+ if(id===0&&run&&run.roadEdition!==3&&(run.wave||run.pads?.some?.(p=>p?.type>=0))){
+  return run.roadEdition===2?foldedOrhun:originalOrhun
+ }
  return maps[id][1]
 }
 const icons=[[19,10],[19,8],[20,10],[21,8]];
@@ -129,7 +137,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:map===0&&activeRoad!==originalOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideValley()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -334,12 +342,16 @@ let classicRun=false,waveTime=0,nextWaveIn=0;
 let shortCampaign=false;
 const waveList=()=>shortCampaign?fronts[map].original:fronts[map].waves;
 const waveCount=()=>classicRun?10:waveList().length;
-// Place objects on a 16 by 10 board, keeping the original slot order for saves.
+// Keep the original slot order for saved campaigns.
 
 // Field dimensions are in map units. Keep the heaviest base inside one cell.
 const fieldBase=[25,26.5,28],fieldGun=[.93,.97,1.01];
 const buildRadius=cellSize/2-1.5;
-const cellCenters=Array.from({length:16*10},(_,i)=>({x:(i%16+.5)*cellSize,y:(Math.floor(i/16)+.5)*cellSize}));
+const gridCells=cols=>Array.from({length:cols*10},(_,i)=>({x:(i%cols+.5)*cellSize,y:(Math.floor(i/cols)+.5)*cellSize}));
+const cellCenters=gridCells(16),valleyCells=gridCells(30);
+const fieldCells=(road=activeRoad)=>wideValley(road)?valleyCells:cellCenters;
+const valleySites=[[210,270],[330,150],[390,390],[870,210],[1170,270],[1530,330],[1110,390],
+ [270,390],[750,390],[930,330],[1410,210],[1350,450]];
 const boards=new Map();
 let buildCells=[];
 function vacant(p){
@@ -395,16 +407,19 @@ function strongpoint(p){
  c.restore()
 }
 function boardPads(id,classic,road=maps[id][1]){
- const key=id+':'+classic+(road===originalOrhun?':original':'');
+ const key=id+':'+classic+routeKey(road);
  if(!boards.has(key)){
-  const candidates=cellCenters.filter(({x,y})=>x>=30&&x<=930&&y>=30&&y<=570&&dist({x,y},{x:road.at(-1)[0],y:road.at(-1)[1]})>=88&&
+  const candidates=fieldCells(road).filter(({x,y})=>dist({x,y},{x:road.at(-1)[0],y:road.at(-1)[1]})>=88&&
    roadDistance(x,y,road)>=cellSize&&(!forks[id]||roadDistance(x,y,forks[id].line)>=cellSize));
   const result=[];
   for(const [x,y] of padLayout(id,classic)){
    // Two platforms flank the river bridge at equal distances on Taş Köprü.
    let anchor={x:fromRight.has(id+1)?960-x:x,y};
    if(id===8&&result.length===8)anchor={x:630,y:210};
-   if(road===maps[0][1]&&result.length===2)anchor={x:270,y:210};
+   if(road===foldedOrhun&&result.length===2)anchor={x:270,y:210};
+   if(wideValley(road)){
+    const [x,y]=valleySites[result.length];anchor={x,y}
+   }
    const best=candidates.filter(q=>result.every(p=>dist(p,q)>=80)).sort((a,b)=>dist(a,anchor)-dist(b,anchor))[0];
    if(!best)throw Error('Kule alanı eksik '+id);
    result.push(best)
@@ -696,7 +711,7 @@ function gameBox(el){
 function gamePoint(e){
  return portraitView?.matches?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}
 }
-// All simulation coordinates stay on the 960 x 600 grid. Only the viewport moves.
+// Camera offsets are CSS pixels. Keep the visible part of the valley on resize.
 const camera={x:0,y:0,dx:0,dy:0,wide:false,drag:null,block:false};
 function moveField(x,y){
  const limit=(n,max)=>Math.min(max,Math.max(-max,n));
@@ -706,48 +721,71 @@ function moveField(x,y){
  paintLocator()
 }
 function syncCamera(view,area){
+ const fraction=camera.dx&&camera.w?camera.x/camera.dx:1;
  camera.dx=Math.max(0,(area.width-view.width)/2);
  camera.dy=Math.max(0,(area.height-view.height)/2);
  camera.w=area.width;camera.h=area.height;
  camera.drag=null;
- moveField(camera.x,camera.y)
+ moveField(wideValley()?fraction*camera.dx:camera.x,camera.y)
 }
 function paintLocator(){
- if(map===0||!camera.w||home||!back)return;
+ if(camera.wide&&map===0||!camera.w||home||!back)return;
  const m=$('locator'),g=m.getContext('2d');
  if(camera.ground!==back){
-  camera.ground=back;
+  camera.ground=back;m.width=boardWidth()/6;
   const tile=document.createElement('canvas');tile.width=m.width;tile.height=m.height;
   tile.getContext('2d').drawImage(back,0,0,tile.width,tile.height);
   camera.tile=tile
  }
  g.drawImage(camera.tile,0,0);
- g.fillStyle='#06131978';g.fillRect(0,0,160,100);
+ g.fillStyle='#06131978';g.fillRect(0,0,m.width,100);
  for(const p of pads)if(p.type>=0){g.fillStyle='#9dffdc';g.fillRect(p.x/6-3,p.y/6-3,6,6)}
  for(const e of enemies){g.fillStyle='#ff7958';g.fillRect(e.x/6-3,e.y/6-3,6,6)}
  const door=path.at(-1);
  g.fillStyle='#a9d9ff';g.fillRect(door.x/6-5,door.y/6-5,10,10);
  const {dx,dy,x,y,w,h}=camera;
  g.strokeStyle='#fff9de';g.lineWidth=4;
- g.strokeRect((dx-x)*160/w+2,(dy-y)*100/h+2,156-320*dx/w,96-200*dy/h)
+ g.strokeRect((dx-x)*m.width/w+2,(dy-y)*100/h+2,m.width*(1-2*dx/w)-4,96-200*dy/h)
 }
 function resetCamera(){
- camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=false;camera.wide=map===0;
+ camera.w=0;camera.x=camera.y=0;camera.drag=null;camera.block=false;camera.wide=map===0&&!wideValley();
  if(!atlas||typeof window==='undefined')return;
  $('game').toggleAttribute('data-overview',camera.wide);
- $('overview').hidden=map===0;$('overview').setAttribute('aria-pressed',String(camera.wide));
- field.style.left=field.style.top='';framedTerrain=null
+ $('game').toggleAttribute('data-valley',wideValley());
+ $('game').removeAttribute('data-clear');
+ $('hideHud').hidden=!wideValley();$('hideHud').setAttribute('aria-pressed','false');
+ $('overview').hidden=camera.wide;$('overview').setAttribute('aria-pressed',String(camera.wide));
+ field.style.left=field.style.top='';framedTerrain=null;sizeField()
 }
 function setupCamera(){
  const toggle=$('overview');
- toggle.onclick=()=>{
-  if(over||map===0)return;
+ $('hideHud').onclick=()=>{
+  if(!wideValley()||over)return;
+  const clear=$('game').toggleAttribute('data-clear');
+  $('hideHud').setAttribute('aria-pressed',String(clear));
+  effect('switch')
+ };
+ toggle.onclick=e=>{
+  if(over)return;
+  if(wideValley()){
+   const r=gameBox($('locator'));
+   const next=e.detail?(.5-(gamePoint(e).x-r.left)/r.width)*camera.w:camera.x>0?-camera.dx:camera.dx;
+   moveField(next,0);return
+  }
+  if(map===0)return;
   if(selected)closeTowerPanel();
   camera.wide=!camera.wide;
   $('game').toggleAttribute('data-overview',camera.wide);
   toggle.setAttribute('aria-pressed',String(camera.wide));
   camera.x=camera.y=0;fitTerrain();invalidate();effect('switch')
  };
+ field.addEventListener('wheel',e=>{
+  if(!wideValley()||over)return;
+  const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  e.preventDefault();
+  if(selected)closeTowerPanel();
+  moveField(camera.x-delta*(e.deltaMode===1?18:1),0)
+ },{passive:false});
  field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||over)return;
   camera.block=false;
@@ -764,7 +802,7 @@ function setupCamera(){
    camera.block=true;
    if(selected)closeTowerPanel()
   }
-  moveField(drag.x+dx,drag.y+dy)
+  moveField(drag.x+dx,wideValley()?0:drag.y+dy)
  });
  field.addEventListener('lostpointercapture',e=>{
   if(camera.drag?.id===e.pointerId)camera.drag=null
@@ -777,7 +815,7 @@ field.onclick=e=>{
  if(over)return;
  if(paused)$('veil').classList?.add('compact');
  const r=gameBox(field),point=gamePoint(e);
- const q={x:(point.x-r.left)*960/r.width,y:(point.y-r.top)*600/r.height};
+ const q={x:(point.x-r.left)*600/r.height,y:(point.y-r.top)*600/r.height};
  // A direct cell hit takes precedence over neighbouring touch targets.
  const x=gridCenter(q.x),y=gridCenter(q.y);
  const matches=p=>p.x===x&&p.y===y;
@@ -1593,24 +1631,24 @@ const pilotBanks=[485,480,466,451,474,459,432,421,445,453,418,410,452,508,528,54
 function streamX(y){
  const t=(y+90)/60,i=Math.floor(t),u=t-i;
  const [a,b,d,e]=(orhunPilot()?pilotBanks:streamBanks).slice(i,i+4);
- return b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
+ return (wideValley()?210:0)+b+.5*u*((d-a)+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))
 }
 function orhunGround(curve,n){
- const rolls=[];
+ const rolls=[],width=boardWidth(),cols=Math.ceil(width/94)+1;
  for(let i=0;i<9;i++){
   const row=[];
-  for(let j=0;j<13;j++)row.push([j*94-70+n(j+24,i)*62,i*100-88+n(i+2,j+14)*62]);
+  for(let j=0;j<=cols;j++)row.push([j*94-70+n(j+24,i)*62,i*100-88+n(i+2,j+14)*62]);
   rolls.push(row)
  }
- rect(0,0,960,600,'#709657');
- for(let y=0;y<8;y++)for(let x=0;x<12;x++){
+ rect(0,0,width,600,'#709657');
+ for(let y=0;y<8;y++)for(let x=0;x<cols;x++){
   const [a,b]=rolls[y].slice(x,x+2),[d,e]=rolls[y+1].slice(x,x+2);
   poly(n(x,y)>.45?'#d7cb5313':'#15594a14',...a,...b,...d);
   poly(n(x+7,y+21)>.45?'#b5d35515':'#29654715',...b,...d,...e)
  }
  // Low pasture tufts, small flowers and exposed patches of dry grass.
- for(let i=0;i<410;i++){
-  const x=n(i%100,31+Math.floor(i/100))*960,y=n(i%100,51+Math.floor(i/100))*600;
+ for(let i=0;i<410*width/960;i++){
+  const x=n(i%100,31+Math.floor(i/100))*width,y=n(i%100,51+Math.floor(i/100))*600;
   const w=2+n(i%100,73)*3;
   if(i%7===0){
    oval(x,y,w*4,w*1.7,'#c4c86b28');oval(x+8,y+5,w*2,w,'#c4c86b26')
@@ -1619,6 +1657,17 @@ function orhunGround(curve,n){
    if(i%6===0){
     oval(x-2,y-1,1.8,1.7,'#efd57eac');oval(x+3,y+2,1.4,1.5,'#fcf1bcad')
    }
+  }
+ }
+ if(wideValley()){
+  // Short pasture furrows on the east bank, clear of the bridge.
+  for(const [x,y,a] of [[964,68,-.18],[1324,290,.22],[836,536,.07],[375,529,-.12],[269,402,.24],[1429,70,-.12]]){
+   c.save();c.translate(x,y);c.rotate(a);
+   for(let i=0;i<9;i++){
+    const d=44+n(i,x)*22;
+    line(-d,i*7-28,d,i*7-28,'#d6d06840',4)
+   }
+   c.restore()
   }
  }
  const stream=[];
@@ -1706,6 +1755,7 @@ function orhunFir(x,y,r,spin,palette=null){
  c.restore()
 }
 function orhunMarker(x,y){
+ if(wideValley())return x===330&&y===330||x===1410&&y===390;
  return orhunPilot()?x===270&&y===150||x===870&&y===330:x===210&&y===210||x===810&&y===330
 }
 function orhunObject(o){
@@ -1725,7 +1775,9 @@ function orhunObject(o){
   }
   line(0,-6,0,2,'#cdd4b4',2.6);c.restore();return
  }
- if((x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90||orhunPilot()&&x===210&&y===390){
+ const rockSite=wideValley()?Math.sin(x*.46+y*.17)>.54:
+  (x===150||x===570||x===870)&&y!==330||nearStream||x===330&&y===90||orhunPilot()&&x===210&&y===390;
+ if(rockSite){
   const seed=()=>v;
   rock(x-3,y,23,seed,'pine');rock(x+15,y+10,9,seed,'pine');rock(x-10,y+17,6,seed,'pine');return 'rock'
  }
@@ -2481,15 +2533,18 @@ function habitats(rand,bank){
  const kind=scenes[map][4];
  const woods=['pine','moon','peaks','marsh','meadow','lake','ruins','trench','sky'].includes(kind);
  const objects=[];
- const free=cellCenters.filter(({x,y})=>roadDistance(x,y,activeRoad)>=60&&
+ const free=fieldCells().filter(({x,y})=>roadDistance(x,y,activeRoad)>=60&&
   (!forks[map]||roadDistance(x,y,forks[map].line)>=60)&&dist({x,y},path.at(-1))>=81&&!pads.some(q=>q.x===x&&q.y===y));
  const slots=free.filter(q=>(!orhunPilot()||Math.abs(q.x-streamX(q.y))>=57)&&bank(q.x,q.y)<=0&&!resources.some(r=>dist(r,q)<55));
  for(let i=slots.length-1;i>0;i--){
   const j=Math.floor(rand()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]
  }
+ if(wideValley()){
+  for(const q of slots)if(orhunMarker(q.x,q.y))objects.push({...q,r:20,tree:false})
+ }
  for(const {x,y} of slots){
-  if(objects.length>=Math.min(20,Math.ceil(free.length*.34)))break;
-  const edge=x===30||y===30||x===930||y===570;
+  if(objects.length>=Math.min(wideValley()?40:20,Math.ceil(free.length*.34)))break;
+  const edge=x===30||y===30||x===boardWidth()-30||y===570;
   if(edge&&rand()<.62)continue;
   const r=edge?14:17+rand()*4;
   if(objects.some(o=>dist(o,{x,y})<r+o.r+1))continue;
@@ -2601,7 +2656,7 @@ const sites={
 };
 function placeResources(bank){
  const candidates=[],kind=scenes[map][4];
- for(const {x,y} of cellCenters){
+ for(const {x,y} of fieldCells()){
   if(dist({x,y},path.at(-1))<81)continue;
   const q={x,y},d=Math.min(...pads.map(p=>dist(p,q)));
   if(d<80||d>(biomeIs('storm')?116:137)||roadDistance(x,y,activeRoad)<cellSize||
@@ -2615,7 +2670,7 @@ function placeResources(bank){
  const extras=['rock11','oak86','rock51','oak38'];
  const count=anchors.length+extras.length-([2,13,19].includes(map)?1:0);
  for(const token of anchors.concat(extras).slice(0,count)){
-  const terrainHint=token.slice(0,-2),anchor={x:48+96*token.at(-2),y:30+60*token.at(-1)};
+  const terrainHint=token.slice(0,-2),anchor={x:(boardWidth()/20)*(1+2*token.at(-2)),y:30+60*token.at(-1)};
   let best,lowest=Infinity;
   for(const q of candidates){
    const separation=Math.min(155,...resources.map(r=>dist(q,r)));
@@ -2847,7 +2902,7 @@ function garageDoor(open,warning){
 const terrainEdges=new WeakMap();
 let framedTerrain=null;
 function sampleTerrain(){
- if(!atlas||typeof window==='undefined')return;
+ if(!atlas||typeof window==='undefined'||wideValley())return;
  const source=document.createElement('canvas');
  source.width=960;source.height=600;
  const g=source.getContext('2d');
@@ -2865,7 +2920,7 @@ function sampleTerrain(){
 }
 function fitTerrain(){
  const ground=terrainEdges.get(back);
- if(!ground||home)return;
+ if(home||!atlas||(!ground&&!wideValley()))return;
  const canvas=$('surround'),box=gameBox(canvas),area=gameBox(field);
  if(!box.width||!area.width)return;
  framedTerrain=back;
@@ -2908,10 +2963,10 @@ function fitTerrain(){
  }
 }
 function terrain(){
- const cacheKey=map+':'+classicRun+(activeRoad===originalOrhun?':original':'');
+ const cacheKey=map+':'+classicRun+routeKey(activeRoad);
  if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;breakables=cached.nodes.map(r=>({...r}));resources=breakables.filter(r=>r.form==='chest');c=ctx;return}
  const scale=2;
- back=document.createElement('canvas');back.width=960*scale;back.height=600*scale;c=back.getContext('2d');
+ back=document.createElement('canvas');back.width=boardWidth()*scale;back.height=600*scale;c=back.getContext('2d');
  c.scale(scale,scale);
  let seed=345+map,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const curve=roadCurve(path),bank=landscape(rand,curve);placeResources(bank);
@@ -2930,7 +2985,8 @@ function terrain(){
  habitats(rand,bank);
  for(const p of pads)if(p.boost)strongpoint(p);
  garageDeck();
- let g=c.createRadialGradient(480,300,190,480,300,570);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,960,600,g);
+ const mid=boardWidth()/2;
+ let g=c.createRadialGradient(mid,300,mid*.4,mid,300,mid+90);g.addColorStop(0,'transparent');g.addColorStop(1,'#08142955');rect(0,0,boardWidth(),600,g);
  if(atlas){if(terrainCache.size>=4)terrainCache.delete(terrainCache.keys().next().value);terrainCache.set(cacheKey,{back,buildCells,nodes:breakables.map(r=>({...r}))})}
  c=ctx;c.lineCap='round'
 }
@@ -3305,7 +3361,7 @@ const shellTones=[
 const firing=new WeakMap();
 // Leave space for a fully extended barrel on the top row.
 function initialAim(p){
- return p.y<44?(p.x<480?1:-1)*Math.PI*.72:0
+ return p.y<44?(p.x<boardWidth()/2?1:-1)*Math.PI*.72:0
 }
 function moduleRank(mask){
  return mask>=4?3:mask>=2?2:mask?1:0
@@ -3851,7 +3907,7 @@ function drawUnitLayer(opening,paint){
 }
 function draw(){
  if(framedTerrain!==back)fitTerrain();
- c.drawImage(back,0,0,960,600);drawRemains();drawResources();
+ c.drawImage(back,0,0,boardWidth(),600);drawRemains();drawResources();
  if(nightStage(map)){
   nightMask??=makeNightMask(pads);
   c.drawImage(nightMask,0,0)
@@ -3977,7 +4033,7 @@ function cascade(node){
 function collectGold(site){
  if(reduced||!field.animate||home)return;
  const area=gameBox(field),bank=gameBox($('gold'));
- const x=area.left+area.width*site.x/960,y=area.top+area.height*site.y/600;
+ const x=area.left+area.width*site.x/boardWidth(),y=area.top+area.height*site.y/600;
  const dx=bank.left+bank.width/2-x,dy=bank.top+bank.height/2-y;
  for(let i=-1;i<=1;i++){
   const coin=document.createElement('i');
@@ -4110,19 +4166,25 @@ function dismissOnBackdrop(dialog){
   backdropPress=false
  });
 }
+// Size the backing store before the first frame, even before ResizeObserver runs.
+function sizeField(){
+ const w=gameBox(field).width;
+ if(!w)return false;
+ const unit=wideValley()?3:8,limit=wideValley()?3600:2400;
+ const width=Math.min(limit,unit*Math.round(w*(window.devicePixelRatio||1)/unit));
+ const height=width*600/boardWidth();
+ if(width===field.width&&height===field.height)return false;
+ field.width=width;field.height=height;
+ ctx.setTransform(width/boardWidth(),0,0,height/600,0,0);ctx.lineCap='round';
+ ctx.imageSmoothingQuality='high';
+ return true
+}
 function setupDisplay(){
  if(typeof window==='undefined')return;
  if(window.ResizeObserver){
   const fit=new ResizeObserver(()=>{
    fitTerrain();
-   const w=gameBox(field).width;
-   if(!w)return;
-   const width=Math.min(2400,8*Math.round(w*window.devicePixelRatio/8));
-   if(width===field.width){if(freeze&&!home)invalidate();return}
-   field.width=width;field.height=width*5/8;
-   ctx.setTransform(width/960,0,0,width/960,0,0);ctx.lineCap='round';
-   ctx.imageSmoothingQuality='high';
-   if(!home&&back)invalidate()
+   if(!home&&(sizeField()||freeze))invalidate()
   });
   fit.observe(field);fit.observe($('game'))
  }

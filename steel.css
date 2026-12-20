@@ -920,3 +920,33 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
  #market .stock :is(canvas,svg:not(.ico)){height:19cqh}
  #market .stock>div{gap:2px;padding:4px}
 }
+
+/* Orhun has a full-height, horizontally scrollable 30 × 10 game field. */
+#playArea #game[data-valley]:not([data-overview]) #field{
+ width:max(300cqh,106cqw);height:max(100cqh,calc(106cqw / 3));max-width:none;touch-action:none
+}
+#playArea #game[data-valley]{--navSize:clamp(114px,31cqh,196px)}
+#playArea #game[data-valley] #overview{
+ width:var(--navSize);height:auto;display:grid;align-items:center
+}
+#playArea #game[data-valley] #locator{aspect-ratio:3/1}
+#playArea #game[data-valley] header .stats{pointer-events:none}
+@container(max-aspect-ratio:3/2) and (max-width:550px){
+ #playArea #game[data-valley] #overview{left:var(--safeX);top:calc(1.5 * var(--pitch) + var(--safeY))}
+}
+
+#playArea #game[data-valley] #hideHud{
+ position:absolute;z-index:2;top:var(--safeY);left:calc(50% + var(--navSize) / 2 + 4px);
+ width:44px;height:max(44px,calc(var(--navSize) / 3 + 5px));padding:9px;display:grid;place-items:center;
+ color:#e7ebe1;background:#223037de;border:1px solid #131e24;border-radius:7px;box-shadow:inset 0 0 0 1px #95a099,0 2px 4px #09192475
+}
+#hideHud svg{width:24px;height:24px}
+#hideHud[aria-pressed=false] .slash{display:none}
+#playArea #game[data-valley][data-clear] :is(header button,header .stats,.waveTools button,#intel),
+#playArea #game[data-focus=yes] #hideHud{visibility:hidden}
+@container(max-aspect-ratio:3/2){
+ #playArea #game[data-valley] #hideHud{left:calc(var(--safeX) + 2 * var(--hud) + 16px + var(--navSize))}
+}
+@container(max-width:550px) and (max-aspect-ratio:3/2){
+ #playArea #game[data-valley] #hideHud{left:calc(var(--safeX) + var(--navSize) + 4px);top:calc(1.5 * var(--pitch) + var(--safeY))}
+}
