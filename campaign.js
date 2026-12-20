@@ -452,8 +452,13 @@ function partsFor(k,rank){
  }
  return list
 }
+// Fill the first gap in each rank. Legacy purchases beyond a gap stay equipped.
+function nextRankPart(k,rank){
+ if(rank>racks[k].rank)return null;
+ return researchKeys.find(key=>!partOwned(k,key,rank))??null
+}
 function nextPart(k,key){
- for(let rank=1;rank<=racks[k].rank;rank++)if(!partOwned(k,key,rank))return rank;
+ for(let rank=1;rank<=racks[k].rank;rank++)if(nextRankPart(k,rank)===key)return rank;
  return 0
 }
 function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks){
@@ -466,7 +471,7 @@ function buyWeaponStep(k,rank,key=null){
  if(!rack||!weaponOpen(k)||![1,2,3].includes(rank))return false;
  if(key===null){
   if(rank!==rack.rank+1)return false
- }else if(!researchKeys.includes(key)||rank>rack.rank||partOwned(k,key,rank))return false;
+ }else if(key!==nextRankPart(k,rank))return false;
  const cost=(key===null?rankCosts:prices)[rank-1];
  if(akce<cost)return false;
  const updated=key===null?{...rack,rank}:{...rack,slots:rack.slots.concat(rank)};
@@ -573,7 +578,7 @@ function statPanel(k){
  const current=preview(partsFor(k,3)),keys=researchKeys;
  const countFor=key=>researchCount(k,key);
  $('weaponTree').style.setProperty?.('--tone',towerLights[k]);
- // Each path ends at the centre of a row. No branch depends on another.
+ // Each path ends at the centre of its stat row.
  const paths=[],lit=[];
  keys.forEach((key,i)=>{
   const y=(i+.5)*100/keys.length;
@@ -601,7 +606,7 @@ function statPanel(k){
   if(max)row.className='complete';
   row.innerHTML='<strong>'+icon(key)+'<span>'+statLabels[key]+'</span></strong><span class="statTrack">'+slots+'</span><span class="statValue">'+statValue(current,key)+
     (max?'':' <em>→ '+after+'</em>')+'</span><b>'+(max?icon('check'):price?price+icon('akce'):'🔒')+'</b>';
-  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':', sonraki '+after+', '+price+' Akçe'));
+  row.setAttribute('aria-label',statLabels[key]+', '+count+'/3, '+statValue(current,key)+(max?', tam seviye':!price?', kilitli':', sonraki '+after+', '+price+' Akçe'));
   row.onclick=()=>{if(!row.disabled)apply(key)};
   box.append(row)
  }

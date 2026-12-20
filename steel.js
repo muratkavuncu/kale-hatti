@@ -77,16 +77,20 @@ function renderBranches(){
   b.onclick=()=>{family=i;trackIndex=rankIndex=0;effect('page');renderBranches()}
  });
  board.replaceChildren();
+ const next=[null,...[1,2,3].map(r=>nextRankPart(k,r))];
  const lines=['<svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true">'];
  for(let r=1;r<=3;r++){
   const y=r*100-50,x=r===2?60:74;
-  lines.push('<path class="'+(r<=rack.rank?'lit':'')+'" d="M'+x+' '+y+'H'+(x+360)+'"/>');
+  for(const [i,key] of keys.entries()){
+   const lit=!sealed&&r<=rack.rank&&(key===next[r]||partOwned(k,key,r));
+   lines.push('<path class="'+(lit?'lit':'')+'" d="M'+(x+i*120)+' '+y+'h120"/>')
+  }
   if(r<3)lines.push('<path class="'+(r<rack.rank?'lit':'')+'" d="M'+x+' '+y+'L'+(134-x)+' '+(y+100)+'"/>')
  }
  board.innerHTML=lines.join('')+'</svg>';
  for(let r=1;r<=3;r++)for(let i=-1;i<keys.length;i++){
   const gate=i===-1,key=keys[i],owns=!sealed&&(gate?r<=rack.rank:partOwned(k,key,r));
-  const locked=sealed||(gate?r>rack.rank+1:r>rack.rank),price=(gate?rankCosts:prices)[r-1];
+  const locked=sealed||(!owns&&(gate?r>rack.rank+1:key!==next[r])),price=(gate?rankCosts:prices)[r-1];
   const selected=r===rank&&trackIndex===i;
   const b=document.createElement('button');
   b.className='plate '+(gate?'rankGate':'node')+(owns?' done':locked?' shut':'')+(selected?' chosen':'');
@@ -103,7 +107,10 @@ function renderBranches(){
  }
  const gate=trackIndex<0,key=keys[trackIndex];
  const owned=gate?rank<=rack.rank:partOwned(k,key,rank);
- const blocked=gate?rank>rack.rank+1:rank>rack.rank;
+ const needsRank=gate?rank>rack.rank+1:rank>rack.rank;
+ const required=!gate&&!owned&&!needsRank&&key!==next[rank]?next[rank]:null;
+ const blocked=needsRank||!!required;
+ const prerequisite=required?statLabels[required]:'Rütbe '+rankName[rack.rank+1];
  const price=(gate?rankCosts:prices)[rank-1];
  const base=partsFor(k,rank),tower={type:k,level:rank};
  const before=stats(tower,base,true);
@@ -119,18 +126,24 @@ function renderBranches(){
    return title+statValue(before,id)+(owned?'':' <em>→ '+statValue(after,id)+'</em>')
   }).join('<br>')
  }
- const message=sealed?padlock+' '+weaponFront[k]+'. bölüm':owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' Rütbe '+rankName[rack.rank+1]:price+icon('akce');
+ const message=sealed?padlock+' '+weaponFront[k]+'. bölüm':owned?'✓ '+(gate?'Açık':'Takılı'):blocked?padlock+' '+prerequisite:price+icon('akce');
  const previewModules=towerKit(k,rank).modules.slice();
  if(!gate)previewModules[trackIndex]|=1<<(rank-1);
  $('readout').innerHTML='<h3>'+types[k][0]+' '+rankName[rank]+'</h3>'+emblem(k,false,rank,previewModules)+'<strong>'+label+'</strong><div class="partValue">'+value+'</div><button class="flat blue" id="research">'+message+'</button>';
  const buyButton=$('research');
  buyButton.disabled=sealed||owned||(!blocked&&akce<price);
- buyButton.setAttribute('aria-label',sealed?types[k][0]+' '+weaponFront[k]+'. bölümde açılır':owned?label+' açık':blocked?'Rütbe '+rankName[rack.rank+1]+' seç':label+' · '+price+' Akçe');
+ buyButton.setAttribute('aria-label',sealed?types[k][0]+' '+weaponFront[k]+'. bölümde açılır':owned?label+' açık':blocked?prerequisite+' seç':label+' · '+price+' Akçe');
  buyButton.onclick=()=>{
-  if(blocked){trackIndex=-1;rankIndex=rack.rank;renderBranches();effect('pin');return}
+  if(blocked){
+   trackIndex=required?keys.indexOf(required):-1;
+   rankIndex=required?rank-1:rack.rank;
+   renderBranches();effect('pin');return
+  }
   if(!buyWeaponStep(k,rank,gate?null:key)){buyButton.textContent='Kaydedilemedi';effect('deny');return}
   syncStageOptions();syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
   if(lockedMission&&!needsTraining(target))receipt((target+1)+'. görev açıldı')
+  const unlocked=board.querySelector('.node[data-rank="'+rank+'"]:not(.shut):not(.done)');
+  if(unlocked)glint(unlocked,towerLights[k]);
   glint($('wallet'));glint($('readout').querySelector('.gem'),towerLights[k])
  };
 }
