@@ -1522,7 +1522,7 @@ function tick(dt){
  e.slow-=dt;if(!freeze)e.d+=dt*e.v*boost*(e.slow>0&&e.k!==7?(e.slowFactor??frostSpeed):1);
  Object.assign(e,routePoint(e.d,e.lane));
  if(e.d>prev)leaveTrack(e,prev);
- if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);if(hp)effect('breach',e.x);if(!hp)return finish(false)}
+ if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);showBreach();if(hp)effect('breach',e.x);if(!hp)return finish(false)}
  }
  const earned=fireTowers(dt);
  let count=enemies.length;enemies=enemies.filter(e=>e.h>0);
@@ -4135,6 +4135,19 @@ function animateUI(node,frames,ms=300,delay=0){
  if(reduced||!node?.animate||node.getAnimations().length>5)return;
  node.animate(frames,{duration:ms,delay,easing:'ease-out'})
 }
+// Keep the warning anchored to the viewport even when the gate is offscreen.
+function showBreach(){
+ const shade=$('breachShade');
+ if(!shade?.animate)return;
+ const running=shade.getAnimations()[0];
+ if(running){
+  // Refresh a single pulse without flashing the screen between hits.
+  running.currentTime=Math.min(running.currentTime,110);
+  return
+ }
+ const peak=reduced?.38:1;
+ shade.animate([{opacity:0},{opacity:peak,offset:.12},{opacity:peak,offset:.23,easing:'ease-out'},{opacity:0}],620)
+}
 function glint(node,color='#ffda76'){
  animateUI(node,[{filter:'brightness(1.55)',textShadow:'0 0 10px '+color},{filter:'brightness(1)',textShadow:'none'}],380)
 }
@@ -4200,7 +4213,6 @@ function showStats(){
   if(prev.coins!==coins)glint($('gold'),coins>prev.coins?'#ffce4e':'#f39166');
   if(prev.hp>hp){
    glint($('life'),'#ff5040');
-   animateUI(field,[{boxShadow:'0 0 0 4px #ff5b46,0 0 24px #ff513f'},{boxShadow:'0 0 0 2px #425364'}],420)
   }
   if(prev.wave!==wave)glint($('wave'),'#68dfff');
   if(prev.cool>0&&cool<=0&&active)glint(ice,'#82edff');
