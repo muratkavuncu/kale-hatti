@@ -4199,7 +4199,15 @@ function boot(){
   for(let i=0;i<510;i++)tick(1/60);
   draw()
  }else{
-  setupMenu();if(typeof window!=='undefined'){setupTitle();if(typeof setupSteel==='function')setupSteel()}
+  setupMenu();
+  if(typeof window!=='undefined'){
+   setupTitle();
+   if(typeof setupSteel==='function')setupSteel();
+   if(orhunTrial){
+    $('titleScreen').hidden=true;
+    enter(0)
+   }
+  }
  }
  invalidate()
 }

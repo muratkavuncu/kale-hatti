@@ -1,8 +1,15 @@
 'use strict';
 // The first campaign keeps its original keys. New campaigns get isolated saves.
+// Direct Orhun playtests always start fresh, independently of the player's campaign.
+const orhunTrial=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('pilot')==='orhun';
+const trialSave=orhunTrial?new Map():null;
 let campaignPrefix='';
 try{campaignPrefix=localStorage.getItem('kh-active-campaign')||''}catch{}
-const campaignStore={
+const campaignStore=orhunTrial?{
+ getItem:key=>trialSave.get(key)??null,
+ setItem:(key,value)=>trialSave.set(key,String(value)),
+ removeItem:key=>trialSave.delete(key)
+}:{
  getItem:key=>localStorage.getItem(campaignPrefix+key),
  setItem:(key,value)=>localStorage.setItem(campaignPrefix+key,value),
  removeItem:key=>localStorage.removeItem(campaignPrefix+key)
@@ -693,6 +700,11 @@ function syncStageOptions(){
  return limit
 }
 function goHome(){
+ if(orhunTrial&&!home){
+  const url=new URL(location.href);
+  url.searchParams.delete('pilot');
+  location.replace(url.href);return
+ }
  if(!home){save();paused=true;quietVoices('all');effect('back')}
  home=true;page=0;
  let lastId=0;
