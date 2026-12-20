@@ -498,7 +498,7 @@ function hud(){
  invalidate();
  const upgrade=$('cards').children[0];
  if(selected&&upgrade?.className==='action upgrade')upgrade.disabled=coins<stats(selected).cost;
- $('goldAmount').textContent=coins;$('gold').setAttribute('aria-label',coins+' altın');
+ $('goldAmount').textContent=coins;$('gold').toggleAttribute?.('data-long',coins>=10000);$('gold').setAttribute('aria-label',coins+' altın');
  $('life').innerHTML=icon('heart')+hp;$('life').setAttribute('aria-label',hp+' can');$('wave').innerHTML=icon('wave')+wave+'/'+waveCount();$('wave').setAttribute('aria-label','Dalga '+wave+' / '+waveCount());
  $('speed').textContent=speed+'×';setIcon($('pause'),paused?'play':'pause',paused?'Devam et':'Duraklat');
  $('veil').hidden=!paused&&!over;
@@ -2542,6 +2542,69 @@ function garageDoor(open,warning){
  rect(27,1,5,6,'#152f47');
  c.restore()
 }
+// Keep a clean edge sample before the garage, platforms or props go down.
+// The full-screen layer only repaints when the board or viewport changes.
+const terrainEdges=new WeakMap();
+let framedTerrain=null;
+function sampleTerrain(){
+ if(!atlas||typeof window==='undefined')return;
+ const source=document.createElement('canvas');
+ source.width=960;source.height=600;
+ const g=source.getContext('2d');
+ g.drawImage(back,0,0,960,600);
+ // The road stops inside the garage. Sample adjacent soil behind its rear wall.
+ const end=path.at(-1);
+ if(end.x<=30||end.x>=930){
+  const x=end.x<480?0:924,y=end.y-40;
+  g.drawImage(source,x,y+(end.y>300?-82:82),36,80,x,y,36,80)
+ }else if(end.y<=30||end.y>=570){
+  const x=end.x-40,y=end.y<300?0:564;
+  g.drawImage(source,x+(end.x>480?-82:82),y,80,36,x,y,80,36)
+ }
+ terrainEdges.set(back,source)
+}
+function fitTerrain(){
+ const ground=terrainEdges.get(back);
+ if(!ground||home)return;
+ const canvas=$('surround'),box=gameBox(canvas),area=gameBox(field);
+ if(!box.width||!area.width)return;
+ framedTerrain=back;
+ const scale=Math.min(1,1920/box.width);
+ canvas.width=Math.round(box.width*scale);canvas.height=Math.round(box.height*scale);
+ const art=$('iceArt'),density=Math.min(window.devicePixelRatio||1,1440/box.width);
+ art.width=Math.round(box.width*density);art.height=Math.round(box.height*density);
+ const g=canvas.getContext('2d');
+ g.scale(canvas.width/box.width,canvas.height/box.height);
+ const w=area.width,h=area.height,x=area.left-box.left,y=area.top-box.top;
+ // Continue the terrain and road ends under the HUD. Never mirror game objects.
+ const axis=(offset,size,total,sourceSize)=>{
+  const span=n=>Math.max(1,Math.min(32,n*sourceSize/size));
+  const far=total-offset-size;
+  return [[offset,-offset,0,span(offset)],[offset,size,0,sourceSize],
+   [total,-far,sourceSize-span(far),span(far)]]
+ };
+ const xs=axis(x,w,box.width,960),ys=axis(y,h,box.height,600);
+ for(const [left,width,sx,sw] of xs)for(const [top,height,sy,sh] of ys){
+  if(!width||!height)continue;
+  g.save();g.translate(left,top);
+  g.scale(Math.sign(width),Math.sign(height));
+  g.drawImage(ground,sx,sy,sw,sh,-.5,-.5,Math.abs(width)+1,Math.abs(height)+1);
+  g.restore()
+ }
+ if(nightStage(map)){g.fillStyle='#030d346d';g.fillRect(0,0,box.width,box.height)}
+ const shade=g.createRadialGradient(480,300,190,480,300,570);
+ shade.addColorStop(0,'transparent');shade.addColorStop(1,'#08142955');
+ g.save();g.translate(x,y);g.scale(w/960,h/600);
+ g.fillStyle=shade;g.fillRect(-x*960/w,-y*600/h,box.width*960/w,box.height*600/h);g.restore();
+ for(const [ax,ay,bx,by] of [[x,0,0,0],[x+w,0,box.width,0],[0,y,0,0],[0,y+h,0,box.height]]){
+  const depth=Math.hypot(bx-ax,by-ay);
+  if(depth<1)continue;
+  g.globalAlpha=Math.min(1,depth/90);
+  const tint=g.createLinearGradient(ax,ay,bx,by);
+  tint.addColorStop(0,'transparent');tint.addColorStop(1,'#071a2780');
+  g.fillStyle=tint;g.fillRect(0,0,box.width,box.height)
+ }
+}
 function terrain(){
  const cacheKey=map+":"+classicRun;
  if(atlas&&terrainCache.has(cacheKey)){const cached=terrainCache.get(cacheKey);back=cached.back;buildCells=cached.buildCells;breakables=cached.nodes.map(r=>({...r}));resources=breakables.filter(r=>r.form==='chest');c=ctx;return}
@@ -2561,6 +2624,7 @@ function terrain(){
  }
  if(map===0)orhunBridge();
  if(map===4)mountainBridge();
+ sampleTerrain();
  habitats(rand,bank);
  for(const p of pads)if(p.boost)strongpoint(p);
  garageDeck();
@@ -2871,7 +2935,7 @@ function drawFrost(x,y,r,left,duration=frostDuration){
 function drawUnit(e){
  const {k,x,y}=e,q=routePoint(e.d+1,e.lane),r=unitRadii[k];
  oval(x+3,y+5,infantry(k)?16:r+2,r*.85,infantry(k)?'#1d271d54':'#25162968');
- if(freeze)ring(x,y,r+3,'#affaff',5);
+ if(freeze)iceFooting(x,y,r);
  if(e.shield>0)ring(x,y,r+4,'#2874e6',4);
  const rush=k===11?wheelRush(e)&&!freeze&&!(e.slow>0):
   !reduced&&scoutRush(e)&&!(e.slow>0)?Math.sin(Math.PI*(e.age%3)/.7):0;
@@ -3369,49 +3433,80 @@ function towerPreview(p){
  }).join('');
  box.setAttribute('aria-label',names.join('. '))
 }
-function glacialShade(){
- const age=3-freeze;
- c.save();
- c.globalAlpha=reduced?1:Math.min(1,.3+age*5,freeze*4);
- const shade=c.createRadialGradient(480,300,35,480,300,550);
- shade.addColorStop(0,'#061c3745');shade.addColorStop(.8,'#06234785');shade.addColorStop(1,'#073d62ac');
- rect(0,0,960,600,shade);
- if(!reduced&&age<.48){
-  c.globalAlpha*=1-age/.48;
-  ring(480,300,580*Math.sqrt(age/.48),'#b1f8ff',7)
+// Thin ice tiles anchor frozen units without obscuring their outline or health.
+function iceFooting(x,y,r){
+ c.save();c.translate(x,y);
+ const size=r+4;
+ const growth=reduced?1:Math.min(1,(3-freeze)*6);
+ c.scale(size/26,size/26);
+ c.globalAlpha*=reduced?1:Math.min(1,freeze*5);
+ poly('#183a50be',-25,-10,-11,-25,11,-25,25,-10,25,12,10,27,-10,27,-25,12);
+ poly('#87bfd4b8',-24,-9,-10,-23,10,-23,24,-9,24,10,10,24,-10,24,-24,10);
+ for(let i=0;i<8;i++){
+  c.rotate(Math.PI/4);
+  const l=21+(i%2?7:4)*growth;
+  poly('#4985a0',-8,19,1,l,8,20,0,16);
+  poly('#cce8ea',-8,19,1,l,0,16);
+  line(-9,23,6,23,'#e3f8fd',1.65)
  }
  c.restore()
 }
-function glacialBorder(){
+// The frost layer spans the viewport and follows the simulation clock, including pause.
+function glacialOverlay(){
+ if(!atlas)return;
+ const veil=$('iceVeil');
+ if(!freeze){if(!veil.hidden)veil.hidden=true;return}
+ const canvas=$('iceArt'),timer=$('iceTimer');
+ const age=Math.max(0,3-freeze),fade=reduced?1:Math.min(1,.18+age*5,freeze*3.8);
+ if(veil.hidden)veil.hidden=false;
+ veil.style.opacity=fade;
+ const seconds=Math.ceil(freeze);
+ if(timer.shown!==seconds){timer.innerHTML=icon('chill')+'<span>'+seconds+'</span>';timer.shown=seconds}
+ timer.style.setProperty('--remaining',reduced?seconds/3:freeze/3);
+ const main=c;
+ c=canvas.getContext('2d');
+ const w=canvas.width,h=canvas.height;
+ c.clearRect(0,0,w,h);
  c.save();
- c.globalAlpha=reduced?1:Math.min(1,freeze*4);
- c.strokeStyle='#74e5ff';c.lineWidth=8;c.strokeRect(0,0,960,600);
- for(const [x,y,sx,sy] of [[0,0,1,1],[960,0,-1,1],[0,600,1,-1],[960,600,-1,-1]]){
-  c.save();c.translate(x,y);c.scale(sx,sy);
-  for(const [a,r] of [[.1,110],[.38,50],[.78,64],[1.17,42],[1.46,94]]){
-   c.save();c.rotate(a);
-   poly('#47c9f0bb',0,-9,r*.53,-9,r,0,r*.39,10,0,6);
-   poly('#cffbffdf',0,-9,r*.53,-9,r,0,r*.39,1);
+ const grow=reduced?1:Math.min(1,.2+age*2.6,freeze*3);
+ // Two broken bands of faceted ice. Vary the teeth rather than repeating a sprite.
+ function rim(length,side,seed){
+  // Use a stable pattern so nearby crystals grow together without flicker.
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let x=0;x<length;){
+   const width=h*(.017+.05*rand()),z=x+width;
+   const edge=Math.pow(Math.abs(2*x/length-1),4),v=rand();
+   const group=.5+.5*Math.sin(x/h*15+side);
+   const y=h*(.003+(.011+.025*group)*v*v+.055*edge*v)*grow*side;
+   const tip=x+width*(.14+.72*rand());
+   poly('#41779288',x-1,0,tip,1.16*y,z+1,0);
+   poly('#94c4d39a',x,0,tip,y,z,0);
+   poly('#d0ebeeb0',x,0,tip,y,tip-.12*width,0);
+   if(v>.76)line(tip,y,z,0,'#d2f0edbb',h*.0024);
+   x=z
+  }
+ }
+ rim(w,1,31);c.translate(0,h);rim(w,-1,12);
+ c.rotate(-Math.PI/2);rim(h,1,9);c.translate(0,w);rim(h,-1,27);
+ c.restore();
+ if(!reduced){
+  if(age<.56){
+   const u=age/.56,r=Math.hypot(w,h)*.5*(1-(1-u)**2);
+   const front=c.createRadialGradient(w/2,h/2,Math.max(0,r-h*.17),w/2,h/2,r+h*.02);
+   front.addColorStop(0,'#8cbcd400');front.addColorStop(.79,'#86cce838');
+   front.addColorStop(.89,'#ddf8f96b');front.addColorStop(1,'#d1f3ff00');
+   c.save();c.globalAlpha=1-u*u;rect(0,0,w,h,front);c.restore()
+  }
+  for(let i=0;i<36;i++){
+   const x=((.618*i+.05+age*.018)%1)*w+Math.sin(i+age*2)*h*.016;
+   const y=(.371*i+age*(.067+.024*(i%3)))%1*h;
+   const r=h*(.0016+.0013*(i%3));
+   c.save();c.globalAlpha=.48+.26*Math.sin(i+age*3);
+   poly('#dcf4fa',x-r,y,x,y-r*1.45,x+r,y,x,y+r*1.45);
    c.restore()
   }
-  c.restore()
  }
- if(!reduced){
-  for(let i=0;i<26;i++){
-   const x=(i*179+Math.sin(i+time*2)*8+960)%960;
-   const y=(i*131+time*42)%600;
-   c.globalAlpha=Math.min(1,freeze*4)*(.5+.3*Math.sin(i+time*4));
-   const r=i%3+2;
-   poly('#e5fcff',x-r,y,x,y-r*1.5,x+r,y,x,y+r*1.5)
-  }
- }
- c.restore();
- c.save();c.translate(480,24);
- oval(0,0,48,23,'#082841');
- c.textAlign='center';c.font='bold 27px system-ui';c.fillStyle='#d4faff';
- c.fillText('❄ '+Math.ceil(freeze),0,8);
- if(!reduced)rect(-28,13,56*freeze/3,3,'#77eeff');
- c.restore()
+ c=main
 }
 // A single transparent stencil is reused until construction or sale.
 function makeNightMask(sites){
@@ -3448,12 +3543,12 @@ function drawUnitLayer(opening,paint){
  }
 }
 function draw(){
+ if(framedTerrain!==back)fitTerrain();
  c.drawImage(back,0,0,960,600);drawRemains();drawResources();
  if(nightStage(map)){
   nightMask??=makeNightMask(pads);
   c.drawImage(nightMask,0,0)
  }
- if(freeze)glacialShade();
  if(guideTarget?.h>0&&active&&canTargetResource(guideTarget)){
   const {x,y}=guideTarget;
   ring(x,y,37,'#352514',6);ring(x,y,37,'#ffe183',3);
@@ -3514,7 +3609,7 @@ function draw(){
  garageDoor(opening,distance<120);
  for(const s of shots)paintShot(s);
  feedback();
- if(freeze)glacialBorder();
+ glacialOverlay();
 }
 let last=null,pendingFrame=false,needsDraw=true;
 function invalidate(repaint=true){
@@ -3662,7 +3757,7 @@ function setupFullscreen(){
   help.onclose=()=>{if(resume&&paused&&inProgress()&&!home&&!document.hidden)$('pause').click()};
   help.showModal()
  }
- async function toggle(){
+ async function toggle(automatic=false){
   try{
    if(current()){
     if(document.exitFullscreen)await document.exitFullscreen();
@@ -3670,17 +3765,27 @@ function setupFullscreen(){
    }else{
     if(root.requestFullscreen&&document.fullscreenEnabled!==false)await root.requestFullscreen({navigationUI:'hide'});
     else if(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false)await root.webkitRequestFullscreen();
-    else return showHelp();
+    else return automatic?undefined:showHelp();
     // The orientation lock is optional, even when fullscreen succeeds.
     if(matchMedia('(pointer:coarse)').matches){
      try{await screen.orientation?.lock?.('landscape')}catch{}
     }
    }
-  }catch{showHelp()}
+  }catch{if(!automatic)showHelp()}
  }
- for(const button of controls)button.onclick=toggle;
+ for(const button of controls)button.onclick=()=>{attempted=true;toggle()};
+ // Ask inside the original gesture, before the shutter transition replays the click.
+ // Honour a manual exit for the rest of this visit.
+ let attempted=installed||!!current();
+ document.addEventListener('click',e=>{
+  if(!e.isTrusted||attempted||!e.target.closest)return;
+  const button=e.target.closest('#launch,#confirmFresh');
+  if(!button||button.disabled||button.id==='launch'&&needsTraining(picked))return;
+  attempted=true;
+  if(!current())toggle(true)
+ },true);
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,sync);
- for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,showHelp);
+
  sync()
 }
 function dismissOnBackdrop(dialog){
@@ -3702,16 +3807,17 @@ function setupDisplay(){
  if(typeof window==='undefined')return;
  if(window.ResizeObserver){
   const fit=new ResizeObserver(()=>{
+   fitTerrain();
    const w=gameBox(field).width;
    if(!w)return;
    const width=Math.min(2400,8*Math.round(w*window.devicePixelRatio/8));
-   if(width===field.width)return;
+   if(width===field.width){if(freeze&&!home)invalidate();return}
    field.width=width;field.height=width*5/8;
    ctx.setTransform(width/960,0,0,width/960,0,0);ctx.lineCap='round';
    ctx.imageSmoothingQuality='high';
    if(!home&&back)invalidate()
   });
-  fit.observe(field)
+  fit.observe(field);fit.observe($('game'))
  }
  document.addEventListener('click',event=>{
   const b=event.target.closest('button');

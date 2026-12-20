@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=29f3e970c1">
+<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=4befc6ca7e">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=693807bd43" fetchpriority="high" alt="">
@@ -145,7 +145,8 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <path d="M13 13a10 10 0 0 1 11-9M4 13l4 1m-4 4 4 1m-4 4 4 1" fill="none" stroke="#fff4a1" stroke-width="1.7" stroke-linecap="round"/>
 </svg><span id="goldAmount"></span></b><span id="wave"></span></div>
 <button id="speed">1×</button><button id="pause"></button><button id="settings" aria-label="Ayarlar">⚙</button><button id="gameFull" class="screenToggle" aria-label="Tam ekran"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button></header>
-<section><article><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
+<section><article><canvas id="surround" aria-hidden="true"></canvas><canvas width="960" height="600" id="field" aria-label="Savunma haritası"></canvas>
+<div id="iceVeil" hidden aria-hidden="true"><canvas id="iceArt"></canvas><div id="iceTimer"></div></div>
 <div id="veil" hidden><div id="battlePanel"><h2 id="title"></h2><div id="score"></div><br><button id="next"></button></div></div></article>
 <aside><h3 id="heading"></h3><div id="ranks" role="group" hidden></div><div id="cards"></div><p id="hint"></p>
 <div id="intel" role="img"></div><div class="waveTools"><button id="spell"></button><button id="go"></button></div></aside></section>
@@ -169,4 +170,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=ee71655b6f"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=b8672e8ff2"></script><script src="steel.js?v=f168e2e354"></script><script src="game.js?v=63ae8b5b5d"></script><script src="language.js?v=b3b89d75ba"></script></html>
+</div><script src="campaign.js?v=ee71655b6f"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=b8672e8ff2"></script><script src="steel.js?v=06c4ac11af"></script><script src="game.js?v=807b045587"></script><script src="language.js?v=b3b89d75ba"></script></html>

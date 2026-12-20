@@ -1,6 +1,6 @@
 // Campaign navigation and the steel command console.
 let workshop=false,family=0,trackIndex=0,rankIndex=0,drilling=false;
-const pins=[[10,54],[19,40],[27,24],[32,49],[23,67],[15,81],[33,69],[43,54],[48,27],[55,53],[61,24],[63.5,49],[77,27],[86,33],[94,49],[83,63],[82,81],[64,77],[55,82],[46,87]];
+const pins=[[10,54],[19,40],[27,24],[32,48],[23,67],[15,81],[33,72],[43,54],[48,27],[55,53],[61,24],[63.5,49],[77,27],[86,33],[94,49],[83,57],[82,81],[64,77],[55,82],[46,87]];
 // The campaign trail shares its coordinates with the mission pins.
 const waypoints=[[12,41],[25,39],[35,27],[31,66],[16,69],[25,88],[40,70],[43,36],[56,31],[55,33],[67,31],[68,29],[82,20],[94,36],[91,62],[80,69],[72,87],[58,75],[50,92]];
 function drawCampaignRoute(){
@@ -332,7 +332,8 @@ function positionWheel(){
  let x=f.left-a.left+selected.x*f.width/960,y=f.top-a.top+selected.y*f.height/600;
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  const margin=radius+d*.55;
- x=clamp(x,margin,a.width-margin);y=clamp(y,margin,a.height-margin);
+ const left=f.left-a.left,top=f.top-a.top;
+ x=clamp(x,left+margin,left+f.width-margin);y=clamp(y,top+margin,top+f.height-margin);
  box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--size',d+'px');
  game.dataset.side=x>a.width/2?'left':'right';
  game.dataset.lower=y>a.height*.54?'yes':'no';
