@@ -47,9 +47,9 @@
 #playArea .flat.red,#playArea #launch{background:linear-gradient(#bc100e,#95110f)}
 #playArea .flat:disabled,#playArea #research:disabled{background:#4a4541;color:#dad4ce}
 #playArea .back,#playArea #titleSettings .back{position:absolute;left:var(--edge);top:1.3cqh;display:grid;place-content:center;width:calc(var(--btn)*1.55);height:var(--btn);font:900 calc(var(--btn)*.87)/.8 Arial;color:white;padding:0 0 .12em;z-index:4;cursor:pointer}
-#playArea #titleScreen .battleBackdrop{object-fit:cover;object-position:50% 18%;inset:0;width:100%;height:100%}
+#playArea #titleScreen .battleBackdrop{object-fit:cover;object-position:50% 43%;inset:0;width:100%;height:100%}
 #titleScreen #begin svg{display:none}
-#playArea #titleScreen h1{display:block;width:min(49cqw,100cqh,940px);top:27%;left:51%;pointer-events:none}
+#playArea #titleScreen h1{display:block;width:min(52cqw,103cqh,940px);top:21%;left:50%;pointer-events:none}
 #playArea #titleScreen button{z-index:2;bottom:1.7cqh;top:auto;height:clamp(48px,13cqh,104px)}
 #playArea #titleScreen #otherGames{left:6cqw;max-width:23cqw;width:max(128px,14cqw);font-size:clamp(13px,2.8cqh,21px);gap:.4em;padding:0 13px;color:#c9c6c3;line-height:1}
 #titleScreen #otherGames svg{width:36%;height:auto;flex:none}
@@ -61,6 +61,12 @@
  padding:0;font-size:min(5cqw,7cqh);isolation:isolate;animation:none
 }
 #playArea #begin:before{content:"";position:absolute;inset:3.4cqh 13%;z-index:-1;border-radius:var(--corner);background:linear-gradient(#b50000,#f30604 60%,#aa0201);box-shadow:inset 0 0 0 2px #180b08,inset 0 0 9px 3px #550403}
+@container (max-aspect-ratio: 17/10){
+ #playArea #titleScreen{background:linear-gradient(125deg,#355a82,#1e4977 62%,#133450)}
+ #playArea #titleScreen .battleBackdrop{top:auto;bottom:6cqh;height:min(94cqh,57cqw);mask-image:linear-gradient(transparent,#000 14%)}
+ #playArea #titleScreen #begin{width:26cqw;font-size:min(4.7cqw,7cqh)}
+ #playArea #titleScreen #otherGames{font-size:clamp(13px,1.75cqw,21px);width:max(128px,19cqw);padding-inline:8px}
+}
 #playArea #campaignScreen{display:grid;grid-template-rows:12% 1fr 1fr;padding:calc(var(--rail) + 1.8cqh) 1% calc(var(--rail) + 2cqh);gap:2.5cqh;text-align:center}
 #campaignScreen h2{font-size:7cqh;margin:0}
 .banner{background:#41557099;border:2px solid #141311;border-radius:var(--panel-corner);box-shadow:inset 0 1px 0 #ffffff32,inset 0 0 20px #0005,0 2px 4px #0b090835;display:grid;grid-template-columns:18% 26% 16%;align-items:center;justify-content:center;gap:2%;justify-items:center}

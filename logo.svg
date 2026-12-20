@@ -3,7 +3,7 @@
  <linearGradient id="iron" x2="0" y2="1"><stop offset="0.000" stop-color="#fff5d9"/><stop offset="0.167" stop-color="#ddd6c3"/><stop offset="0.333" stop-color="#b7b7ad"/><stop offset="0.500" stop-color="#979a93"/><stop offset="0.667" stop-color="#c7c4b5"/><stop offset="0.833" stop-color="#eee3cc"/><stop offset="1.000" stop-color="#ab8866"/></linearGradient>
  <linearGradient id="rim" x2="0" y2="1"><stop offset="0.000" stop-color="#f9d699"/><stop offset="0.250" stop-color="#ab7e50"/><stop offset="0.500" stop-color="#f8da9a"/><stop offset="0.750" stop-color="#855334"/><stop offset="1.000" stop-color="#d5a46b"/></linearGradient>
  <linearGradient id="edge" x2="0" y2="1"><stop offset="0.000" stop-color="#fffbe6"/><stop offset="0.333" stop-color="#e0ceae"/><stop offset="0.667" stop-color="#907457"/><stop offset="1.000" stop-color="#674930"/></linearGradient>
- <linearGradient id="enamel" x2="0" y2="1"><stop offset="0.000" stop-color="#640e11"/><stop offset="0.333" stop-color="#c83123"/><stop offset="0.667" stop-color="#8e1717"/><stop offset="1.000" stop-color="#410e11"/></linearGradient>
+ <linearGradient id="enamel" x2="0" y2="1"><stop offset="0.000" stop-color="#113344"/><stop offset="0.333" stop-color="#26726e"/><stop offset="0.667" stop-color="#145458"/><stop offset="1.000" stop-color="#0c2939"/></linearGradient>
  <pattern id="grain" width="39" height="29" patternUnits="userSpaceOnUse">
   <path fill="#342117" opacity=".34" d="M3 17l8-1-6 1.7zm19 7 10-7-8 7zM12 6l.5-2 2 1zM25 9l7 .4-3 .6zM1 4l.8-2 1 1zM20 12l1-2 1 1zM5 29l7-5-4 5zM34 11l2 1-1 1z"/>
   <path stroke="#fff6d9" stroke-width=".7" opacity=".38" d="M7 11l8-6m-3 16 9-.6M30 7l6-4M28 21l5-3"/>
@@ -42,8 +42,8 @@
 <g transform="translate(265 34)" stroke-linejoin="round">
  <use href="#shield" y="4" fill="#1a1210" stroke="#161210" stroke-width="10"/>
  <use href="#shield" fill="url(#rim)" stroke="#170f0d" stroke-width="5"/>
- <use href="#shield" transform="translate(0 5) scale(.86 .85)" fill="url(#enamel)" stroke="#391d15" stroke-width="3"/>
- <path fill="#300709" opacity=".25" d="M0 6h31v29q0 19-31 36z"/>
+ <use href="#shield" transform="translate(0 5) scale(.86 .85)" fill="url(#enamel)" stroke="#0e2024" stroke-width="3"/>
+ <path fill="#0b1c26" opacity=".25" d="M0 6h31v29q0 19-31 36z"/>
  <path fill="#ffcf93" opacity=".18" d="M-30 12h60v14Q0 19-30 34Z"/>
  <path fill="#35211b" d="M-35 9h70l-4 6h-62Z"/>
  <path fill="url(#iron)" stroke="#1e1917" stroke-width="4" d="M-42-21h12v8h8v-8h10v9h3v-17H9v17h3v-9h10v8h8v-8h12v23l-5 6h-74l-5-6Z"/>
@@ -51,9 +51,10 @@
  <path fill="url(#rim)" d="M-39 2h78l-3 4h-72Z"/>
  <path fill="url(#grain)" d="M-39-10h78V5h-78Z"/>
  <use href="#stud" x="-35" y="22"/><use href="#stud" x="35" y="22"/><use href="#stud" y="75"/>
- <g fill="#fff3d6">
-  <path d="M8 23a18 18 0 1 0 0 29 14.7 14.7 0 1 1 0-29Z"/>
-  <path d="M4 37.5l7-2.3v-7.5l4.4 6.1 7.2-2.3-4.5 6 4.5 6.1-7.2-2.3-4.4 6.1v-7.6Z"/>
+ <g stroke="#291911" stroke-linejoin="round" stroke-width="2">
+  <path fill="url(#rim)" d="M0 19l23 12v10L0 30l-23 11V31Z"/>
+  <path fill="url(#iron)" d="M0 34l19 10v10L0 45l-19 9V44Z"/>
+  <path fill="url(#rim)" d="M0 48l9 8-9 10-9-10Z"/>
  </g>
 </g>
 </svg>
