@@ -4221,7 +4221,7 @@ function showStats(){
 }
 function setupFullscreen(){
  const root=document.documentElement,help=$('screenHelp');
- const controls=[$('full'),$('gameFull'),$('expand'),$('titleFull')];
+ const controls=[$('full'),$('expand'),$('titleFull')];
  const appleTouch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  function current(){return document.fullscreenElement||document.webkitFullscreenElement}
@@ -4333,7 +4333,7 @@ function setupDisplay(){
     ripple.onfinish=ripple.oncancel=()=>ink.remove()
    })
   }
-  if(['full','gameFull','expand','reset','keepRun'].includes(b.id))effect('tap')
+  if(['full','expand','reset','keepRun'].includes(b.id))effect('tap')
  },true);
  const dialog=$('options');
  let resume=false;

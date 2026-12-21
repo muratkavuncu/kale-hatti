@@ -782,7 +782,7 @@ button:before{
 }
 
 /* Fullscreen stays in reach both in the menu and during a wave. */
-#home header #full,#game header #gameFull{
+#home header #full{
  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
  min-width:44px;width:44px;height:44px;padding:0;font-size:14px;white-space:nowrap;
  color:#d6f8ff;border-color:#5794af;background:linear-gradient(160deg,#315d72,#142f44)
@@ -1062,10 +1062,10 @@ button:before{
 .progressSteps .upNext{border-color:var(--lit-edge);color:var(--lit-ink);background:linear-gradient(120deg,#26405a,#14273a)}
 .progressSteps .upNext b{color:var(--lit-ink);background:#152a3c;border-color:var(--lit-edge)}
 #progressBar{background:linear-gradient(90deg,#1a918a,#69e2d2);box-shadow:none}
-#home header #full[aria-pressed=true],#game header #gameFull[aria-pressed=true]{color:var(--lit-ink);border-color:var(--lit-edge);background:linear-gradient(160deg,#2b455a,#152a3c)}
+#home header #full[aria-pressed=true]{color:var(--lit-ink);border-color:var(--lit-edge);background:linear-gradient(160deg,#2b455a,#152a3c)}
 
-/* Header: the fullscreen control keeps the same top right corner on both screens. */
-#home header #full,#game header #gameFull{width:44px;flex:0 0 44px;order:99}
+/* Keep the menu fullscreen control in the top right corner. */
+#home header #full{width:44px;flex:0 0 44px;order:99}
 #home header #menuSound{width:44px;flex:0 0 44px;padding:0}
 #game header #homeBtn,#game header #pause,#game header #settings{width:44px;min-width:44px;flex:0 0 44px;padding:0}
 #game header #speed{flex:0 0 44px;width:44px;padding:0}
