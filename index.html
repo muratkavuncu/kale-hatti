@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=2ea97c17bf"><link rel="stylesheet" href="steel.css?v=7cc45e77d2">
+<link rel="stylesheet" href="menu.css?v=2ea97c17bf"><link rel="stylesheet" href="steel.css?v=bb5c6b5a27">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -163,7 +163,53 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 <div id="lesson" hidden>
  <div id="orderSpot" hidden aria-hidden="true"></div>
  <div id="advice">
-  <div class="officer" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="#566464" d="M0 100Q6 78 41 76H71Q91 74 100 100"/><path fill="#db9971" d="M23 32L76 32L79 63L67 85H34L26 63L17 51Z"/><path fill="#485358" d="M10 37Q-1 19 49 3Q89 4 95 27L80 45L56 30Z"/><path fill="#202629" d="M13 34L54 24L80 38L51 36L28 43L9 40Z"/><path fill="#eee1bd" d="M49 8L53 14L60 14L55 19L56 25L49 21L42 25L43 19L38 14L45 14Z"/><path fill="#272524" d="M33 47L45 50L40 53ZM53 50L66 45L61 52ZM45 60L51 53L49 60ZM30 73Q43 56 61 67L68 74L47 69Z"/></svg></div>
+  <div class="officer" aria-hidden="true">
+   <svg viewBox="0 0 120 120" fill="#18212a" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+     <linearGradient id="officerCap" x2=".9" y2=".6">
+      <stop stop-color="#91aba9"/><stop offset=".44" stop-color="#517178"/><stop offset="1" stop-color="#25404b"/>
+     </linearGradient>
+     <linearGradient id="officerBrass" x2=".2" y2="1">
+      <stop stop-color="#fff0ac"/><stop offset=".55" stop-color="#edbb5b"/><stop offset="1" stop-color="#a56831"/>
+     </linearGradient>
+    </defs>
+    <!-- Dress coat and shoulder boards -->
+    <path fill="#35505a" stroke="#101b23" stroke-width="5" d="M-3 126 3 106Q5 100 32 92L37 81H83L88 92Q111 97 117 107L124 126Z"/>
+    <path fill="#172c37" d="M18 120 32 96 67 106 87 93 111 120Z"/>
+    <path fill="#658490" d="M2 120 9 104 37 95 51 120 30 110 26 120Z"/>
+    <path fill="url(#officerBrass)" stroke="#18232a" stroke-width="3" d="M3 104 29 94 36 102 5 114ZM93 95 114 102 119 111 95 103Z"/>
+    <path stroke="#15212a" stroke-width="4" fill="#396467" d="M31 85 64 96 61 117 32 102ZM89 86 70 97 71 116 91 102Z"/>
+    <path fill="#f7d27a" d="m38 94 17 6-1 7-15-6zm39 6 9-5v6l-10 6z"/>
+    <!-- Face and sideburns -->
+    <path fill="#d07c50" stroke="#191e24" stroke-width="5" d="M25 35 94 33 98 68Q97 83 85 98L74 105 53 104 32 87 26 74Q14 74 13 58 12 49 23 51Z"/>
+    <path fill="#f3ae72" d="M35 40 91 39 95 65 88 82 78 94 56 95 40 80 33 67Z"/>
+    <path fill="#ffcb89" d="M38 56 47 48 62 54 57 66 42 69ZM75 50 91 46 93 62 83 64ZM53 86 85 84 78 98 62 99Z"/>
+    <path fill="#9c523c" d="M22 69 17 58 23 56 29 64ZM35 43 95 38 94 50 80 49 67 55 48 49 34 57Z"/>
+    <path d="M20 39 44 37 34 52 32 72 25 63 24 54 18 49Z"/>
+    <path fill="#adb9b2" d="M22 41 35 40 27 51 30 49 29 61 20 48Z"/>
+    <!-- Focused eyes, angled brows and nose -->
+    <path fill="#fff4da" stroke="#673f32" stroke-width="2.7" d="M40 54 60 57Q57 66 46 63L41 60ZM76 56 92 50 91 57Q85 65 77 60Z"/>
+    <path d="M49 54H59V60Q54 67 49 60ZM80 52H89V58Q85 64 80 59Z"/>
+    <path fill="#292125" d="M35 51 39 44Q46 44 63 53L60 59 44 53ZM73 53Q83 44 92 43L95 49 88 50 76 58Z"/>
+    <path fill="#b86640" d="M65 54 60 69 70 74 80 68 72 57 72 66 65 67Z"/>
+    <path fill="#ffda97" d="M68 54 76 66 65 67Z"/>
+    <!-- Swept moustache -->
+    <path fill="#272329" d="M67 72Q58 64 47 73 40 79 33 75 36 88 49 87 59 86 67 80 75 87 86 84 94 82 96 73 89 77 84 72 75 65 67 72Z"/>
+    <path fill="#63504a" d="M41 81Q54 70 61 73L50 80ZM74 72Q80 71 88 79L81 78Z"/>
+    <path stroke="#7f4032" stroke-width="3.4" fill="none" d="M60 88Q69 90 77 86"/>
+    <!-- Peaked cap with the fortress insignia -->
+    <path fill="url(#officerCap)" stroke="#111d27" stroke-width="5" d="M18 49 8 35Q5 24 29 13 47 5 63 4 79 2 105 18L109 26 94 40 35 46Z"/>
+    <path fill="#b6cfca" d="M13 31Q30 12 68 8 39 14 13 37Z"/>
+    <path fill="#263d49" d="M76 9 103 23 95 34 83 28Z"/>
+    <path fill="#142433" d="M17 37Q49 23 95 25L99 35 27 48 17 48Z"/>
+    <path stroke="url(#officerBrass)" stroke-width="4.2" fill="none" d="M24 39Q51 27 95 30"/>
+    <path fill="#101a24" stroke="#101a24" stroke-width="3" d="M28 44Q61 30 96 33L108 40Q104 46 83 43L61 41 38 46Z"/>
+    <path fill="#59727c" d="M43 40Q72 31 95 35L104 40 82 37Z"/>
+    <path fill="url(#officerBrass)" stroke="#172531" stroke-width="3" d="M54 14H78V26L67 35 54 28Z"/>
+    <path fill="#263942" d="M58 18H62V21H65V17H68V21H71V18H75V25L70 29V25H64V29L58 26Z"/>
+    <circle fill="#ffdc88" cx="23" cy="40" r="4"/>
+   </svg>
+  </div>
   <div class="order"><span id="orderText" role="status"></span><div id="orderSteps" aria-hidden="true"></div></div>
   <button id="skipLesson" aria-label="Eğitimi atla">Atla</button>
  </div>

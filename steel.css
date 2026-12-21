@@ -945,11 +945,12 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 #playArea #game #lesson[data-top] #advice{bottom:auto;top:var(--safeY)}
 #playArea #game:not([data-clear]):has(#lesson[data-top]:not([hidden])) :is(#overview,#hideHud){visibility:hidden}
 #playArea #advice .officer{
- align-self:stretch;position:relative;width:clamp(42px,10.5cqh,68px);overflow:hidden;
- border:1px solid #111b22;border-radius:5px;box-shadow:inset 0 0 8px #141d22;
- background:linear-gradient(145deg,#9bb7af,#527071 60%,#344d53)
+ position:relative;flex:none;width:clamp(50px,13cqh,76px);aspect-ratio:1;align-self:center;
+ border:1px solid #0f1b23;border-radius:6px;overflow:hidden;
+ background:radial-gradient(ellipse at 54% 60%,#a6d1b9,#597c7a 66%,#294249);
+ box-shadow:inset 0 0 0 1px #c1e4d76b,0 1px #9eb8b648
 }
-#playArea #advice svg{position:absolute;bottom:-2%;width:100%;stroke:#171413;stroke-width:2}
+#playArea #advice .officer svg{display:block;width:100%;height:100%}
 #playArea #advice .order{flex:1}
 #orderSteps:not(:empty){display:flex;gap:3px;margin-top:4px}
 #orderSteps i{background:#101b20;box-shadow:0 1px #ffffff25;width:14px;height:3px;border-radius:2px}
@@ -982,7 +983,7 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 }
 @container(max-height:340px){
  #playArea #game #advice{padding-block:1px;gap:6px}
- #playArea #advice .officer{width:38px}
+ #playArea #advice .officer{width:clamp(44px,15cqh,50px)}
 }
 #benchGuide:not([hidden]){
  position:absolute;z-index:3;bottom:.85cqh;left:43%;translate:-50% 0;pointer-events:none;
