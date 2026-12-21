@@ -35,7 +35,8 @@ function briefing(){
  $('medals').setAttribute('aria-label','Kazanılan yıldız '+stars+' / 3');
  $('medals').innerHTML=[1,2,3].map(n=>missionStar(stars>=n)).join('');
  m.classList.toggle('training',locked);
- $('objective').innerHTML=locked?trainingLabel(picked)+' '+icon('akce'):icon('shield')+' Karargâhı savun';
+ $('objective').hidden=!locked;
+ $('objective').innerHTML=locked?trainingLabel(picked)+' '+icon('akce'):'';
  $('bounty').innerHTML='<span>En yüksek ödül</span>'+chip('akce','+'+rewardFor(picked,3)+' Akçe');
  if(!m.open){effect('mission');m.showModal()}
 }

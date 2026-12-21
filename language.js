@@ -26,7 +26,7 @@ const languageUI=(()=>{
   "Oyun zaten uygulama görünümünde açık.":"The game is already running in app mode.",
   "Safari’de Paylaş → Ana Ekrana Ekle’yi seç. Web Uygulaması Olarak Aç’ı etkinleştirip oyunu ana ekrandan başlat.":"In Safari, tap Share → Add to Home Screen. Enable Open as Web App, then launch the game from your home screen.",
   "Tarayıcı tam ekrana izin vermedi. Bağlantıyı doğrudan tarayıcıda açıp yeniden dene.":"Full screen was blocked. Open the link directly in your browser and try again.",
-  "Görev":"Mission","Karargâhı savun":"Defend HQ","En yüksek ödül":"Max reward","Kazanılan yıldız":"Stars earned",
+  "Görev":"Mission","En yüksek ödül":"Max reward","Kazanılan yıldız":"Stars earned",
   "Kül Tigin Yazıtı":"Kül Tigin Inscription","Talas Muharebesi":"Battle of Talas","Tuğrul ve Çağrı Bey":"Tuğrul and Çağrı Bey",
   "Ani’nin Fethi":"Conquest of Ani","İznik Kuşatması":"Siege of İznik","Otlukbeli Muharebesi":"Battle of Otlukbeli",
   "Büyük Taarruz":"Great Offensive","Silah yatırımı":"Weapon spend","Yükselt":"Upgrade","Savun":"Defend",
