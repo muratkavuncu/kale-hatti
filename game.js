@@ -358,27 +358,27 @@ function showFrontRule(){
  if(rule)receipt(rule[0],3000,rule[1]())
 }
 function teachWave(lane){
- if(demo||classicRun)return;
+ if(demo||classicRun||lessons.has('skip'))return;
  if(currentFork()&&!lessons.has('fork')){
   if(!hinted.has('fork')){
-   hinted.add('fork');receipt('Çift giriş · Oku izle',3000,icon('fork')+icon('rate'))
+   hinted.add('fork');if(typeof fieldTip==='function')fieldTip('fork')
   }else if(lane!==wave%2){
-   receipt('Giriş değişti',2500,icon('fork')+icon('swap'));
+   if(typeof fieldTip==='function')fieldTip('change',2600);
    completeLesson('fork')
   }
   return
  }
  if(!lessons.has('chest')&&!hinted.has('chest')&&waveTime>=1){
-  const target=resources.find(canTargetResource);
+  const target=resources.find(r=>canTargetResource(r)&&(!camera.w||Math.abs(camera.x+camera.w*(r.x/boardWidth()-.5))<camera.w/2-camera.dx-60));
   if(target){
    guideTarget=target;hinted.add('chest');
-   receipt('Altın için işaretli sandığa dokun',2600,icon('chest')+icon('to')+icon('coin'));return
+   if(typeof fieldTip==='function')fieldTip('chest');return
   }
  }
  if(!lessons.has('ice')&&!hinted.has('ice')&&cool<=0&&enemies.length>=4&&waveTime>=5){
   hinted.add('ice');guideTarget=null;
   $('spell').classList?.add('lesson');
-  receipt('Altay · Birlikleri durdur',2600,icon('chill')+emblem(0,true)+chip('pause','3 sn'))
+  if(typeof fieldTip==='function')fieldTip('ice',4500)
  }
 }
 let markedCell=null;
@@ -521,6 +521,7 @@ function routeDifficulty(){
 function start(classic=false,short=false,run=null){
  shortCampaign=!classic&&short;
  quietVoices('all');
+ if(typeof clearCoach==='function')clearCoach();
  const limit=syncStageOptions();
  if(!maps[+$('map').value]||+$('map').value>limit)$('map').value=limit;
  nightMask=null;
@@ -619,6 +620,7 @@ function hud(){
  $('record').textContent=maps[map][0]+' · '+chronicle[map].year+'   '+ '★'.repeat(best())+'☆'.repeat(3);
  showWaves();
  $('pause').disabled=over;showStats();
+ if(typeof syncCoach==='function')syncCoach();
 }
 const blastRadius=78,frostSpeed=.4;
 function buildPreview(){
@@ -792,7 +794,8 @@ function moveField(x,y){
  camera.x=limit(x,camera.dx);camera.y=limit(y,camera.dy);
  field.style.left='calc(50% + '+camera.x+'px)';
  field.style.top='calc(50% + '+camera.y+'px)';
- paintLocator()
+ paintLocator();
+ if(typeof syncCoach==='function'&&!$('lesson').hidden)syncCoach()
 }
 function syncCamera(view,area){
  const fraction=camera.dx&&camera.w?camera.x/camera.dx:path[0].x>boardWidth()/2?-1:1;
@@ -844,7 +847,7 @@ function setupCamera(){
   if(wideField()){
    const r=gameBox($('locator'));
    const next=e.detail?(.5-(gamePoint(e).x-r.left)/r.width)*camera.w:camera.x>0?-camera.dx:camera.dx;
-   moveField(next,0);return
+   moveField(next,0);coachPan();return
   }
   if(map===0)return;
   if(selected)closeTowerPanel();
@@ -858,7 +861,7 @@ function setupCamera(){
   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   e.preventDefault();
   if(selected)closeTowerPanel();
-  moveField(camera.x-delta*(e.deltaMode===1?18:1),0)
+  moveField(camera.x-delta*(e.deltaMode===1?18:1),0);coachPan()
  },{passive:false});
  field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||over)return;
@@ -876,7 +879,7 @@ function setupCamera(){
    camera.block=true;
    if(selected)closeTowerPanel()
   }
-  moveField(drag.x+dx,wideField()?0:drag.y+dy)
+  moveField(drag.x+dx,wideField()?0:drag.y+dy);if(Math.abs(camera.x-drag.x)>24)coachPan()
  });
  field.addEventListener('lostpointercapture',e=>{
   if(camera.drag?.id===e.pointerId)camera.drag=null
@@ -4031,10 +4034,6 @@ function draw(){
   ring(x,y,37,'#352514',6);ring(x,y,37,'#ffe183',3);
   const y0=y-44+(reduced?0:Math.sin(time*5)*3);
   outlined('#ffe183',x-11,y0-7,x+11,y0-7,x,y0+4)
- }
- if(typeof drilling!=='undefined'&&drilling&&$('lesson').dataset.step==='1'&&!selected){
-  const spot=pads.find(p=>p.type<0);
-  if(spot){ring(spot.x,spot.y,buildRadius,'#fcf5c6',3);tile(13,12,spot.x,spot.y,36)}
  }
  if(markedCell){
   c.save();c.translate(markedCell.x,markedCell.y);

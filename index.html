@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=ed54eea3d5">
+<link rel="stylesheet" href="menu.css?v=87f1e7e723"><link rel="stylesheet" href="steel.css?v=b5c90bd860">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -130,7 +130,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 <button class="plate dock" id="treasury"><svg viewBox="0 0 60 46"><path fill="#e7b455" d="M7 24V16H14V11H20V6H37V12H48V23Z M14 12H39M7 17H46M24 12V17M33 17V24"/><path fill="#707b5f" d="M3 22H55V44H3ZM4 33H54"/><circle cx="48" cy="12" r="10" fill="#bd272b"/><path stroke="white" stroke-width="4" d="M48 6V18M42 12H54"/></svg><span>Market</span></button>
 <button class="plate" id="missionGo"></button>
 <div id="bench"><div id="benchTabs"><button class="flat" id="arms">Silahlar</button><button class="flat" id="general">Genel</button></div>
-<output id="weaponProgress" hidden></output><div id="branches"></div><div id="readout"></div></div>
+<output id="benchGuide" hidden></output><output id="weaponProgress" hidden></output><div id="branches"></div><div id="readout"></div></div>
 
 <header><h1 id="titleBack" role="button" tabindex="0" aria-label="Başlangıç ekranı"><img src="logo.svg?v=4d44199e98" alt="Kale Hattı" title="Orhun’dan Dumlupınar’a" width="530" height="126"></h1>
 <div><span id="progress"></span><div class="track"><div id="progressBar"></div></div></div>
@@ -159,7 +159,15 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 </dialog>
 <footer><b id="wallet"></b><a href="License.txt"><span>Görsel · </span>Kenney / CC0 ↗</a></footer>
 </main>
-<main id="game" hidden><div id="lesson" hidden><h3>Talim</h3><button id="skipLesson" class="flat">Çık</button><button id="advice"><span></span><svg viewBox="0 0 100 100"><path fill="#566464" d="M0 100Q6 78 41 76H71Q91 74 100 100"/><path fill="#db9971" d="M23 32L76 32L79 63L67 85H34L26 63L17 51Z"/><path fill="#485358" d="M10 37Q-1 19 49 3Q89 4 95 27L80 45L56 30Z"/><path fill="#202629" d="M13 34L54 24L80 38L51 36L28 43L9 40Z"/><path fill="#eee1bd" d="M49 8L53 14L60 14L55 19L56 25L49 21L42 25L43 19L38 14L45 14Z"/><path fill="#272524" d="M33 47L45 50L40 53ZM53 50L66 45L61 52ZM45 60L51 53L49 60ZM30 73Q43 56 61 67L68 74L47 69Z"/></svg></button></div>
+<main id="game" hidden>
+<div id="lesson" hidden>
+ <div id="orderSpot" hidden aria-hidden="true"></div>
+ <div id="advice">
+  <div class="officer" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="#566464" d="M0 100Q6 78 41 76H71Q91 74 100 100"/><path fill="#db9971" d="M23 32L76 32L79 63L67 85H34L26 63L17 51Z"/><path fill="#485358" d="M10 37Q-1 19 49 3Q89 4 95 27L80 45L56 30Z"/><path fill="#202629" d="M13 34L54 24L80 38L51 36L28 43L9 40Z"/><path fill="#eee1bd" d="M49 8L53 14L60 14L55 19L56 25L49 21L42 25L43 19L38 14L45 14Z"/><path fill="#272524" d="M33 47L45 50L40 53ZM53 50L66 45L61 52ZM45 60L51 53L49 60ZM30 73Q43 56 61 67L68 74L47 69Z"/></svg></div>
+  <div class="order"><span id="orderText" role="status"></span><div id="orderSteps" aria-hidden="true"></div></div>
+  <button id="skipLesson" aria-label="Eğitimi atla">Atla</button>
+ </div>
+</div>
 <header><button id="homeBtn" aria-label="Ana menü" title="Ana menü"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg></button><select id="map" aria-label="Harita"></select>
 <div class="stats"><i id="life"></i><b id="gold"><svg viewBox="0 0 38 30" aria-hidden="true">
  <defs><linearGradient id="mintGold" x2=".35" y2="1"><stop stop-color="#fff6a5"/><stop offset=".42" stop-color="#ffcf4b"/><stop offset="1" stop-color="#d9811b"/></linearGradient></defs>
@@ -203,4 +211,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=2faddce5e3"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=f19f7af123"></script><script src="steel.js?v=c82a0f538c"></script><script src="game.js?v=a275b9e0d9"></script><script src="language.js?v=c763fc51cb"></script></html>
+</div><script src="campaign.js?v=2faddce5e3"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=f19f7af123"></script><script src="steel.js?v=aab4ff9bc8"></script><script src="game.js?v=e4053b176f"></script><script src="language.js?v=6af4342e25"></script></html>

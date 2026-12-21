@@ -484,14 +484,6 @@
 #playArea #game #cards button.tree{background:#425972}
 #playArea #game #cards button:disabled{filter:brightness(.62) saturate(.3)}
 #playArea #game #cards .actLabel{font-size:0;display:grid;place-items:center}
-#lesson{position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 14cqh #0006;text-align:center}
-#playArea #lesson h3{font-size:4cqh;padding:2cqh}
-#playArea #skipLesson{position:absolute;top:17%;left:var(--edge);pointer-events:auto}
-#playArea #advice{position:absolute;bottom:0;left:50%;translate:-50%;width:min(55cqw,740px);height:max(56px,17cqh);background:#667884;box-shadow:var(--bevel);border:0;padding:0 13cqh 0 3cqh;display:grid;place-content:center;font-size:clamp(13px,2.7cqh,23px);pointer-events:none}
-#playArea #lesson[data-step="0"] #advice{pointer-events:auto}
-#advice svg{position:absolute;right:0;bottom:0;width:14cqh;stroke:#171413;stroke-width:2}
-#game:has(#lesson:not([hidden])) #intel{visibility:hidden}
-#game:has(#lesson[data-step="0"]:not([hidden])) #speed,#game:has(#lesson[data-step="3"]:not([hidden])) #go{outline:3px solid white;outline-offset:-5px}
 #playArea #game section article{container-type:normal}
 #playArea #home #grid.stages .stageLocked svg{transform:none;translate:none;margin:0}
 #playArea #home :is(#tab1,#tab2) svg{display:block}
@@ -557,16 +549,6 @@
 }
 
 #playArea .plate.back svg{display:block;width:calc(var(--btn)*.89);height:calc(var(--btn)*.44);filter:drop-shadow(0 2px 1px #141210)}
-#playArea #game #skipLesson{top:1cqh;left:calc(var(--edge) + max(92px,20cqh) + 6px);font-size:14px;min-width:52px}
-#playArea #game:has(#lesson[data-step="0"]:not([hidden])):after{content:"";position:absolute;inset:0;background:#04030380;z-index:3;pointer-events:none}
-#playArea #game:has(#lesson[data-step="0"]:not([hidden])) :is(#speed,#pause){z-index:4}
-#playArea #game #lesson[data-step="0"]:before{content:"";position:absolute;top:calc(var(--hud) + 3px);right:calc(var(--edge) + 1.5 * var(--hud) + 4px);translate:50%;width:6cqh;height:10cqh;background:#f5ce45;clip-path:polygon(50% 0,100% 35%,70% 35%,70% 100%,30% 100%,30% 35%,0 35%)}
-#playArea #game[data-lower=yes] #lesson[data-step="2"] #advice{top:0;bottom:auto}
-#playArea #game[data-lower=yes] #lesson[data-step="2"] h3{visibility:hidden}
-#playArea #game #lesson[data-step="2"] #advice{width:46cqw}
-#playArea #game #lesson[data-step="2"] #advice svg{width:min(14cqh,12cqw)}
-#playArea #game #lesson[data-step="2"] #advice{padding-right:min(14cqh,12cqw)}
-#playArea #game #lesson[data-step="0"] #advice{cursor:pointer}
 #playArea #game #options button{font-size:15px}
 #playArea #home #grid.stages button:disabled svg{display:block;position:absolute;inset:0;translate:none;margin:auto;top:-3px}
 #playArea #home #grid.stages button[data-stars="0"] b{display:none}
@@ -865,7 +847,7 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 }
 #playArea #game #locator{box-shadow:none;border:0;border-radius:3px;width:100%;pointer-events:none}
 #playArea #game #overview[aria-pressed=true]{background:#6dadac}
-#playArea #game:has(#lesson:not([hidden])) #overview,#playArea #game[data-focus=yes] #overview{visibility:hidden}
+#playArea #game[data-focus=yes] #overview{visibility:hidden}
 @container(max-aspect-ratio:3/2){#playArea #game #overview{left:calc(var(--safeX) + 2 * var(--hud) + 12px);translate:0 0}}
 @container(max-width:480px) and (max-aspect-ratio:3/2){#playArea #game #overview{top:calc(var(--safeY) + var(--pitch) * 1.5);left:var(--safeX)}}
 #playArea #campaignScreen .banner{
@@ -955,3 +937,63 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 @container(max-width:550px) and (max-aspect-ratio:3/2){
  #playArea #game[data-valley] #hideHud{left:calc(var(--safeX) + var(--navSize) + 4px);top:calc(1.5 * var(--pitch) + var(--safeY))}
 }
+
+/* First-use field orders share the command bar's space, without catching map taps. */
+#lesson{position:absolute;inset:0;pointer-events:none;z-index:5}
+#game:has(#lesson:not([hidden])) #intel,#game[data-clear] #lesson{visibility:hidden}
+#playArea #game #advice{
+ position:absolute;bottom:var(--safeY);left:50%;translate:-50% 0;box-sizing:border-box;
+ display:flex;align-items:center;gap:clamp(6px,1.7cqh,12px);padding:3px 4px;
+ width:min(61cqw,540px);color:#fffef5;font-size:clamp(13px,2.65cqh,18px);line-height:1.15;
+ border-radius:9px;border:2px solid #111a20;background:linear-gradient(#39484c,#1e2a32 65%,#1d262b);
+ box-shadow:inset 0 0 0 1px #8f9c99,inset 0 3px 0 #cdd8db35,0 3px 6px #08121a70;
+ text-align:left;text-shadow:0 1px 2px #070d11;font-weight:700
+}
+#playArea #game #lesson[data-top] #advice{bottom:auto;top:var(--safeY)}
+#playArea #game:not([data-clear]):has(#lesson[data-top]:not([hidden])) :is(#overview,#hideHud){visibility:hidden}
+#playArea #advice .officer{
+ align-self:stretch;position:relative;width:clamp(42px,10.5cqh,68px);overflow:hidden;
+ border:1px solid #111b22;border-radius:5px;box-shadow:inset 0 0 8px #141d22;
+ background:linear-gradient(145deg,#9bb7af,#527071 60%,#344d53)
+}
+#playArea #advice svg{position:absolute;bottom:-2%;width:100%;stroke:#171413;stroke-width:2}
+#playArea #advice .order{flex:1}
+#orderSteps:not(:empty){display:flex;gap:3px;margin-top:4px}
+#orderSteps i{background:#101b20;box-shadow:0 1px #ffffff25;width:14px;height:3px;border-radius:2px}
+#orderSteps i.lit{background:#8ae3cc;box-shadow:0 0 4px #78e8c954}
+#playArea #game #skipLesson{
+ pointer-events:auto;min-width:48px;min-height:44px;padding:0 6px;font-size:13px;
+ background:linear-gradient(#526168,#354147);color:#e3ebe8;border:1px solid #172027;
+ border-radius:6px;box-shadow:inset 0 0 0 1px #bdcecb65;text-shadow:0 1px #0b1416
+}
+#orderSpot{
+ position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:22%;border:2px solid #b1ffe8;
+ box-shadow:0 0 0 2px #153832ad,inset 0 0 10px #61ffbd87,0 0 13px #5fffc4c4;
+ background:#56ffca28
+}
+#orderSpot:before{content:"";position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50% 0;
+ width:19px;height:12px;clip-path:polygon(0 0,50% 35%,100% 0,100% 36%,50% 100%,0 36%);background:#e4fff5}
+#orderSpot:after{content:"";position:absolute;inset:-3px;border:2px solid #98ffdf;border-radius:inherit}
+#game:has(#lesson:is([data-step="aim"],[data-step="buy"]):not([hidden])) #cards button:first-child,
+#game:has(#lesson[data-step="go"]:not([hidden])) #go,
+#game:has(#lesson[data-step="pan"]:not([hidden])) #overview,
+#game:has(#lesson[data-step="rank"]:not([hidden])) #cards .upgrade,
+#game:has(#lesson[data-step="ice"]:not([hidden])) #spell{
+ outline:3px solid #adffe0;outline-offset:1px;filter:drop-shadow(0 0 5px #65ffd8)
+}
+@media(prefers-reduced-motion:no-preference){
+ #orderSpot:after{animation:orderPing 1.45s ease-out infinite}
+ #orderSpot:before{animation:orderArrow .85s ease-in-out infinite alternate}
+ @keyframes orderPing{to{scale:1.4;opacity:0}}
+ @keyframes orderArrow{to{transform:translateY(-5px)}}
+}
+@container(max-height:340px){
+ #playArea #game #advice{padding-block:1px;gap:6px}
+ #playArea #advice .officer{width:38px}
+}
+#benchGuide:not([hidden]){
+ position:absolute;z-index:3;bottom:.85cqh;left:43%;translate:-50% 0;pointer-events:none;
+ background:#213036;color:#b6f4e1;border:1px solid #799990;border-radius:5px;
+ padding:2px 9px;font-size:clamp(13px,2.6cqh,20px);line-height:1.15;white-space:nowrap
+}
+#home[data-arms="off"] #benchGuide{left:50%}

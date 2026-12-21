@@ -1,5 +1,5 @@
 // Campaign navigation and the steel command console.
-let workshop=false,family=0,trackIndex=0,rankIndex=0,drilling=false;
+let workshop=false,family=0,trackIndex=0,rankIndex=0;
 const pins=[[10,54],[19,40],[27,24],[32,48],[23,67],[15,81],[33,72],[43,54],[48,27],[55,53],[61,24],[63.5,49],[77,27],[86,33],[94,49],[83,57],[82,81],[64,77],[55,82],[46,87]];
 // The campaign trail shares its coordinates with the mission pins.
 const waypoints=[[12,41],[25,39],[35,27],[31,66],[16,69],[25,88],[40,70],[43,36],[56,31],[55,33],[67,31],[68,29],[82,20],[94,36],[91,62],[80,69],[72,87],[58,75],[50,92]];
@@ -46,8 +46,7 @@ function renderCommand(){
  root.dataset.arms=page===1&&!workshop?'on':'off';
  $('wallet').hidden=false;
  $('bench').hidden=page!==1;
- $('lesson').hidden=true;
- drilling=false;
+ clearCoach();
  if(page===0){
   drawCampaignRoute();
   $('missionGo').textContent=(picked+1)+' · '+maps[picked][0];
@@ -58,10 +57,19 @@ function renderCommand(){
   $('honors').innerHTML=$('progress').innerHTML
  }
  if(page===1){
+  coachBench();
   $('arms').classList.toggle('red',!workshop);
   $('general').classList.toggle('red',workshop);
   if(!workshop)renderBranches()
  }
+}
+function coachBench(){
+ const hint=$('benchGuide');
+ const done=workshop?starsUsed()>0:weaponInvestment()>0||needsTraining(lastUnlocked());
+ hint.hidden=lessons.has('skip')||done;
+ if(hint.hidden)return;
+ if(workshop)hint.textContent=starsTotal()?'Yıldız harcamak için karta dokun.':'Yıldız için bir görev tamamla.';
+ else hint.textContent=akce>=prices[0]?'Parçayı seç, Akçe ile tak.':'Akçe için bir görev tamamla.'
 }
 const padlock='<svg class="padlock" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11V8a6 6 0 1 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="3" y="10" width="18" height="13" rx="3" fill="currentColor"/><path d="M12 14v5" stroke="#252425" stroke-width="3"/></svg>';
 function renderBranches(){
@@ -140,7 +148,7 @@ function renderBranches(){
    renderBranches();effect('pin');return
   }
   if(!buyWeaponStep(k,rank,gate?null:key)){buyButton.textContent='Kaydedilemedi';effect('deny');return}
-  syncStageOptions();syncWeaponCard(k);updateBrief();renderBranches();effect('perk');
+  syncStageOptions();syncWeaponCard(k);updateBrief();renderBranches();coachBench();effect('perk');
   if(lockedMission&&!needsTraining(target))receipt((target+1)+'. görev açıldı')
   const unlocked=board.querySelector('.node[data-rank="'+rank+'"]:not(.shut):not(.done)');
   if(unlocked)glint(unlocked,towerLights[k]);
@@ -213,7 +221,7 @@ function setupShutters(){
    doors.hidden=true;busy=false
   }
  }
- const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#confirmFresh,#skipLesson,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
+ const routes='#begin,#titleGear,#campaignBack,#campaignContinue,#confirmFresh,#titleBack,#tab0,#tab1,#tab2,#launch,#homeBtn,#next,#settingsReturn,#titleSettings form button';
  // Replay just the original control once closed. Internal navigation stays synchronous.
  document.addEventListener('click',e=>{
   if(!e.isTrusted)return;
@@ -286,7 +294,7 @@ function setupSteel(){
  const brief=document.querySelector('.brief');
  mission.append($('preview'),brief);
  brief.firstElementChild.insertAdjacentHTML('beforeend','<strong id="objective"></strong><div id="bounty"></div>');
- $('grid').addEventListener('click',e=>{if(!page&&e.target.closest('button'))briefing()});
+ $('grid').addEventListener('click',e=>{if(page===1&&workshop)coachBench();if(!page&&e.target.closest('button'))briefing()});
  $('missionGo').onclick=briefing;
  $('launch').onclick=()=>{mission.close();workshop=false;launch()};
  $('arms').onclick=()=>{workshop=false;renderMenu();effect('page')};
@@ -332,14 +340,10 @@ function setupSteel(){
   paintMixer()
  };
  paintMixer();
- $('skipLesson').onclick=()=>goHome();
- $('game').addEventListener('click',()=>{
-  if(!drilling||home)return;
-  if(active){drilling=false;$('lesson').hidden=true;return}
-  if(pads.some(p=>p.type>=0))lessonStep(3);
-  else if(selected)lessonStep(2);
-  else if($('lesson').dataset.step!=='0'||speed===2)lessonStep(1)
- });
+ $('skipLesson').onclick=()=>{
+  completeLesson('skip');clearCoach();guideTarget=null;
+  $('spell').classList.remove('lesson');effect('back');invalidate()
+ };
  window.addEventListener('resize',positionWheel);
  new ResizeObserver(positionWheel).observe(field);
  renderCommand()
@@ -350,17 +354,109 @@ function paintMixer(){
   input.style.setProperty('--value',input.value+'%')
  }
 }
-function lessonStep(i){
- const el=$('lesson'),b=$('advice');
- el.hidden=false;el.dataset.step=i;invalidate();
- b.querySelector('span').textContent=['Sağ üstten hızı değiştir veya duraklat.  ›','Kule kurmak için boş bir kareye dokun.','Silahı seç. Kurmak için tekrar dokun.','Sağ alttan ilk dalgayı başlat.'][i];
- b.onclick=()=>{if(!i)lessonStep(1)}
+// The first battle follows real selection and purchase state, so cancelling a
+// purchase or building on a different tile never strands the player in a step.
+const orders={
+ site:'Yol kenarında boş bir kareye dokun.',
+ boost:'Yıldızlı kareye dokun. Hasar %20 artar.',
+ mark:'Aynı kareye tekrar dokun.',
+ aim:'Menzili görmek için Yıldırım’a dokun.',
+ buy:'Kurmak için Yıldırım’a tekrar dokun.',
+ pan:'Haritayı sürükle veya mini haritaya dokun.',
+ go:'İlk dalgayı başlat.',
+ chest:'Altın için işaretli sandığa dokun.',
+ ice:'Altay’a dokun. Düşmanlar 3 sn donar.',
+ fork:'İki giriş var. Ok, saldırı yönünü gösterir.',
+ change:'Giriş değişti. Yeni oku takip et.',
+ rank:'Yeşil oka dokunarak kuleyi yükselt.',
+ locked:'Rütbeyi Silahlar sekmesinde aç.',
+ tuna:'Tuna yavaşlatır. Viraja yakın kur.',
+ fatih:'Fatih toplu düşmanları vurur.',
+ barbaros:'Barbaros iki ayrı hedefe füze atar.'
+};
+let coachTip='',coachTimer=0;
+function clearCoach(){
+ clearTimeout(coachTimer);coachTip='';
+ $('lesson').hidden=true
+}
+function fieldTip(id,ms=3800){
+ if(lessons.has('skip')||home||demo||classicRun)return;
+ clearTimeout(coachTimer);coachTip=id;
+ syncCoach();
+ coachTimer=setTimeout(()=>{
+  coachTip='';
+  if(id==='pan')completeLesson('pan');
+  if(id==='chest'){guideTarget=null;invalidate()}
+  if(id==='ice')$('spell').classList.remove('lesson');
+  syncCoach()
+ },ms)
+}
+function visibleSite(){
+ // Map pixels follow the camera, never the page or the phone orientation.
+ const x=p=>camera.x+camera.w*(p.x/boardWidth()-.5);
+ const margin=Math.max(0,camera.w/2-camera.dx-82);
+ const spots=pads.filter(p=>p.type===-1&&Math.abs(x(p))<margin&&p.y>=110&&p.y<=440);
+ return spots.find(p=>p.boost)||spots[0]
+}
+function syncCoach(){
+ const el=$('lesson');
+ if(home||demo||classicRun||paused||over||lessons.has('skip')){if(!el.hidden)el.hidden=true;return}
+ const intro=map===0&&!lessons.has('deploy')&&!best(0);
+ const armed=intro&&pads.some(p=>p.type>=0);
+ const weapon=['','tuna','fatih','barbaros'][choice];
+ let step='',point=null,stage=0;
+ if(intro&&armed&&wave)completeLesson('deploy');
+ if(intro&&!armed){
+  if(selected){step=choice<0?'aim':'buy';stage=choice<0?3:4}
+  else{
+   point=markedCell||visibleSite();
+   step=markedCell?'mark':point?.boost?'boost':'site';stage=markedCell?2:1
+  }
+ }else if(intro&&!wave&&!selected&&!markedCell){
+  if(!coachTip&&wideField()&&!lessons.has('pan'))return fieldTip('pan',3200);
+  step=coachTip==='pan'?'pan':'go';stage=5
+ }else if(selected?.type===-1&&weapon&&choice===map&&!best(map)){
+  if(!lessons.has(weapon)){completeLesson(weapon);return fieldTip(weapon,4700)}
+  if(coachTip===weapon)step=weapon
+ }else if(selected?.type>=0&&map<4){
+  const kind=$('cards').firstElementChild?.classList;
+  if(kind?.contains('locked')||kind?.contains('upgrade')&&!$('cards').firstElementChild.disabled){
+   const tip=kind.contains('locked')?'locked':'rank';
+   if(!lessons.has(tip)){completeLesson(tip);return fieldTip(tip,4400)}
+   if(coachTip===tip)step=tip
+  }
+ }
+ else if(!selected&&!markedCell&&active&&['chest','ice','fork','change'].includes(coachTip)&&!lessons.has(coachTip))step=coachTip;
+ if(step==='chest'&&(!guideTarget||!canTargetResource(guideTarget)||Math.abs(camera.x+camera.w*(guideTarget.x/boardWidth()-.5))>camera.w/2-camera.dx-24))step='';
+ if(!step){if(!el.hidden)el.hidden=true;return}
+ const changed=el.hidden||el.dataset.step!==step;
+ if(changed){
+  el.hidden=false;el.dataset.step=step;
+  $('orderText').textContent=orders[step];
+  $('orderSteps').innerHTML=stage?Array.from({length:5},(_,i)=>'<i'+(i<stage?' class="lit"':'')+'></i>').join(''):'';
+  if(!reduced)$('advice').animate?.([{opacity:.45},{opacity:1}],{duration:170})
+ }
+ const marker=$('orderSpot');
+ if(step==='chest')point=guideTarget;
+ marker.hidden=!point||step==='chest';
+ if(point){
+  marker.style.left='calc(50% + '+(camera.x+camera.w*(point.x/boardWidth()-.5))+'px)';
+  marker.style.top='calc(50% + '+(camera.y+camera.h*(point.y/600-.5))+'px)';
+  marker.style.width=Math.max(38,camera.h*.119)+'px'
+ }
+ el.toggleAttribute('data-top',!!point&&point.y>440||!!selected&&$('game').dataset.lower==='yes')
+}
+function coachPan(){
+ if(map!==0||home||demo||classicRun||lessons.has('pan')||lessons.has('skip')||lessons.has('deploy'))return;
+ completeLesson('pan');
+ if(coachTip==='pan')clearCoach();
+ syncCoach()
 }
 function positionWheel(){
  const box=$('cards'),game=$('game');
  if(game.hidden)return;
  game.dataset.focus=selected?'yes':'no';
- if(!selected)return;
+ if(!selected)return syncCoach();
  const f=gameBox(field),a=gameBox(game),d=Math.max(44,Math.min(90,a.height*.145)),radius=d*1.32;
  let x=f.left-a.left+selected.x*f.width/boardWidth(),y=f.top-a.top+selected.y*f.height/600;
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -370,7 +466,8 @@ function positionWheel(){
  x=clamp(x,inset+margin,a.width-inset-margin);y=clamp(y,top+margin,a.height-top-margin);
  box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--size',d+'px');
  game.dataset.side=x>a.width/2?'left':'right';
- game.dataset.lower=y>a.height*.54?'yes':'no';
+ game.dataset.lower=y>a.height*.5?'yes':'no';
+ syncCoach();
  // Keep the DOM order for tower selection. Only move the visual slots.
  const buttons=[...box.children],count=buttons.length;
  const cancel=buttons.findIndex(b=>b.classList.contains('cancel'));
