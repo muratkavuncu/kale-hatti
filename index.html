@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=599fe20c56">
+<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=6687d2d6d4">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -36,24 +36,37 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <button class="plate back" id="campaignBack" aria-label="Ana ekran">←</button>
  <h2>Sefer</h2>
  <div class="banner">
- <svg viewBox="0 0 120 120" aria-hidden="true" stroke-linejoin="round">
-  <defs><linearGradient id="blueMetal" x2=".4" y2="1"><stop stop-color="#e4f6ff"/><stop offset=".55" stop-color="#86afca"/><stop offset="1" stop-color="#466480"/></linearGradient></defs>
-  <path fill="url(#blueMetal)" d="M60 4 108 23V60Q105 96 60 116 15 96 12 60V23Z"/>
-  <path fill="#183247" d="M60 12 101 28V60Q98 90 60 108 22 90 19 60V28Z"/>
-  <path fill="#345f7e" stroke="#719db6" d="M60 18 95 32V60Q93 87 60 101 27 87 25 60V32Z"/>
-  <path fill="#244461" stroke="none" d="M60 18 95 32V60Q93 87 60 101Z"/>
+ <div class="crest">
+  <svg class="hills" viewBox="0 0 480 150" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+   <g id="campaignRidges">
+   <path opacity=".55" d="M0 56 33 69 63 45 76 49 116 18 159 70 174 62 224 89 275 74 315 35 349 63 380 46 397 55 434 25 480 68V150H0Z"/>
+   <path d="M0 48 48 82 76 65 111 92 142 84 190 111 225 96 287 104 341 73 367 93 408 75 450 98 480 71V150H0Z"/>
+   <path fill="#050f16" opacity=".44" d="M0 85 27 87 56 103 99 97 147 124 226 133 322 120 362 95 387 101 444 72 480 87V150H0Z"/>
+   </g>
+  </svg>
+  <svg class="insignia" viewBox="0 0 120 120" aria-hidden="true" stroke-linejoin="round">
+  <defs><linearGradient id="crestMetal" x2=".4" y2="1"><stop stop-color="#effff9"/><stop offset=".55" stop-color="#a0c9bd"/><stop offset="1" stop-color="#547d7b"/></linearGradient></defs>
+  <path fill="url(#crestMetal)" d="M60 4 108 23V60Q105 96 60 116 15 96 12 60V23Z"/>
+  <path fill="#0b2a30" d="M60 12 101 28V60Q98 90 60 108 22 90 19 60V28Z"/>
+  <path fill="#227766" stroke="#70baa1" d="M60 18 95 32V60Q93 87 60 101 27 87 25 60V32Z"/>
+  <path fill="#165053" stroke="none" d="M60 18 95 32V60Q93 87 60 101Z"/>
   <path fill="url(#eagleSteel)" d="M31 34H41V42H50V32H57V42H64V32H71V42H79V34H89V52L84 58V79H68V66Q60 55 52 66V79H36V58L31 52Z"/>
-  <path fill="#38455a" d="M42 60H46V69H42Z M74 60H78V69H74Z"/>
+  <path fill="#263537" d="M42 60H46V69H42Z M74 60H78V69H74Z"/>
   <path fill="#fff3ce" stroke="none" d="M33 48H87L85 51H35Z"/>
   <path fill="#dcb16c" d="M48 82L60 87 72 82 60 95Z"/>
  </svg>
- <div><h3>Türk tarihi</h3><small>Orhun’dan Dumlupınar’a</small><div id="honors"></div></div>
- <div><button class="flat blue" id="campaignContinue">Devam</button><button class="flat" id="firstFront">Yeni Oyun</button></div>
+ </div>
+ <div class="identity"><h3>Türk tarihi</h3><small>Orhun’dan Dumlupınar’a</small><div id="honors"></div></div>
+ <div class="marchActions"><button class="flat" id="campaignContinue">Devam</button><button class="flat" id="firstFront">Yeni Oyun</button></div>
  </div>
  <div class="banner drill">
- <svg viewBox="0 0 120 120" aria-hidden="true" stroke-linejoin="round">
+ <div class="crest">
+  <svg class="hills" viewBox="0 0 480 150" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+   <use href="#campaignRidges" transform="translate(480 0) scale(-1 1)"/>
+  </svg>
+  <svg class="insignia" viewBox="0 0 120 120" aria-hidden="true" stroke-linejoin="round">
   <defs>
-   <linearGradient id="eagleSteel" x2="0.35" y2="1"><stop stop-color="#eee4ca"/><stop offset=".55" stop-color="#b7a896"/><stop offset="1" stop-color="#716965"/></linearGradient>
+   <linearGradient id="eagleSteel" x2="0.35" y2="1"><stop stop-color="#ffedc9"/><stop offset=".55" stop-color="#d4b384"/><stop offset="1" stop-color="#826444"/></linearGradient>
    <g id="eagleWing" stroke="#302325" stroke-width="2">
     <path fill="url(#eagleSteel)" d="M58 48 31 36 5 16Q3 34 16 43L5 39Q9 53 24 60L12 58Q17 70 32 75L22 76 32 85 52 70Z"/>
     <path fill="#625653" stroke="none" d="m12 30 27 20 11 3-14 3Zm5 19 22 12 9-1-12 6Zm7 16 13 4 8-3-8 8Z"/>
@@ -62,15 +75,16 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
     <path fill="#ad9683" d="m56 64-12 20-8-1-4 8 8-3 7 4 5-5 8-15Z"/>
    </g>
   </defs>
-  <path fill="#34272a" d="M60 4 108 24V61Q105 96 60 116 15 96 12 61V24Z"/>
-  <path fill="#683938" stroke="#a68976" stroke-width="3" d="M60 10 102 28V60Q98 93 60 109 22 93 18 60V28Z"/>
+  <path fill="#241b17" d="M60 4 108 24V61Q105 96 60 116 15 96 12 61V24Z"/>
+  <path fill="#70462a" stroke="#c2905e" stroke-width="3" d="M60 10 102 28V60Q98 93 60 109 22 93 18 60V28Z"/>
   <use href="#eagleWing"/><use href="#eagleWing" transform="translate(120 0) scale(-1 1)"/>
   <path fill="url(#eagleSteel)" d="m60 59 14 36-8-3-6 10-6-10-8 3Z"/>
-  <path fill="#913d36" stroke="#dbccb4" stroke-width="3" d="M46 47 60 42 74 47V62L60 77 46 62Z"/>
+  <path fill="#93492c" stroke="#dbccb4" stroke-width="3" d="M46 47 60 42 74 47V62L60 77 46 62Z"/>
   <path fill="#efdfc6" stroke="none" d="M50 51 60 56 70 51V56L60 62 50 56Z M53 61 60 65 67 61 60 71Z"/>
  </svg>
- <div><h3>Talim</h3><small>Yeni cephe · Yakında</small></div>
- <button class="flat" id="drill" disabled aria-label="Talim kilitli"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="9" width="16" height="13" rx="3" fill="currentColor"/><path d="M12 13v5" stroke="#332f2e" stroke-width="3"/></svg></button>
+ </div>
+ <div class="identity"><h3>Talim</h3><small>Yeni cephe</small><div class="rankLine" aria-hidden="true"><i></i></div></div>
+ <button class="flat" id="drill" disabled aria-label="Talim kilitli"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="9" width="16" height="13" rx="3" fill="currentColor"/><path d="M12 13v5" stroke="#332f2e" stroke-width="3"/></svg><span>Yakında</span></button>
  </div>
 </div>
 <dialog id="freshPrompt" aria-labelledby="freshTitle">
@@ -257,4 +271,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=7f08cefeb8"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=f0b6db1de5"></script><script src="game.js?v=323f563ce4"></script><script src="language.js?v=b747e1cb97"></script></html>
+</div><script src="campaign.js?v=7f08cefeb8"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=f0b6db1de5"></script><script src="game.js?v=323f563ce4"></script><script src="language.js?v=8ac5931dfb"></script></html>
