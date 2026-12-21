@@ -182,7 +182,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideField()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideField()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,salvoWait,salvo,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -294,6 +294,11 @@ function restore(){
    for(const e of enemies)if(e.k===3)e.k=8
   }
   gates=currentFork()&&Array.isArray(r.gates)&&r.gates.length===queue.length&&r.gates.every(v=>v===0||v===1)?r.gates:queue.map(()=>0);
+  salvoWait=Number.isFinite(r.salvoWait)?Math.max(0,Math.min(salvoDelay,r.salvoWait)):0;
+  const strike=r.salvo;
+  if(active&&salvoWait>0&&strike&&valid(strike.next,rounds.length-1)&&
+     [strike.x,strike.y,strike.age].every(Number.isFinite)&&strike.x>=0&&strike.x<=boardWidth()&&strike.y>=0&&strike.y<=600&&
+     strike.age>=0&&strike.age<rounds[strike.next].at&&(!strike.next||strike.age>=rounds[strike.next-1].at))salvo=strike;
   speed=Math.min(speed,2);waveTime=Number.isFinite(r.waveTime)?r.waveTime:0;
   nextWaveIn=active||!wave?0:
    Number.isFinite(r.nextWaveIn)&&r.nextWaveIn>0?Math.min(waveBreak,r.nextWaveIn):waveBreak;
@@ -367,6 +372,9 @@ function teachWave(lane){
    completeLesson('fork')
   }
   return
+ }
+ if(wave===2&&!lessons.has('barrage')&&!hinted.has('barrage')&&!salvoWait&&enemies.length>=3&&typeof fieldTip==='function'){
+  hinted.add('barrage');fieldTip('barrage',4000);return
  }
  if(!lessons.has('chest')&&!hinted.has('chest')&&waveTime>=1){
   const target=resources.find(r=>canTargetResource(r)&&(!camera.w||Math.abs(camera.x+camera.w*(r.x/boardWidth()-.5))<camera.w/2-camera.dx-60));
@@ -527,7 +535,7 @@ function start(classic=false,short=false,run=null){
  nightMask=null;
  guideTarget=null;hinted=new Set();$('spell').classList?.remove('lesson');
  lastStats=null;tracks=[];remains.length=contacts.length=0;sparks=[];demo=false;prepare(+$('map').value,classic,run);resetCamera();waveTime=nextWaveIn=0;childrenPending=[];waveScale=routeDifficulty();
- coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=0;speed=1;
+ coins=225+20*levels[0];hp=15;wave=0;time=timer=cool=freeze=salvoWait=0;salvo=null;speed=1;
  enemies=[];shots=[];queue=[];gates=[];markedCell=selected=null;choice=-1;active=paused=over=false;
  terrain();panel();hud();
 }
@@ -540,7 +548,7 @@ function best(id=map){
 function finish(win){
  if(over)return;
  let payout=0;
- over=true;active=false;nextWaveIn=0;let stars=win?1+(hp>=8)+(hp===15):0;
+ salvo=null;over=true;active=false;nextWaveIn=0;let stars=win?1+(hp>=8)+(hp===15):0;
  const gained=Math.max(0,stars-best());
  const unlock=win&&!demo&&!best()&&map<3&&!weaponOpen(map+1);
  if(win&&!demo){
@@ -617,6 +625,9 @@ function hud(){
  waveButton();
  $('spell').disabled=!active||paused||over||cool>0;
  setIcon($('spell'),'chill',cool>0?'Altay, '+Math.ceil(cool)+' saniye sonra hazır':'Altay, birlikleri 3 saniye durdur',(cool>0?Math.ceil(cool):3)+' sn');
+ const gun=$('barrage'),seconds=Math.ceil(salvoWait);
+ gun.disabled=!active||paused||over||seconds>0||!enemies.some(e=>e.h>0);
+ setIcon(gun,'barrage',seconds?'Yaylım, '+seconds+' saniye sonra hazır':'Yaylım, en yoğun düşman grubuna üç atış',seconds?seconds+' sn':'×3');
  $('record').textContent=maps[map][0]+' · '+chronicle[map].year+'   '+ '★'.repeat(best())+'☆'.repeat(3);
  showWaves();
  $('pause').disabled=over;showStats();
@@ -818,6 +829,10 @@ function paintLocator(){
  g.fillStyle='#06131978';g.fillRect(0,0,m.width,100);
  for(const p of pads)if(p.type>=0){g.fillStyle='#9dffdc';g.fillRect(p.x/6-3,p.y/6-3,6,6)}
  for(const e of enemies){g.fillStyle='#ff7958';g.fillRect(e.x/6-3,e.y/6-3,6,6)}
+ if(salvo){
+  g.beginPath();g.arc(salvo.x/6,salvo.y/6,salvoRadius/6,0,Math.PI*2);
+  g.strokeStyle='#ffbf64';g.lineWidth=6;g.stroke()
+ }
  const door=path.at(-1);
  g.fillStyle='#a9d9ff';g.fillRect(door.x/6-5,door.y/6-5,10,10);
  const {dx,dy,x,y,w,h}=camera;
@@ -938,6 +953,85 @@ $('speed').onclick=()=>{speed=speed===1?2:1;effect('switch');hud();save()};
 $('pause').onclick=()=>{paused=!paused;if(paused)quietVoices();effect(paused?'pause':'resume');hud();save()};
 $('sound').onclick=toggleAudio;
 $('spell').onclick=()=>{completeLesson('ice');freeze=3;cool=25-2*levels[3];effect('frost');hud();save()};
+// Three staggered airbursts strike one fixed area. Predict the middle impact
+// using route distance so the reticle follows turns and both entrance lanes.
+const salvoDelay=30,salvoRadius=106;
+const rounds=[
+ {at:.48,x:-21,y:9},{at:.71,x:19,y:-15},{at:.94,x:4,y:12}
+];
+let salvo=null,salvoWait=0;
+function salvoTarget(){
+ const points=enemies.filter(e=>e.h>0).map(e=>{
+  const travel=Math.max(0,rounds[1].at-freeze);
+  const slow=Math.min(travel,Math.max(0,(e.slow||0)-freeze));
+  const d=Math.min(length,e.d+e.v*movementBoost(e)*(travel-slow*(1-(e.slowFactor??frostSpeed))));
+  return {...routePoint(d,e.lane),d}
+ }).sort((a,b)=>b.d-a.d);
+ let best=null,score=-1;
+ for(let i=0;i<points.length;i++){
+  const p=points[i];
+  for(let j=i;j<points.length;j++){
+   const q=points[j];
+   if(dist(p,q)>salvoRadius*2)continue;
+   const x=Math.max(12,Math.min(boardWidth()-12,(p.x+q.x)/2));
+   const y=Math.max(12,Math.min(588,(p.y+q.y)/2));
+   let value=0;
+   for(const v of points)for(const r of rounds){
+    const dx=x+r.x-v.x,dy=y+r.y-v.y,d2=dx*dx+dy*dy;
+    if(d2<=salvoRadius*salvoRadius)value+=1-d2*.000006
+   }
+   if(value>score){score=value;best={x,y}}
+  }
+ }
+ return best
+}
+$('barrage').onclick=()=>{
+ if(!active||paused||over||salvoWait>0||salvo)return;
+ const target=salvoTarget();
+ if(!target)return;
+ salvo={...target,age:0,next:0};salvoWait=salvoDelay;
+ completeLesson('barrage');effect('barrage',salvo.x);hud();save()
+};
+function advanceSalvo(dt){
+ if(!salvo)return;
+ salvo.age+=dt;
+ while(salvo.next<rounds.length&&salvo.age>=rounds[salvo.next].at){
+  const round=rounds[salvo.next++],x=salvo.x+round.x,y=salvo.y+round.y;
+  effect('ember',x);
+  if(!reduced)contacts.push({x,y,a:1.9,k:2,at:time,seed:salvo.next*2,size:1.35,radius:salvoRadius,life:.43});
+  for(const e of enemies){
+   if(e.h<=0||Math.hypot(e.x-x,e.y-y)>salvoRadius)continue;
+   // One normal infantry health pool per volley. Armour and boss health still matter.
+   const power=Math.ceil(.37*e.max/unitsDB[e.k][1]);
+   hitUnit(e,power)
+  }
+ }
+ if(salvo.next===rounds.length)salvo=null
+}
+function drawSalvo(){
+ if(!salvo)return;
+ const {x,y,age}=salvo;
+ c.save();c.translate(x,y);
+ oval(0,0,salvoRadius,salvoRadius,'#e7762826');
+ ring(0,0,salvoRadius,'#4026179c',6);
+ ring(0,0,salvoRadius,'#ffb36a',2.6);
+ for(let i=0;i<4;i++){
+  line(0,89,0,116,'#54271f',8);line(0,89,0,116,'#ffe5a9',4);
+  c.rotate(Math.PI/2)
+ }
+ if(!reduced){
+  ring(0,0,Math.max(10,90-175*age),'#ffdc9aac',2);
+  for(const r of rounds){
+   const t=(r.at-age)/.41;
+   if(t<0||t>1)continue;
+   c.save();c.translate(r.x+112*t,r.y-330*t);c.rotate(.33);
+   poly('#f872278c',-7,0,0,-86,7,0);poly('#ffdf89',-4,0,0,-58,4,0);
+   oval(0,0,7,14,'#34251f');oval(0,1,5,11,'#ffbc54');rect(-4,-6,8,6,'#70503c');
+   c.restore()
+  }
+ }
+ c.restore()
+}
 function roster(n){
  if(!classicRun)return [...(waveList()[n-1]||[])];
  return classicRoster(n)
@@ -1459,6 +1553,7 @@ function closedPad(p){
  return waveTime>=4&&waveTime<10&&p===lavaPad()
 }
 const scoutRush=e=>e.k===4&&e.age%3<.7;
+const movementBoost=e=>(scoutRush(e)?1.7:wheelRush(e)?1.35:1)*(biomeIs('ice')&&!airborne(e.k)?1.15:1);
 function tick(dt){
  time+=dt;healthClock+=dt/speed;
  for(let i=contacts.length-1;i>=0;i--){
@@ -1488,7 +1583,10 @@ function tick(dt){
    e.slow=e.slowTime=2;e.slowFactor=.5
   }
  }
- let old=Math.ceil(cool);cool=Math.max(0,cool-dt);freeze=Math.max(0,freeze-dt);if(old!==Math.ceil(cool))hud();
+ const old=Math.ceil(cool),oldSalvo=Math.ceil(salvoWait);
+ cool=Math.max(0,cool-dt);freeze=Math.max(0,freeze-dt);
+ salvoWait=Math.max(0,salvoWait-dt);
+ if(old!==Math.ceil(cool)||oldSalvo!==Math.ceil(salvoWait))hud();
  timer-=dt;
  if(queue.length&&timer<=0){
  // Space added waves along the late-game curve without an abrupt jump in HP.
@@ -1520,13 +1618,14 @@ function tick(dt){
  e.age=(e.age||0)+(freeze?0:dt);
  if(!freeze&&e.k===6&&e.h>0)e.h=Math.min(e.max,e.h+e.max*.03*dt);
  if(boss(e.k))bossAction(e);
- const boost=(scoutRush(e)?1.7:wheelRush(e)?1.35:1)*(biomeIs('ice')&&!airborne(e.k)?1.15:1);
+ const boost=movementBoost(e);
  const prev=e.d;
  e.slow-=dt;if(!freeze)e.d+=dt*e.v*boost*(e.slow>0&&e.k!==7?(e.slowFactor??frostSpeed):1);
  Object.assign(e,routePoint(e.d,e.lane));
  if(e.d>prev)leaveTrack(e,prev);
  if(e.d>=length){pulse(e.x-18,e.y,'#ff7368','−'+unitsDB[e.k][3]+' ♥',44);e.h=0;hp=Math.max(0,hp-unitsDB[e.k][3]);showBreach();if(hp)effect('breach',e.x);if(!hp)return finish(false)}
  }
+ advanceSalvo(dt);
  const earned=fireTowers(dt);
  let count=enemies.length;enemies=enemies.filter(e=>e.h>0);
  if(childrenPending.length){enemies.push(...childrenPending);childrenPending=[];hud()}
@@ -1536,7 +1635,7 @@ function tick(dt){
  guideTarget=null;$('spell').classList?.remove('lesson');
  if(wave===waveCount()){shots=[];clearFocus();return finish(true)}
  shots=shots.filter(s=>s.target.id!=null);
- active=false;nextWaveIn=waveBreak;coins+=35;freeze=0;quietVoices('end');effect('clear');hud();save()
+ salvo=null;active=false;nextWaveIn=waveBreak;coins+=35;freeze=0;quietVoices('end');effect('clear');hud();save()
  }
 }
 let c=ctx;
@@ -4080,7 +4179,7 @@ function draw(){
 
  drawFallenHealth();
  drawUnitLayer(opening,drawUnit);
- drawContacts();
+ drawSalvo();drawContacts();
  drawUnitLayer(opening,drawHealth);
  garageDoor(opening,distance<120);
  for(const s of shots)paintShot(s);
@@ -4197,11 +4296,13 @@ function shower(node,count=10,wide=false){
 }
 let lastStats;
 function showStats(){
- const go=$('go'),ice=$('spell');
+ const go=$('go'),ice=$('spell'),gun=$('barrage');
  if(!go.classList)return;
  const prev=lastStats;
  go.classList.toggle('running',active&&!earlyBonus());
  go.style.setProperty('--fill',active?Math.max(0,100-100*(queue.length+enemies.length)/Math.max(1,roster(wave).length))+'%':'0%');
+ gun.classList.toggle('charging',salvoWait>0);
+ gun.style.setProperty('--fill',100*(1-salvoWait/salvoDelay)+'%');
  ice.classList.toggle('charging',active&&cool>0);
  ice.style.setProperty('--fill',100*(1-cool/(25-2*levels[3]))+'%');
  $('speed').setAttribute('aria-pressed',String(speed===2));
@@ -4214,10 +4315,11 @@ function showStats(){
    glint($('life'),'#ff5040');
   }
   if(prev.wave!==wave)glint($('wave'),'#68dfff');
+  if(prev.salvoWait>0&&!salvoWait&&active)glint(gun,'#ffbe72');
   if(prev.cool>0&&cool<=0&&active)glint(ice,'#82edff');
   if(prev.active&&!active&&!over){glint(go);shower($('gold'),7)}
  }
- lastStats={coins,hp,wave,cool,active}
+ lastStats={coins,hp,wave,cool,salvoWait,active}
 }
 function setupFullscreen(){
  const root=document.documentElement,help=$('screenHelp');

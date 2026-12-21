@@ -404,9 +404,9 @@
 #playArea #game .waveTools button{top:auto;bottom:1cqh;display:flex;flex-flow:column;gap:0;width:max(56px,13cqh);height:max(48px,12cqh);font-size:clamp(13px,2.7cqh,23px);line-height:1;color:#fff;text-shadow:0 1px #111;box-shadow:var(--bevel);background:#414345}
 #playArea #game #spell{left:var(--edge);background:#34566b}
 #playArea #game #go:enabled{background:#a61c17}
-#playArea #game #go.running:after,#playArea #game #spell.charging:after{bottom:5px;left:10px;right:10px;width:auto;height:2px}
+#playArea #game #go.running:after,#playArea #game :is(#spell,#barrage).charging:after{bottom:5px;left:10px;right:10px;width:auto;height:2px}
 #playArea #game #spell:not(.charging):after{display:none}
-#playArea #game #spell:disabled{filter:saturate(.4) brightness(.8)}
+#playArea #game :is(#spell,#barrage):disabled{filter:saturate(.4) brightness(.8)}
 #playArea #game #intel{position:absolute;bottom:1cqh;left:calc(var(--edge) + max(56px,13cqh) + 5px);width:max(176px,32cqh);background:#292825dd;border:2px solid #151515;border-radius:6px;padding:0 5px;gap:1px;max-height:none;z-index:1;pointer-events:none}
 #playArea #game #intel .waveRow{min-height:0;height:max(22px,5.25cqh);padding:0}
 #playArea #game #intel .gem{height:100%;width:auto;max-height:5cqh}
@@ -765,9 +765,19 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 #playArea #game header .stats #wave{grid-area:3/1;letter-spacing:-.04em}
 #playArea #game header .stats #gold svg{height:1.2em}
 #playArea #game .waveTools button{width:var(--dock);height:max(48px,var(--hud));bottom:var(--safeY);right:var(--safeX);font-size:clamp(13px,2.35cqh,17px)}
-#playArea #game #spell{left:var(--safeX);right:auto}
+#playArea #game #spell{left:var(--safeX);right:auto;--glow:#50dcff54}
+#playArea #game #barrage{
+ left:calc(var(--safeX) + var(--dock) + var(--gap));right:auto;
+ background:linear-gradient(#a74e32,#76321e);--ink:#ffbc75;--glow:#ffad5354;color:#ffecd4
+}
+#playArea #game #barrage.charging{background:#502f27;opacity:1;filter:none}
+#playArea #game #barrage .ico{stroke-width:1.5;fill:currentColor}
+#playArea #game #lesson:not([data-top]) #advice{
+ margin-left:calc((var(--dock) + var(--gap)) / 2);
+ max-width:calc(100cqw - 3 * var(--dock) - 2 * var(--safeX) - var(--gap) - 16px)
+}
 #playArea #game #intel,#playArea #game #intel:has(.foe:nth-of-type(3)){
- bottom:var(--safeY);left:50%;translate:-50% 0;width:max-content;max-width:calc(100cqw - 2 * var(--step) - 8px);
+ bottom:var(--safeY);left:calc(50% + (var(--dock) + var(--gap)) / 2);translate:-50% 0;width:max-content;max-width:calc(100cqw - 3 * var(--dock) - 2 * var(--safeX) - var(--gap) - 16px);
  padding:1px 7px;flex-direction:row;align-items:center;gap:8px;background:#151e22d9;box-shadow:inset 0 0 0 1px #c8dcee44
 }
 #playArea #game #intel .waveRow+.waveRow{border:0;border-left:1px solid #cad8dd55;padding-left:7px}
@@ -971,6 +981,7 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 #game:has(#lesson[data-step="go"]:not([hidden])) #go,
 #game:has(#lesson[data-step="pan"]:not([hidden])) #overview,
 #game:has(#lesson[data-step="rank"]:not([hidden])) #cards .upgrade,
+#game:has(#lesson[data-step="barrage"]:not([hidden])) #barrage,
 #game:has(#lesson[data-step="ice"]:not([hidden])) #spell{
  outline:3px solid #adffe0;outline-offset:1px;filter:drop-shadow(0 0 5px #65ffd8)
 }

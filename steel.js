@@ -366,6 +366,7 @@ const orders={
  pan:'Haritayı sürükle veya mini haritaya dokun.',
  go:'İlk dalgayı başlat.',
  chest:'Altın için işaretli sandığa dokun.',
+ barrage:'Yaylım’a dokun. Kalabalık grubu vur.',
  ice:'Altay’a dokun. Düşmanlar 3 sn donar.',
  fork:'İki giriş var. Ok, saldırı yönünü gösterir.',
  change:'Giriş değişti. Yeni oku takip et.',
@@ -427,7 +428,7 @@ function syncCoach(){
    if(coachTip===tip)step=tip
   }
  }
- else if(!selected&&!markedCell&&active&&['chest','ice','fork','change'].includes(coachTip)&&!lessons.has(coachTip))step=coachTip;
+ else if(!selected&&!markedCell&&active&&['chest','ice','barrage','fork','change'].includes(coachTip)&&!lessons.has(coachTip))step=coachTip;
  if(step==='chest'&&(!guideTarget||!canTargetResource(guideTarget)||Math.abs(camera.x+camera.w*(guideTarget.x/boardWidth()-.5))>camera.w/2-camera.dx-24))step='';
  if(!step){if(!el.hidden)el.hidden=true;return}
  const changed=el.hidden||el.dataset.step!==step;
@@ -464,7 +465,10 @@ function positionWheel(){
  const margin=radius+d*.55;
  const left=Math.max(0,f.left-a.left),top=Math.max(0,f.top-a.top);
  const inset=Math.min((a.width-2*margin)/2,Math.max(left,parseFloat(getComputedStyle($('spell')).width)+10));
- x=clamp(x,inset+margin,a.width-inset-margin);y=clamp(y,top+margin,a.height-top-margin);
+ x=clamp(x,inset+margin,a.width-inset-margin);
+ const skills=gameBox($('barrage'));
+ const lowerEdge=x-margin<skills.left-a.left+skills.width+4?skills.top-a.top-4:a.height-top;
+ y=clamp(y,top+margin,lowerEdge-margin);
  box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--size',d+'px');
  game.dataset.side=x>a.width/2?'left':'right';
  game.dataset.lower=y>a.height*.5?'yes':'no';

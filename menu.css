@@ -322,7 +322,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offs
 #grid.stages button:has(em) .routeMark{right:19%}
 @container (max-height:570px) or (max-width:970px){#grid .routeMark{display:none}}
 @container (max-height:430px) and (min-width:800px){#grid.stages .routeMark{display:block;height:54%;width:29%;left:32%;top:23%;opacity:.65}}
-#game #go:disabled:after,#spell:after{
+#game #go:disabled:after,#spell:after,#barrage.charging:after{
  content:"";position:absolute;pointer-events:none;bottom:1px;left:5%;width:90%;height:3px;border-radius:4px;
  background:linear-gradient(to right,var(--ink,var(--aqua)) var(--fill,0%),#0003 var(--fill,0%))
 }
@@ -358,8 +358,8 @@ button:focus-visible,select:focus-visible{outline:2px solid #9af4ef;outline-offs
  @keyframes traceRoute{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
  #grid .active .routeMark path{stroke-dasharray:1;animation:traceRoute .55s ease-out both}
  @keyframes timedEntry{from{opacity:.4;filter:brightness(1.6)}to{opacity:1;filter:brightness(1)}}
- @keyframes breathe{50%{box-shadow:inset 0 0 17px #50dcff4d,0 0 10px #50dcff42}}
- #game #spell:enabled{animation:breathe 2.2s ease-in-out infinite}
+ @keyframes breathe{50%{box-shadow:var(--bevel),inset 0 0 16px var(--glow),0 0 8px var(--glow)}}
+ #game :is(#spell,#barrage):enabled{animation:breathe 2.2s ease-in-out infinite}
  #options[open],#veil:not([hidden]) #title,#ranks:not([hidden]){animation:timedEntry .34s ease-out}
  @keyframes salute{0%{rotate:-12deg;scale:.86}60%{rotate:5deg;scale:1.08}100%{rotate:0deg;scale:1}}
  #grid.guide button.active .gem,#cards button.active .gem{animation:salute .35s ease-out}

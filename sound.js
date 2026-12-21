@@ -125,6 +125,13 @@ const ranks={
 };
 function effect(key,x=480,rank=1,burst=72){
  if(muted||!audio||!volume||typeof clips==='undefined')return;
+ if(key==='barrage'){
+  initMix();
+  const now=audio.currentTime;
+  playVoice('pin','ui',.23,.78,480,now);
+  for(let i=0;i<3;i++)playVoice('hit2'+i,'launch',.35,.84+.07*i,x,now+i*.11/speed);
+  return
+ }
  if(key==='back'){
   initMix();
   const now=audio.currentTime;

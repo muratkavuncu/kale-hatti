@@ -73,6 +73,8 @@ const languageUI=(()=>{
   "Cephe korundu!":"Front secured!","Kale düştü":"Fortress lost","Tekrar oyna":"Retry","Oyun bitti":"Game over",
   "Kaydedilemedi":"Save failed","Yükseltme kaydedilemedi.":"Upgrade could not be saved.",
   "Tarayıcıda kayıt yapılamıyor":"Browser storage unavailable","Görseller yüklenemedi.":"Could not load artwork.",
+  "Yaylım, en yoğun düşman grubuna üç atış":"Barrage, fire three shells at the largest group",
+  "Yaylım’a dokun. Kalabalık grubu vur.":"Tap Barrage to strike the largest group.",
   "Altay, birlikleri 3 saniye durdur":"Altay, freeze units for 3 seconds",
   "Preveze fırtınası · Menzil %15 azalır":"Preveze storm · 15% less range",
   "Plevne ateşi · İşaretli yuva 6 sn kapanır":"Plevne fire · Marked site disabled for 6 seconds",
@@ -119,6 +121,7 @@ const languageUI=(()=>{
    .replace(/(\d+)\. dalga/g,'Wave $1')
    .replace(/(\d+) altın daha gerekiyor/g,'Need $1 more gold')
    .replace(/Sonraki dalgayı erken çağır, /g,'Call the next wave early, ')
+   .replace(/Yaylım, (\d+) saniye sonra hazır/g,'Barrage ready in $1 seconds')
    .replace(/Altay, (\d+) saniye sonra hazır/g,'Altay ready in $1 seconds')
    .replace(/%(\d+(?:[.,]\d+)?)/g,'$1%')
    .replace(phrases,(_,prefix,key)=>prefix+en[key])
