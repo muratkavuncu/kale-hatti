@@ -752,9 +752,9 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 #playArea #game #field{width:min(calc(100cqw - 2 * var(--step)),160cqh);box-shadow:none}
 #playArea #game>header button{top:var(--safeY);right:var(--safeX)}
 #playArea #game>header button .ico{width:calc(var(--hud)*.47);height:calc(var(--hud)*.47)}
-#playArea #game #speed{top:var(--safeY);right:var(--safeX)}
-#playArea #game #pause{top:calc(var(--safeY) + var(--pitch));right:var(--safeX)}
-#playArea #game #settings{top:calc(var(--safeY) + 2 * var(--pitch));right:var(--safeX)}
+#playArea #game #settings{top:var(--safeY);right:var(--safeX)}
+#playArea #game #speed{top:calc(var(--safeY) + var(--pitch));right:var(--safeX)}
+#playArea #game #pause,#playArea #game #veil.paused.compact #next{top:calc(var(--safeY) + 2 * var(--pitch));right:var(--safeX)}
 #playArea #game #homeBtn{left:var(--safeX);right:auto;top:calc(var(--safeY) + 2 * var(--pitch) + 5px)}
 #playArea #game header .stats{
  top:var(--safeY);left:var(--safeX);width:var(--dock);height:calc(2 * var(--pitch));
@@ -772,13 +772,12 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
 }
 #playArea #game #intel .waveRow+.waveRow{border:0;border-left:1px solid #cad8dd55;padding-left:7px}
 #playArea #game[data-focus=yes] #intel{visibility:hidden}
-#playArea #game #veil.paused.compact #next{right:var(--safeX);top:calc(var(--safeY) + var(--pitch));width:var(--hud);height:var(--hud);font-size:13px}
+#playArea #game #veil.paused.compact #next{width:var(--hud);height:var(--hud);font-size:13px}
 #playArea #game #veil.paused.compact #next span{display:none}
 #playArea #game #veil.paused.compact #next svg{display:block;width:22px;height:22px}
 @container(min-aspect-ratio:21/10) or (max-height:290px) or (max-aspect-ratio:3/2){
  #playArea #game #speed{top:var(--safeY);right:calc(var(--safeX) + var(--pitch))}
- #playArea #game #pause,#playArea #game #veil.paused.compact #next{top:var(--safeY);right:var(--safeX)}
- #playArea #game #settings{top:var(--safeY);right:calc(var(--safeX) + 2 * var(--pitch))}
+ #playArea #game #pause,#playArea #game #veil.paused.compact #next{top:var(--safeY);right:calc(var(--safeX) + 2 * var(--pitch))}
 }
 @container(max-aspect-ratio: 3/2) or (min-aspect-ratio:21/10){
  #playArea #game header .stats{width:calc(2 * var(--hud) + 4px);height:calc(1.34 * var(--hud));grid-template:1.24fr 1fr/ .82fr 1.18fr;padding:5px 6px}
