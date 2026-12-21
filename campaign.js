@@ -818,28 +818,55 @@ function renderMenu(){
  }
  if(typeof renderCommand==="function")renderCommand()
 }
-function preview(i){
- // Use the actual battlefield at reduced resolution, without mutating the saved run.
- const canvas=$('preview'),p=canvas.getContext('2d');
- const prior={map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells};
- const run=readRun(i);
- prepare(i,usesClassic(run),run);terrain();
- canvas.style.aspectRatio=boardWidth()+' / 600';
- p.drawImage(back,0,0,canvas.width,canvas.height);
- p.save();p.scale(canvas.width/boardWidth(),canvas.height/600);
- const r=adaptRoad(run);c=p;garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
- paintRunLighting(r);
- entrySigns(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2);
- const deployed=[];
- savedSites(r).forEach(({x,y,boost},id)=>{
-  let k=r?.pads?.[id]?.type;
-  if(types[k]&&[1,2,3].includes(r.pads[id].level)){
-   const tower=r.pads[id];
-   deployed.push({...tower,x,y,boost,angle:Number.isFinite(tower.angle)?tower.angle:0})
+function previewGates(lane){
+ // Mark only the next approach, including when the second entrance is in use.
+ const fork=currentFork();
+ if(!fork||lane===0||lane===1){
+  const branch=fork&&lane===1,offset=branch?fork.offset:0;
+  const a=routePoint(offset,branch),b=routePoint(offset+78,branch);
+  c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+  oval(0,3,35,35,'#10192166');
+  oval(0,0,32,32,'#512a23');ring(0,0,30,'#ffd39a',4);
+  for(const x of [-18,-1])poly('#ffb154',x,-16,x+10,-16,x+22,0,x+10,16,x,16,x+11,0);
+  c.restore()
+ }
+ const end=path.at(-1);
+ c.save();c.translate(end.x,end.y);c.rotate(garageAngle());
+ for(const side of [-1,1]){
+  for(const [ink,w] of [['#102e40',12],['#86f7ff',6]]){
+   line(-32,side*22,-32,side*44,ink,w);
+   line(-32,side*44,-8,side*44,ink,w)
   }
- });
- fieldTowers(deployed,null);
- p.restore();c=ctx;({map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells}=prior)
+ }
+ c.restore()
+}
+function preview(i){
+ const canvas=$('preview'),p=canvas.getContext('2d');
+ const prior={map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells,c};
+ const run=readRun(i);
+ try{
+  prepare(i,usesClassic(run),run);terrain();
+  // Match the bitmap to the real field, including older 960-wide saves.
+  if(canvas.width!==boardWidth())canvas.width=boardWidth();
+  canvas.style.aspectRatio=canvas.width+' / '+canvas.height;
+  p.save();
+  try{
+   p.imageSmoothingQuality='high';
+   p.drawImage(back,0,0,canvas.width,canvas.height);
+   const r=adaptRoad(run);c=p;
+   garageDoor(0,false);loadResources(r?.resources,r?.paid,r?.siteVersion);drawResources(true);
+   p.save();p.globalAlpha=.7;paintRunLighting(r);p.restore();
+   const deployed=[];
+   savedSites(r).forEach(({x,y,boost},id)=>{
+    const tower=r?.pads?.[id];
+    if(types[tower?.type]&&[1,2,3].includes(tower.level)){
+     deployed.push({...tower,x,y,boost,angle:Number.isFinite(tower.angle)?tower.angle:0})
+    }
+   });
+   fieldTowers(deployed,null);
+   previewGates(r?.active?r.gates?.[0]:((r?.wave||0)+1)%2)
+  }finally{p.restore()}
+ }finally{({map,path,activeRoad,pads,length,back,resources,breakables,classicRun,buildCells,c}=prior)}
 }
 function setupMenu(){
  weaponPicks=loadWeaponPicks();

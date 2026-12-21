@@ -34,6 +34,7 @@ function briefing(){
  $('episode').textContent=chronicle[picked].caption;
  $('medals').setAttribute('aria-label','Kazanılan yıldız '+stars+' / 3');
  $('medals').innerHTML=[1,2,3].map(n=>missionStar(stars>=n)).join('');
+ m.classList.toggle('panorama',$('preview').width>2*$('preview').height);
  m.classList.toggle('training',locked);
  $('objective').hidden=!locked;
  $('objective').innerHTML=locked?trainingLabel(picked)+' '+icon('akce'):'';
