@@ -846,8 +846,8 @@
 #playArea #game #options .settingsActions #dismiss span{font-size:.94em}
 html[lang=en] #playArea #game #music:after{content:'Music'}
 html[lang=en] #playArea #game #sound:after{content:'Sound'}
-html[lang=en] #playArea #game #cards .sealed b:after{content:none}
-html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
+html:not([lang=tr]) #playArea #game #cards .sealed b:after{content:none}
+html:not([lang=tr]) #playArea #game #cards .sealed b:before{content:'M'}
 @container(max-width:520px){
  #playArea .languageChoice>svg{display:none}
 }
@@ -1101,3 +1101,57 @@ html[lang=en] #playArea #game #cards .sealed b:before{content:'M'}
  padding:2px 9px;font-size:clamp(13px,2.6cqh,20px);line-height:1.15;white-space:nowrap
 }
 #home[data-arms="off"] #benchGuide{left:50%}
+
+/* The field manual reuses unit rows for ranks and support. */
+#guideTabs{position:absolute;left:50%;top:1.3cqh;translate:-50%;display:flex;gap:4px;z-index:4}
+#playArea #guideTabs button{font:700 clamp(13px,3.5cqh,26px) Chakra,sans-serif;min-width:clamp(78px,15cqw,195px);padding:0 5px;height:var(--btn);background:#504c49;border-radius:var(--corner);box-shadow:var(--bevel)}
+#playArea #guideTabs button[aria-pressed=true]{background:linear-gradient(#a5463b,#732421)}
+#playArea #home[data-page="2"] #wallet{display:none}
+#playArea #home[data-page="2"] #grid.guide{top:max(17%,56px)}
+#playArea #home[data-page="2"] #grid.support{left:10%;right:10%}
+#playArea #home[data-page="2"]:has(.guns) #weaponList{grid-template-rows:repeat(4,minmax(44px,1fr))}
+#playArea #home #grid.guide button{min-width:0;min-height:44px;gap:1cqw;padding:1cqh 1.4cqw}
+#playArea #home #grid.guide button>.guideCaption{display:grid;gap:.25em;text-align:left;white-space:normal}
+#playArea #grid .guideCaption small,#playArea #home #grid.guide button.active>small{display:block;line-height:1.1;font-size:clamp(13px,3.2cqh,24px);white-space:normal;color:#d8d7c8;margin:0}
+#playArea #home #grid.guide:not(.guns,.support) button.active{grid-template-columns:6% 14% 25% 1fr}
+#playArea #home #grid.guide:is(.guns,.support) button>small{display:flex;gap:1cqw;align-items:center;font-size:clamp(13px,3.3cqh,22px)}
+#playArea #home #grid.guide .supportArt{display:grid;place-items:center;font-size:clamp(30px,9cqh,74px);color:#ffae72}
+#playArea #home #grid.guide button:first-child .supportArt{color:#89deff}
+#playArea #home #grid.guide button:last-child .supportArt{color:#e8d6a5}
+#playArea #home #grid.shop{grid-template:1fr/repeat(5,minmax(0,1fr));left:4%;right:4%;gap:1.3cqw;top:max(28%,90px)}
+#playArea #home #grid.shop button{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:.8cqh .35cqw;gap:0;min-width:0;--hue:#ebc591}
+#playArea #home #grid.shop .perkBadge{width:min(13cqw,21cqh);height:min(13cqw,21cqh);max-height:none}
+#playArea #home #grid.shop .perkInfo{display:grid;justify-items:center;gap:.6cqh;width:100%;text-align:center}
+#playArea #home #grid.shop .perkInfo strong{font-size:clamp(13px,min(2.2cqw,3.9cqh),32px);text-align:center}
+#playArea #home #grid.shop .perkLevel{display:none}
+#playArea #home #grid.shop .perkTrack{width:86%;margin:0;height:clamp(4px,1.2cqh,9px)}
+#playArea #home #grid.shop .perkStat{display:flex;align-items:center;justify-content:center;gap:.24em;margin:0;font-size:clamp(13px,min(1.65cqw,3.3cqh),24px)}
+#playArea #home #grid.shop .perkStat :is(em,span){font:inherit}
+#playArea #home #grid.shop .perkPrice{position:static;width:75%;height:auto;padding:.12em;font-size:clamp(14px,4cqh,30px)}
+@container(max-width:710px) or (max-height:320px){
+ #playArea #home #grid.shop .perkStat .ico{display:none}
+ #playArea #home #grid.shop .perkBadge{height:min(10cqw,16cqh)}
+ #playArea #home #grid.shop{bottom:8%;left:2%;right:2%;gap:1cqw}
+ #playArea #home #grid.guide button{padding:2px 5px}
+ #playArea #home #grid.guide.guns button{grid-template-columns:6% 12% 1fr auto}
+}
+
+#playArea #game #options .settingsActions #dismiss span{display:none}
+#playArea #game #options .settingsActions #dismiss .ico{width:1.45em;height:1.45em}
+#playArea #game #options .languageChoice>svg{display:none}
+#playArea #home #grid.guide:is(.guns,.support) button>small{padding-right:.5em}
+#playArea #guideTabs button{padding-inline:.7em}
+#playArea #home #grid.guide button:not(.active) .guideCaption small{color:#d4d2c7}
+#playArea #game #options .settingsActions button{min-width:44px}
+@container (max-width:540px){
+ #playArea #titleSettings .infoRow>.plate{width:102px;font-size:13px}
+ #playArea #game #options[open]{width:96cqw}
+}
+
+html[lang=es] #playArea #game #music:after{content:'Música'}
+html[lang=es] #playArea #game #sound:after{content:'Sonido'}
+html[lang=de] #playArea #game #music:after{content:'Musik'}
+html[lang=de] #playArea #game #sound:after{content:'Ton'}
+#playArea #mission.panorama:not(.training):has(.i-heart) #episode{display:none}
+#playArea #mission.panorama:not(.training):has(.i-heart) #details{grid-area:2/1/3/3}
+#playArea #mission.panorama:not(.training):has(.i-heart) #bounty{grid-area:1/2}

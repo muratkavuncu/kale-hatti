@@ -20,7 +20,7 @@ function newCampaign(){
  campaignPrefix=prefix;
  sessionStars.length=0;levels=loadLevels();firstTactics.fill(0);
  invested.fill(0);weaponPicks=loadWeaponPicks();
- lessons.clear();seenUnits.clear();guideClass=0;
+ lessons.clear();seenUnits.clear();guideClass=0;guideTab=guideGun=0;
  family=trackIndex=rankIndex=0;workshop=false;
  goHome();return true
 }
@@ -141,7 +141,15 @@ const reinforcements=[
  'u22 o13f6 k14m6 i17o7','c22 n13t5 f16i9 c17t8','o23 u19n7 f14m8 p17t9',
  'f18 n14o7 t13m6 i19f10 o17c11','c23 n14o8 m14t7 f17c10 o19t10'
 ];
-const shortRun=run=>!!(run?.wave&&run.waveEdition!==2);
+// Keep both previously published wave orders intact for games already underway.
+const lastGuard=[
+ 'p20 p22','v16 p15v7','u18 v15u7','r19 u13r9','i21 r16i7',
+ 'u23 r17i8 i22','m11 v19 i18m6','k17 r18 k13m8','t12 k19 r16t8','c22 i20 t14v8',
+ 'f16 k22 f13t9','c24 f17 k16c9','n16 m13 n15f9','i25 t14 c18i9','o23 n16 o17n10',
+ 'u24 o19 f17 i18o10','c24 n16 t16 c17f11','o25 u24 f18 o19m9','f20 n18 i24 f18n12','c25 m16 f19 c19o12'
+];
+const shortRun=run=>!!(run?.wave&&![2,3].includes(run.waveEdition));
+const waveSet=(id,run)=>shortRun(run)?fronts[id].original:run?.wave&&run.waveEdition===2?fronts[id].previous:fronts[id].waves;
 const fronts=[
  [7, 'p8 p10 p12 p14 p16 p19', [0,1,2,3,4,7,10]],
  [8, 'p10 p11 v9 p13 v13 p12v5 v11p7', [0,1,2,3,5,7,9,10]],
@@ -166,8 +174,9 @@ const fronts=[
 ].map(([slots,script,indices],i)=>{
  const parse=line=>line.split(' ').map(spec=>Array.from(spec.matchAll(/([a-z])(\d*)/g),
   ([,key,n])=>Array(Number(n||1)).fill(formations.indexOf(key))).flat());
- const original=parse(script),waves=[...original.slice(0,-1),...parse(reinforcements[i]),original.at(-1)];
- return {slots,indices,waves,original}
+ const original=parse(script),previous=[...original.slice(0,-1),...parse(reinforcements[i]),original.at(-1)];
+ const waves=[...previous.slice(0,-1),...parse(lastGuard[i]),previous.at(-1)];
+ return {slots,indices,waves,previous,original}
 });
 // Stable save IDs, ordered by rank within each branch of the field guide.
 const unitClasses=[
@@ -245,10 +254,16 @@ const perks=[
  {name:'Darphane',stat:'Başlangıç altını',glyph:'coin',value:n=>225+20*n,shade:'#65533b'},
  {name:'Alparslan',stat:'Kule hasarı',glyph:'power',value:n=>'%'+(100+n*5),shade:'#70423a'},
  {name:'Pîrî Reis',stat:'Ek menzil',glyph:'radius',value:n=>'+'+5*n,shade:'#375950'},
- {name:'Uluğ Bey',stat:'Atış hızı',glyph:'rate',value:n=>'%'+(100+2*n),shade:'#385369'}
+ {name:'Uluğ Bey',stat:'Atış hızı',glyph:'rate',value:n=>'%'+(100+2*n),shade:'#385369'},
+ {name:'Meteor',stat:'Meteor hasarı',glyph:'blast',value:n=>'%'+(100+10*n),shade:'#824736'}
 ];
 function perkArt(i){
  switch(i){
+ case 4:return `<path fill="#a64426" stroke="#4a2722" stroke-width="3" d="M15 46 37 18l-2 10 25-14-8 16 11-5-18 31Z"/>
+ <path fill="#efa950" d="m18 44 17-15-3 9 21-16-10 18 9-3-14 17Z"/>
+ <circle cx="31" cy="49" r="16" fill="#ed753b" stroke="#ffda87" stroke-width="3"/>
+ <path fill="#713e35" d="m19 47 7-10 10 1 7 8-3 11-12 4-9-6Z"/>
+ <path fill="#b87550" d="m19 47 7-10 10 1-7 9Zm13 2 9-6-1 12-7 2Z"/>`;
  case 0:return [46,37,28].map(y=>`
   <g transform="translate(0 ${y})">
    <path d="M12 0v8a16 6 0 0 0 32 0V0" fill="#a47741" stroke="#50402e" stroke-width="2"/>
@@ -343,13 +358,13 @@ function openPerk(i){
  $('perkPower').setAttribute('aria-label',(i===3?'Altay bekleme süresi '+(25-2*n)+(n<5?', sonraki '+(23-2*n):'')+' saniye, ':'')+(n===5?'tam seviye':left+' yıldız kullanılabilir'));
  box.replaceChildren();
  for(let j=0;j<5;j++){
-  const extra=tactics[i].find((_,side)=>tacticLevel(i,side)===j+1);
-  progressStep(box,j,n,value(j+1),extra?'<span class="traits" role="img" aria-label="'+extra[1]+'">'+extra[2]()+'</span>':'',(j+1)+' ★');
+  const extra=tactics[i]?.find((_,side)=>tacticLevel(i,side)===j+1);
+  progressStep(box,j,n,value(j+1),extra?'<span class="traits" role="img" aria-label="'+extra[1]+'">'+extra[2]()+'</span>':'',perkPrices[j]+' ★');
   if(extra)box.children[j].title=extra[0]+' · '+extra[1]
  }
  advance.hidden=n===5;
- advance.disabled=n===5||left<n+1;
- advance.innerHTML=icon('up')+(n+1)+' ★';advance.setAttribute('aria-label','Yükselt, '+(n+1)+' yıldız');
+ advance.disabled=n===5||left<perkPrices[n];
+ advance.innerHTML=icon('up')+(perkPrices[n]||0)+' ★';advance.setAttribute('aria-label','Yükselt, '+(perkPrices[n]||0)+' yıldız');
  advance.onclick=()=>{
   if(levels[i]!==n||advance.disabled)return;
   if(buy(i))dialog.close();
@@ -364,23 +379,25 @@ function perkContent(i){
   '<span class="perkInfo"><strong>'+name+'</strong><span class="perkLevel">'+n+'/5</span>'+
   '<span class="perkStat">'+icon(glyph)+' <span>'+value(n)+'</span>'+(max?'':' <em>→ '+value(n+1)+'</em>')+'</span>'+
   '<span class="perkTrack">'+slots+'</span></span>'+
-  '<span class="perkPrice">'+(max?'✓ MAX':(n+1)+' ★')+'</span>'
+  '<span class="perkPrice">'+(max?'✓ MAX':(perkPrices[n]||0)+' ★')+'</span>'
 }
 function syncPerk(card,i,left){
  const n=levels[i],max=n===5;
- card.disabled=max||left<n+1;
- card.className=max?'mastered':left<n+1?'locked':'ready';
- card.setAttribute('aria-label',perks[i].name+' '+n+'/5, '+perks[i].stat+' '+perks[i].value(n)+(max?', tam seviye':', sonraki '+perks[i].value(n+1)+', '+(n+1)+' yıldız'))
+ card.disabled=max||left<perkPrices[n];
+ card.className=max?'mastered':left<perkPrices[n]?'locked':'ready';
+ card.setAttribute('aria-label',perks[i].name+' '+n+'/5, '+perks[i].stat+' '+perks[i].value(n)+(max?', tam seviye':', sonraki '+perks[i].value(n+1)+', '+(perkPrices[n]||0)+' yıldız'))
 }
 function loadLevels(){
  try{
   const a=JSON.parse(campaignStore.getItem('kh-perks'));
-  if(Array.isArray(a)&&a.length===4&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=5))return a
+  if(Array.isArray(a)&&[4,5].includes(a.length)&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=5))return perks.map((_,i)=>a[i]||0)
  }catch{}
- return [0,0,0,0]
+ return perks.map(()=>0)
 }
 let levels=loadLevels();
-const starsUsed=()=>levels.reduce((sum,n)=>sum+n*(n+1)/2,0);
+// Five full paths share the existing sixty campaign stars.
+const perkPrices=[1,2,2,3,4];
+const starsUsed=()=>levels.reduce((sum,n)=>sum+perkPrices.slice(0,n).reduce((a,b)=>a+b,0),0);
 const starsTotal=()=>maps.reduce((n,_,i)=>n+best(i),0);
 // Legacy bonus indices are kept for saves from the two-choice system.
 const weaponTrees=[
@@ -652,8 +669,8 @@ function showBalance(left){
  balance.setAttribute('aria-label',left+' yıldız kullanılabilir, '+starsUsed()+' yıldız harcandı')
 }
 function buy(i){
- let price=levels[i]+1;
- if(price>5||price>starsTotal()-starsUsed())return;
+ const price=perkPrices[levels[i]];
+ if(!price||price>starsTotal()-starsUsed())return;
  levels[i]++;
  try{campaignStore.setItem('kh-perks',JSON.stringify(levels))}
  catch{levels[i]--;$('notice').className='';$('notice').textContent='Yükseltme kaydedilemedi.';return}
@@ -665,7 +682,7 @@ function buy(i){
  card.className+=' bought';
  syncWallet(left);
  updateBrief();showBalance(left);
- shower(card.querySelector?.('.perkBadge')||card,price===5?22:10);
+ shower(card.querySelector?.('.perkBadge')||card,levels[i]===5?22:10);
  glint($('notice'));receipt(perks[i].name+' · '+levels[i]+'/5');return true
 }
 let picked=0,page=0,home=true;
@@ -736,7 +753,7 @@ function updateBrief(){
  const locked=needsTraining(picked);
  $('launch').textContent=locked?'Yükselt':resume?'Devam':'Savun';
  $('launch').setAttribute('aria-label',locked?trainingLabel(picked)+' Akçe · Yükselt':$('launch').textContent);
- const count=usesClassic(run)?10:(shortRun(run)?fronts[picked].original:fronts[picked].waves).length;
+ const count=usesClassic(run)?10:waveSet(picked,run).length;
  const bounty=rewardFor(picked,3),money=resume?run.coins:225+20*levels[0];
  const waves=resume?run.wave+'/'+count:count;
  $('details').innerHTML=chip('wave',waves)+(resume?chip('heart',run.hp):chip('akce','+'+bounty))+chip('coin',money);
@@ -746,10 +763,55 @@ function frontLabel(i){
  const {place,year,caption}=chronicle[i];
  return place+' · '+year+' · '+caption
 }
-let guideClass=0;
+let guideClass=0,guideTab=0,guideGun=0;
+function guideRow(item,art,label,caption,details,extra,rank=''){
+ const row=item('<span class="unitRank">'+rank+'</span>'+art+
+  '<span class="guideCaption">'+label+'<small>'+caption+'</small></span><small>'+details+'</small>',()=>{
+   const open=row.classList.toggle('active');
+   row.setAttribute('aria-pressed',String(open));
+   row.querySelector('.guideCaption small').textContent=open?extra:caption;
+   effect('page')
+  });
+ row.setAttribute('aria-pressed','false');
+ row.title=extra
+}
+function guideWeapons(item,list){
+ $('shelfTitle').textContent='Silahlar';
+ types.forEach(([name],k)=>{
+  const button=document.createElement('button');
+  button.innerHTML=emblem(k);button.title=name;
+  button.setAttribute('aria-label',name);button.setAttribute('aria-pressed',String(k===guideGun));
+  button.onclick=()=>{guideGun=k;effect('page');renderMenu()};
+  list.append(button)
+ });
+ const k=guideGun,[name,,,,,,note]=types[k];
+ const match=unitClasses.map(([group],id)=>[group,classBonus(k,id)]).filter(([,n])=>n)
+  .map(([group,n])=>(n>0?'+':'−')+'%15 '+group).join(' · ')||'Normal hasar';
+ $('grid').setAttribute('aria-label',name);
+ for(let rank=1;rank<=3;rank++){
+  const kit=towerKit(k,rank),s=stats({type:k,level:rank},kit.bonuses,true);
+  guideRow(item,emblem(k,false,rank,kit.modules),name,note,
+   chip('power',s.power)+chip('radius',s.radius)+chip('rate',s.delay.toFixed(2)+' sn'),match,rankName[rank])
+ }
+}
+function guideSupport(item){
+ $('grid').setAttribute('aria-label','Destek');
+ const badge=g=>'<span class="supportArt">'+icon(g)+'</span>';
+ guideRow(item,badge('chill'),'Altay','Altay, birlikleri 3 saniye durdur',chip('rate',(25-2*levels[3])+' sn'),'Uluğ Bey · Altay bekleme süresi');
+ guideRow(item,badge('barrage'),'Meteor','Meteor, en yoğun düşman grubuna üç atış',chip('rate',salvoDelay+' sn')+chip('power',perks[4].value(levels[4])),'Genel · Meteor hasarı');
+ guideRow(item,badge('power'),'Yıldızlı kare','Yıldızlı kareye dokun. Hasar %20 artar.',chip('power','+%'+boostPercent),'Kule hasarı +%'+boostPercent)
+}
 function renderGuide(item){
  const list=$('weaponList');
  list.replaceChildren();
+ const tabs=$('guideTabs');
+ Array.from(tabs.children).forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===guideTab));
+  b.onclick=()=>{guideTab=i;effect('page');renderMenu()}
+ });
+ $('grid').className='guide'+['',' guns',' support'][guideTab];
+ if(guideTab===1)return guideWeapons(item,list);
+ if(guideTab===2)return guideSupport(item);
  $('shelfTitle').innerHTML=icon('group')+'Birlikler';
  unitClasses.forEach(([name,glyph,members,color],index)=>{
   const b=document.createElement('button');
@@ -768,7 +830,14 @@ function renderGuide(item){
   const tip=classCounters(i).map((k,j)=>k<0?'':(j?'−%15 ':'+%15 ')+types[k][0]).filter(Boolean).join(' · ')||'Normal hasar';
   const rank=rankName[index+1];
   const card=item('<span class="unitRank">'+rank+'</span>'+emblem(i,true)+'<span class="unitName">'+name+'</span><small>'+unitBrief(i)+'</small>',()=>{
-   for(const b of grid.children)b.className=b===card?'active':'';
+   const expand=card.className!=='active';
+   for(const [idx,b] of Array.from(grid.children).entries()){
+    const open=b===card&&expand;
+    b.className=open?'active':'';
+    b.setAttribute('aria-pressed',String(open));
+    const info=b.querySelector?.('small');
+    if(info)info.innerHTML=open?desc:unitBrief(members[idx])
+   }
    movementSound(i,480,true);
    glint(card)
   });
@@ -788,7 +857,8 @@ function renderMenu(){
  updateBrief();
  $('wallet').hidden=page===1;
  $('preview').hidden=page!==0;
- $('weaponShelf').hidden=page===0;
+ $('guideTabs').hidden=page!==2;
+ $('weaponShelf').hidden=page===0||page===2&&guideTab===2;
  if(page===1)showBalance(left);
  else{$('notice').className='';$('notice').textContent=''}
  for(let i=0;i<3;i++){const tab=$('tab'+i);tab.className=i===page?'active':'';tab.setAttribute('aria-pressed',String(i===page))}

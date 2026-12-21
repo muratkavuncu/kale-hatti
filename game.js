@@ -182,7 +182,7 @@ function save(){
  if(home||demo||map===undefined)return;
  try{
   if(over)campaignStore.removeItem(slot());
-  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideField()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:2,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,salvoWait,salvo,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
+  else campaignStore.setItem(slot(),JSON.stringify({map,roadEdition:wideField()?3:activeRoad===foldedOrhun?2:undefined,gridVersion:1,unitVersion:2,contentVersion:classicRun?2:3,waveEdition:shortCampaign?1:previousCampaign?2:3,waveTime,nextWaveIn,pads,coins,hp,wave,enemies:enemies.map(({flash,...rest})=>rest),queue,gates,timer,active,speed,freeze,cool,salvoWait,salvo,siteVersion:3,focus:breakables.findIndex(r=>r.focus),resources:breakables.map(r=>r.h),paid:resources.map(r=>r.paid||0),flights:shots.map(v=>({...v,target:v.target.id!=null?-1-v.target.id:enemies.indexOf(v.target)}))}));
   campaignStore.setItem('kh-last',map);
   storageOK=true;
  }catch{storageOK=false}
@@ -392,8 +392,8 @@ function teachWave(lane){
 let markedCell=null;
 const waveBreak=3;
 let classicRun=false,waveTime=0,nextWaveIn=0;
-let shortCampaign=false;
-const waveList=()=>shortCampaign?fronts[map].original:fronts[map].waves;
+let shortCampaign=false,previousCampaign=false;
+const waveList=()=>shortCampaign?fronts[map].original:previousCampaign?fronts[map].previous:fronts[map].waves;
 const waveCount=()=>classicRun?10:waveList().length;
 // Keep the original slot order for saved campaigns.
 
@@ -528,6 +528,7 @@ function routeDifficulty(){
 }
 function start(classic=false,short=false,run=null){
  shortCampaign=!classic&&short;
+ previousCampaign=!!(!classic&&run?.wave&&run.waveEdition===2);
  quietVoices('all');
  if(typeof clearCoach==='function')clearCoach();
  const limit=syncStageOptions();
@@ -627,7 +628,7 @@ function hud(){
  setIcon($('spell'),'chill',cool>0?'Altay, '+Math.ceil(cool)+' saniye sonra hazır':'Altay, birlikleri 3 saniye durdur',(cool>0?Math.ceil(cool):3)+' sn');
  const gun=$('barrage'),seconds=Math.ceil(salvoWait);
  gun.disabled=!active||paused||over||seconds>0||!enemies.some(e=>e.h>0);
- setIcon(gun,'barrage',seconds?'Yaylım, '+seconds+' saniye sonra hazır':'Yaylım, en yoğun düşman grubuna üç atış',seconds?seconds+' sn':'×3');
+ setIcon(gun,'barrage',seconds?'Meteor, '+seconds+' saniye sonra hazır':'Meteor, en yoğun düşman grubuna üç atış',seconds?seconds+' sn':'×3');
  $('record').textContent=maps[map][0]+' · '+chronicle[map].year+'   '+ '★'.repeat(best())+'☆'.repeat(3);
  showWaves();
  $('pause').disabled=over;showStats();
@@ -1002,7 +1003,7 @@ function advanceSalvo(dt){
   for(const e of enemies){
    if(e.h<=0||Math.hypot(e.x-x,e.y-y)>salvoRadius)continue;
    // One normal infantry health pool per volley. Armour and boss health still matter.
-   const power=Math.ceil(.37*e.max/unitsDB[e.k][1]);
+   const power=Math.ceil(.37*e.max/unitsDB[e.k][1]*(1+.1*(levels[4]||0)));
    hitUnit(e,power)
   }
  }
@@ -1598,6 +1599,11 @@ function tick(dt){
   const pressure=(wave-fronts[map].original.length+1)/(waveCount()-fronts[map].original.length+1);
   max=Math.round(max*(1+pressure*(map===15?.04:map===19?.35:.12)))
  }
+ // Hold the opening tutorial steady, then raise pressure as the lines fill up.
+ if(!classicRun&&!shortCampaign&&!previousCampaign&&wave>2){
+  const ramp=(wave-2)/(waveCount()-2);
+  max=Math.round(max*(1+ramp*(.09+.005*map)))
+ }
  const lane=gates.shift()||0,d=lane?currentFork().offset:0;
  if(boss(k)){const mark=routePoint(d+115,lane);effect('boss',mark.x);pulse(mark.x,mark.y,'#ffe16b',unit[0],45)}
  enemies.push({...routePoint(d,lane),d,lane,k,max,h:max,v:unit[2]+wave*2,slow:0,age:0,shield:k===5?Math.round(max*.35):0});
@@ -1606,6 +1612,7 @@ function tick(dt){
  if(!classicRun)timer*=Math.max(.92,Math.min(1.14,Math.sqrt(2100/combatDistance())));
  // The Preveze gates share a storm penalty and converge at the first bend.
  if(!classicRun&&!shortCampaign&&map===15)timer*=1.20;
+ if(!classicRun&&!shortCampaign&&!previousCampaign&&wave>2)timer*=1-.065*(wave-2)/(waveCount()-2);
  if(!classicRun&&queue.length&&boss(k)&&boss(queue[0]))timer+=2.6;
  if(queue.length&&(gates[0]!==lane||queue[0]!==k)&&!boss(k)&&!boss(queue[0])){
   timer+=.65;

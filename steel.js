@@ -324,9 +324,46 @@ function setupSteel(){
   drawMarket();syncWallet(starsTotal()-starsUsed());effect(bronze==='on'?'perk':'switch')
  };
  market.addEventListener('close',()=>effect('back'));
+ // Only the bundled game has a native channel. No advertising scripts on the web.
+ const ads=window.KaleAds;
+ if(ads){
+  const offer=$('videoOffer'),watch=offer.querySelector('button'),status=offer.querySelector('small');
+  offer.querySelector('h4').textContent='Ödüllü reklam';
+  offer.querySelector('svg').innerHTML='<rect x="9" y="13" width="82" height="60" rx="9" fill="#344b55" stroke="#151a1d" stroke-width="5"/><path d="M41 26 67 43 41 60Z" fill="#a8dfd3"/><path d="M17 77h66" stroke="#979085" stroke-width="5"/>';
+  let waiting=false;
+  function offerState(label){
+   status.textContent=label;
+   watch.disabled=waiting;
+   watch.textContent=waiting?'Video yükleniyor':'Video izle';
+   if(!waiting&&label!=='+15 Akçe')status.textContent=label+' · +15 Akçe'
+  }
+  watch.classList.add('blue');
+  offerState('+15 Akçe');
+  watch.onclick=()=>{
+   if(waiting)return;
+   waiting=true;offerState('+15 Akçe');ads.postMessage('watch')
+  };
+  ads.onmessage=event=>{
+   if(!waiting)return;
+   if(event.data==='earned'){
+    waiting=false;
+    if(!commitArmory(akce+15)){offerState('Kaydedilemedi');return}
+    drawMarket();syncWallet(starsTotal()-starsUsed());effect('perk');
+    offerState('Ödül alındı');
+   }else if(event.data==='closed'||event.data==='failed'){
+    waiting=false;offerState(event.data==='closed'?'Reklamı tamamla':'Video hazır değil')
+   }
+  };
+  market.addEventListener('close',()=>{if(!waiting)offerState('+15 Akçe')})
+ }
  dismissOnBackdrop(market);
  $('showCredits').onclick=()=>explain('Kale Hattı','<a href="License.txt">Kenney · CC0</a><br><a href="ChakraPetch-OFL.txt">Chakra Petch · OFL</a>');
- $('showPrivacy').onclick=()=>explain('Gizlilik','İlerleme ve ses ayarların bu tarayıcıda saklanır.');
+ $('showPrivacy').onclick=()=>{
+  if(!ads)return explain('Gizlilik','İlerleme ve ses ayarların bu tarayıcıda saklanır.');
+  explain('Gizlilik','İlerlemen cihazında saklanır. Ödüllü videolar Google AdMob tarafından sunulur.<br><button class="flat" id="privacyAds">Reklam tercihleri</button>');
+  $('privacyAds').hidden=!window.adPrivacyRequired;
+  $('privacyAds').onclick=()=>ads.postMessage('privacy')
+ };
  $('titleSettings').addEventListener('close',()=>effect('back'));
  $('settingsReturn').onclick=()=>$('titleSettings').close();
  const changePage=setupShutters();
@@ -367,7 +404,7 @@ const orders={
  pan:'Haritayı sürükle veya mini haritaya dokun.',
  go:'İlk dalgayı başlat.',
  chest:'Altın için işaretli sandığa dokun.',
- barrage:'Yaylım’a dokun. Kalabalık grubu vur.',
+ barrage:'Meteor’a dokun. Kalabalık grubu vur.',
  ice:'Altay’a dokun. Düşmanlar 3 sn donar.',
  fork:'İki giriş var. Ok, saldırı yönünü gösterir.',
  change:'Giriş değişti. Yeni oku takip et.',
@@ -488,4 +525,30 @@ function positionWheel(){
   btn.style.setProperty('--x',Math.cos(angle)*radius+'px');
   btn.style.setProperty('--y',Math.sin(angle)*radius+'px')
  })
+}
+
+if(window.KaleAds){
+ window.kaleSuspend=()=>{
+  if(!home&&!over&&map!==undefined){
+   if(!paused&&inProgress()){paused=true;quietVoices();hud()}
+   save()
+  }
+ };
+ window.kaleBack=()=>{
+  const dlg=document.activeElement?.closest('dialog[open]')||Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+  if(dlg){
+   if(dlg.id==='options')$('dismiss').click();
+   else if(dlg.id==='encounter')dlg.querySelector('button').click();
+   else if(dlg.id==='restartPrompt')$('keepRun').click();
+   else dlg.close();
+   return true
+  }
+  if($('titleScreen').offsetWidth)return false;
+  if(!$('campaignScreen').hidden)$('campaignBack').click();
+  else if(home)$('titleBack').click();
+  else if(selected)closeTowerPanel();
+  else if(!over)$('settings').click();
+  else return false;
+  return true
+ }
 }
