@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=687bf93f0f">
+<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=3bd6323fdd">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -126,16 +126,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 </dialog>
 <dialog id="information"><form method="dialog"><button aria-label="Kapat">×</button></form><h3></h3><p></p></dialog>
 <main id="home" class="steel" hidden><div id="atlasBlue" aria-hidden="true">
-<svg viewBox="0 0 1280 500" preserveAspectRatio="none">
-<path d="M92 295L110 264L148 241L192 253L254 208L259 167L250 135L275 107L313 101L352 113L411 103L439 107L457 123L486 133L519 162L511 195L487 214L501 244L530 248L537 261L509 265L498 289L504 312L481 336L457 343L453 362L424 382L390 373L378 346L333 312L301 321L298 351L264 384L210 395L179 381L177 349L150 330L110 326Z
-M211 184L217 164L239 148L251 168L245 193L223 201Z M169 221L190 202L213 205L206 226L183 239Z M301 365L311 329L334 331L352 348L316 380L300 378Z
-M534 108L554 103L586 122L602 140L628 149L666 132L737 143L784 141L817 124L841 124L863 147L856 170L837 183L828 206L845 243L842 264L817 285L776 290L730 270L704 224L661 218L623 236L589 241L555 225L551 208L563 176L552 147L534 129Z
-M679 103L687 82L722 75L732 63L724 46L749 33L772 40L802 73L843 73L848 88L830 102L806 106L783 125L729 127L697 120Z
-M528 366L542 361L556 394L591 418L645 407L664 381L657 359L618 323L629 295L651 292L684 338L736 369L828 337L864 345L905 381L905 416L886 455L844 475L818 469L808 445L827 425L815 413L790 410L745 423L685 465L609 478L553 459L529 414Z
-M575 370L610 352L635 360L633 386L602 397L585 391Z M739 464L751 444L778 434L794 444L792 460L764 473Z
-M889 175L921 135L915 87L934 75L980 79L1013 37L1070 52L1103 92L1130 108L1139 127L1124 158L1097 175L1059 163L1028 162L1010 184L975 192L968 217L995 233L1032 216L1071 215L1104 180L1154 146L1224 175L1219 210L1179 230L1139 239L1124 257L1129 286L1093 332L1086 382L1100 412L1082 432L1032 416L984 336L947 334L933 305L951 282L940 252L895 217Z
-M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 247L1184 263L1172 280L1141 276Z M1209 334L1237 319L1262 329L1264 351L1232 368L1209 362Z M1096 64L1109 45L1120 59L1104 76Z"/>
-</svg></div>
+</div>
 <dialog id="mission" aria-labelledby="missionTitle menuName frontYear">
  <h3 id="missionTitle"></h3>
  <form method="dialog"><button aria-label="Kapat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button></form>
@@ -159,7 +150,7 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
 <div class="brief"><div><small id="episode"></small><h2 class="placeTitle"><span id="menuName"></span> <span id="frontYear"></span></h2><small id="details"></small></div><button id="launch">Yükleniyor…</button></div>
 </article>
 <div><nav aria-label="Karargâh"><button id="tab0"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 2h3v20H3zM7 3h14l-4 5 4 5H7z"/></svg>Cepheler</button><button id="tab1"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 9l10-7 10 7v5L12 7 2 14zm0 9 10-7 10 7v5l-10-7-10 7z"/></svg>Yükseltmeler</button><button id="tab2"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12Q2 3 12 2Q22 3 22 12l1 2h-3l-1 6-4 2v-7H9v7l-4-2-1-6H1zM10 4v6h4V4z"/></svg>Düşmanlar</button></nav>
-<div id="routeLayer" aria-hidden="true"><svg id="marchRoute" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+<div id="routeLayer" aria-hidden="true"><svg id="marchRoute" viewBox="0 0 1280 500" preserveAspectRatio="none"></svg></div>
 <div id="grid"></div><p id="notice" role="status">Haritalar yükleniyor…</p></div>
 </section>
 <dialog id="weaponTree" aria-labelledby="weaponTitle" aria-describedby="weaponTip">
@@ -272,4 +263,4 @@ M1175 135L1182 121L1224 126L1235 139L1210 156L1189 152Z M1135 259L1150 246L1179 
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=ffc952bbbe"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=86ba71da9b"></script><script src="game.js?v=1f23e1f1b6"></script><script src="language.js?v=ba8c8a9e0c"></script></html>
+</div><script src="campaign.js?v=ffc952bbbe"></script><script src="audio-bank.js?v=5386710d2d"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=c361dbf147"></script><script src="game.js?v=1f23e1f1b6"></script><script src="language.js?v=ba8c8a9e0c"></script></html>

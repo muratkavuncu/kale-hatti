@@ -269,19 +269,46 @@
 #playArea #home :is(header>div,header .vol,#menuSound,footer a,#tab0,#shelfTitle,#notice){display:none}
 #playArea #home #wallet{position:absolute;right:calc(var(--edge) + var(--btn) + 1cqw);top:1.3cqh;display:flex;align-items:center;justify-content:center;gap:1em;height:var(--btn);background:#433f3b;box-shadow:var(--bevel);font-size:clamp(15px,4cqh,34px);padding:0 1.2em;z-index:3;color:white;border-radius:12px}
 #playArea #home #full{position:absolute;top:1.3cqh;right:var(--edge);background:#913633;border:2px solid #161513;border-radius:5px;width:var(--btn);height:var(--btn);z-index:3}
-#playArea #atlasBlue{position:absolute;inset:var(--rail) 0;background:#18223a;box-shadow:inset 0 0 9cqh #040814;z-index:-1}
-#atlasBlue svg,#atlasBlue:after{position:absolute;inset:0;width:100%;height:100%;fill:#526da8;stroke:#a4b9dc;stroke-width:1.5}
-#atlasBlue:after{content:"";background:linear-gradient(90deg,#9cc2ff26 1px,transparent 1px),linear-gradient(#9cc2ff26 1px,transparent 1px);background-size:4.2cqh 4.2cqh;mix-blend-mode:screen}
+#playArea #atlasBlue{position:absolute;inset:var(--rail) 0;background:#17445b;overflow:hidden;z-index:-1;pointer-events:none}
+#atlasBlue>svg,#atlasBlue:after{position:absolute;inset:0;width:100%;height:100%}
+#atlasBlue:after{content:"";box-shadow:inset 0 0 10cqh #071c32a3,inset 0 0 1.7cqh #0614219c}
 #home:not([data-page="0"]) :is(#atlasBlue,#treasury,#missionGo,#tab1,#tab2){display:none!important}
-#playArea #home #routeLayer,#playArea #home #grid.stages{position:absolute;display:block;inset:var(--rail) 0 calc(var(--rail) + 8cqh);overflow:visible;height:auto;width:auto;pointer-events:none}
-#playArea #home #grid.stages button{position:absolute;translate:-50% -50%;width:clamp(44px,min(7.65cqw,10cqh),75px);height:clamp(44px,min(8cqw,11cqh),81px);min-width:0;min-height:0;background:none;border:0;box-shadow:none;opacity:1;display:grid;place-content:center;overflow:visible;pointer-events:auto;padding:0;isolation:isolate}
-#playArea #home #grid.stages button:before{content:"";position:absolute;inset:13% 14% 17%;border:2px solid #0b1018;background:#32547d;box-shadow:inset 0 0 0 3px #96b6db,inset 0 0 0 5px #1b2336,1px 2px 4px #0008;transform:rotate(45deg);border-radius:55% 55% 6% 55%;z-index:-1}
-#playArea #home #grid.stages button.active:before{background:#427438;box-shadow:inset 0 0 0 3px #95c88a,inset 0 0 0 5px #18301b,0 0 11px #c4ffa4}
-#playArea #home #grid.stages button:disabled:before{inset:24% 24% 25%;background:#203352;box-shadow:inset 0 0 0 2px #829cca;opacity:.85}
-#playArea #home #grid.stages :is(small,svg,em,button:after,button:disabled strong,b span){display:none}
-#playArea #home #grid.stages button:disabled svg{display:block;width:clamp(13px,2.7cqh,20px);height:auto;position:static;color:#b2c4de;opacity:1}
-#playArea #home #grid.stages strong{position:static;font-size:clamp(15px,4cqh,32px);margin:0 0 1cqh}
-#playArea #home #grid.stages b{position:absolute;bottom:0;left:0;width:100%;text-align:center;color:#ffcc55;font-size:clamp(13px,2.7cqh,21px)}
+#playArea #home #routeLayer,#playArea #home #grid.stages{position:absolute;display:block;inset:var(--rail) 0;overflow:visible;height:auto;width:auto;pointer-events:none}
+#playArea #home #grid.stages button{
+ position:absolute;translate:-50% -50%;width:clamp(44px,min(7.6cqw,12.5cqh),83px);aspect-ratio:1;height:auto;min-width:44px;min-height:44px;
+ background:none;border:0;box-shadow:none;opacity:1;display:grid;place-content:center;overflow:visible;pointer-events:auto;padding:0;isolation:isolate;animation:none
+}
+#playArea #home #grid.stages button:before{
+ content:"";position:absolute;inset:10%;border:2px solid #152630;
+ border-radius:50%;background:linear-gradient(150deg,#53788d,#234454 76%);
+ box-shadow:inset 0 0 0 2px #c6d4c5,inset 0 0 0 4px #142c3b,0 2px 0 #182832,0 4px 5px #1421219c;
+ z-index:-1;transform:none
+}
+#playArea #home #grid.stages button.active:before{
+ inset:4%;background:linear-gradient(#4d9662,#1a5a4b);border-color:#243226;
+ box-shadow:inset 0 0 0 3px #ffeaa1,inset 0 0 0 5px #39462a,0 2px #263427,0 0 0 2px #e5ae49,0 0 14px #fff593
+}
+#playArea #home #grid.stages button.active:after{
+ content:"";display:block;position:absolute;inset:-23% 28% auto;height:27%;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1 1H23V5L12 15L1 5Z' fill='%23ffdb72' stroke='%233c2a18' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M3 3H21L12 8Z' fill='%23fff1be'/%3E%3C/svg%3E");pointer-events:none
+}
+#playArea #home #grid.stages button:disabled{pointer-events:none}
+#playArea #home #grid.stages button:disabled:before{
+ inset:20%;border-color:#273332;background:linear-gradient(#575e59,#303c3f);box-shadow:inset 0 0 0 2px #ada892,inset 0 0 0 3px #26302d,0 2px #273532,0 3px 4px #0e252983
+}
+#playArea #home #grid.stages :is(small,svg,em,button:disabled strong,b span,button[data-stars="0"] b){display:none}
+#playArea #home #grid.stages button:disabled svg{
+ display:block;position:absolute;inset:0;translate:none;margin:auto;transform:none;width:32%;height:32%;color:#fff1cb;filter:drop-shadow(0 1px 1px #181916)
+}
+#playArea #home #grid.stages strong{position:static;font-size:clamp(15px,min(2.9cqw,4.55cqh),30px);margin:0;text-shadow:0 2px #112626}
+#playArea #home #grid.stages button:not([data-stars="0"]) b{
+ position:absolute;inset:auto 0 -7%;margin:auto;width:max-content;min-width:0;padding:1px 4px 1px 2px;
+ background:#1a2628;border-radius:6px;text-align:center;font-size:clamp(11px,2.5cqh,17px);color:#ffce60;letter-spacing:-1px;line-height:1
+}
+@media(prefers-reduced-motion:no-preference){
+ #playArea #home #grid.stages button.active:after{animation:pointMission 1.5s ease-in-out infinite}
+ @keyframes pointMission{50%{translate:0 -3px}}
+}
 #playArea #home :is(#treasury,#tab1,#tab2){position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;bottom:1.5cqh;width:clamp(78px,10cqw,164px);height:clamp(62px,20cqh,155px);padding:7px 0 0;z-index:2;overflow:hidden}
 #treasury{left:var(--edge)}#tab1{right:var(--edge)}#tab2{right:calc(var(--edge) + clamp(78px,10cqw,164px) + 1cqw)}
 #playArea #home :is(#treasury,#tab1,#tab2) svg{width:70%;height:60%;stroke:#151312;stroke-width:2;filter:drop-shadow(1px 2px 2px #171413)}
@@ -615,7 +642,6 @@
 #playArea #game #cards button:disabled{filter:brightness(.62) saturate(.3)}
 #playArea #game #cards .actLabel{font-size:0;display:grid;place-items:center}
 #playArea #game section article{container-type:normal}
-#playArea #home #grid.stages .stageLocked svg{transform:none;translate:none;margin:0}
 #playArea #home :is(#tab1,#tab2) svg{display:block}
 #playArea #game #intel .foe{height:100%;display:flex;align-items:center;gap:1px}
 #playArea #game #intel .foe i{line-height:1;bottom:0}
@@ -630,9 +656,6 @@
 #playArea #game #cards button .gem{max-height:62%}
 #playArea #game[data-focus=yes] #heading:not(:empty),#playArea #game[data-focus=yes] #ranks:not([hidden]){display:block}
 #playArea #game #cards button .i-akce,#playArea #game #cards button .i-coin{width:12px;height:12px}
-#playArea #home #grid.stages button:disabled{pointer-events:none}
-#playArea #home #grid.stages button:disabled svg{align-self:center}
-#playArea #home #grid.stages button:disabled{width:44px;height:44px}
 @container(max-height:330px){#playArea #game #intel .gem{max-height:22px}#playArea #game #intel .waveRow{height:24px}}
 
 #playArea #titleSettings .back,#playArea .back{font:900 calc(var(--btn)*.76)/1 Arial;padding-bottom:.1em}
@@ -651,12 +674,6 @@
 #playArea #game #intel .waveRow .foe{justify-content:center}
 #playArea #game #intel .waveRow .foe i{position:static}
 #playArea #game #intel .waveRow .foe .emblem{min-width:0;object-fit:contain}
-#playArea #home #grid.stages button>svg{grid-area:auto;justify-self:start;margin:0;place-self:start;float:none}
-#playArea #home #grid.stages button:disabled svg{position:absolute;left:50%;top:48%;translate:-50% -50%;inset-inline-end:auto}
-#playArea #home #grid.stages button:before{border-radius:50% 50% 10% 50%}
-#playArea #home #grid.stages button:disabled:before{inset:22%}
-#playArea #home #grid.stages b{font-size:clamp(13px,2.1cqh,17px);letter-spacing:-2px;line-height:1}
-#playArea #home #grid.stages button{overflow:clip}
 #playArea #game #intel:has(.foe:nth-of-type(3)){width:min(56cqw,350px)}
 #playArea #game #intel:has(.foe:nth-of-type(3)) .waveRow+.waveRow{display:none}
 #playArea #game #intel:has(.foe:nth-of-type(3)) .waveRow{gap:1px}
@@ -680,11 +697,7 @@
 
 #playArea .plate.back svg{display:block;width:calc(var(--btn)*.89);height:calc(var(--btn)*.44);filter:drop-shadow(0 2px 1px #141210)}
 #playArea #game #options button{font-size:15px}
-#playArea #home #grid.stages button:disabled svg{display:block;position:absolute;inset:0;translate:none;margin:auto;top:-3px}
-#playArea #home #grid.stages button[data-stars="0"] b{display:none}
-#playArea #home #grid.stages button:not([data-stars="0"]) b{inset:auto 0 0;margin:auto;width:max-content;padding:1px 4px 1px 2px;background:#10141fe6;border-radius:6px;font-size:clamp(11px,2.1cqh,17px);pointer-events:none}
 
-#playArea #home #grid.stages button b{min-width:0}
 
 @media(prefers-reduced-motion:reduce){#playArea button{transition:none;animation:none}}
 
@@ -740,11 +753,11 @@
 #playArea #home:not([data-page="0"]) #routeLayer{display:none}
 #marchRoute{display:block;width:100%;height:100%;overflow:visible}
 #marchRoute path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#marchRoute .bed{stroke:#15243de0;stroke-width:clamp(5px,1.28cqh,10px)}
-#marchRoute .trail{stroke:#c0def3;stroke-width:clamp(2.5px,.65cqh,6px)}
-#marchRoute .current .trail{stroke:#adeda5;stroke-dasharray:5 5}
-#marchRoute .future .bed{stroke:#0d213e65;stroke-width:clamp(3px,.86cqh,7px)}
-#marchRoute .future .trail{stroke:#b5ceec9c;stroke-width:clamp(2px,.46cqh,4px);stroke-dasharray:2 6}
+#marchRoute .bed{stroke:#443021d9;stroke-width:clamp(5px,1.55cqh,10px)}
+#marchRoute .trail{stroke:#f4d28f;stroke-width:clamp(3px,.93cqh,6px)}
+#marchRoute .current .trail{stroke:#fff1a5;stroke-dasharray:5 5}
+#marchRoute .future .bed{stroke:#55442d88;stroke-width:clamp(4px,1.12cqh,7px)}
+#marchRoute .future .trail{stroke:#ffe8b0;stroke-width:clamp(1.8px,.58cqh,4px);stroke-dasharray:2 6}
 
 /* Field controls use the title screen mixer and the same cast steel rim. */
 #playArea #game #options[open],#playArea #freshPrompt[open]{
