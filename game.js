@@ -3927,28 +3927,52 @@ function towerKit(k,level){
  const kit={row,rack,modules,bonuses:partsFor(k,level)};
  kits.set(id,kit);return kit
 }
+// The lens faces forward (-y) in the same frame as the barrel.
+function drawOptic(k,rank){
+ const ink='#101e2d',steel='#566e80',rim='#b8cfda',glass='#207c98';
+ const n=rank-1;
+ if(k===3){
+  // Recessed guidance display on the bridge between the launch rails.
+  oval(0,1,10,10,ink);oval(0,-.5,8,8,rim);
+  oval(0,0,7,7,'#263556');
+  poly('#a185cc',0,0,-2,-6,2,-6,5,-4,6,-1);
+  if(n)ring(0,0,4,'#bda6ef',1);
+  oval(-2,2,1.8,1.8,'#e4fcff')
+ }else if(k===1){
+  armorPlate(0,0,17,20,5,steel,rim);
+  outlined('#2981ad',0,-10,8,0,0,10,-8,0);
+  poly('#98eeff',0,-8,5,0,0,6,-5,0);
+  poly('#eefeff',0,-8,0,2,-5,0)
+ }else{
+  // Short reflex hood or longer telescopic tube with a separate eyepiece.
+  const scope=k===2,w=scope?9:10;
+  if(scope){
+   rect(-6,-3,12,13,ink);rect(-3,-2,6,10,steel);rect(-3,0,2,7,rim);
+   rect(-7,5,14,6,ink);rect(-5,7,10,2,'#ed9a6f')
+  }
+  const y=scope?-4:0;
+  armorPlate(0,y,2*w,14,4,steel,rim);
+  rect(2-w,y-4,2*w-4,9,ink);
+  rect(3.5-w,y-3,2*w-7,6.5,glass);
+  rect(3.5-w,y-3,2*w-7,2.5,'#a6f1fb');
+  if(!scope)oval(0,1.5,2,2,'#ffae62')
+ }
+ if(n){
+  for(const d of [-1,1]){
+   rect(d*10-2,-4,4,9,ink);rect(d*10-1,-2,2,5,rim)
+  }
+  if(n===2){
+   const y=k===2?-3:0;
+   line(-4,y,4,y,'#f7ffff',1.2);line(0,y-4,0,y+4,'#f7ffff',1.2)
+  }
+ }
+}
 function drawModule(k,index,rank){
- const ink='#112030',steel='#8297a4',edge='#cbdae1',accent=['#e8b764','#8adff5','#f1996e','#c39ce7'][k];
+ const edge='#cbdae1',accent=['#e8b764','#8adff5','#f1996e','#c39ce7'][k];
  const n=rank-1;
  c.save();c.lineJoin='round';c.lineCap='round';
  if(index===0){
-  if(k===3){
-   oval(0,0,9,9,ink);oval(0,0,6.6,6.6,'#485574');
-   poly(accent,0,0,0,-6,4,-5,6,0);oval(-3,2,1.7,1.7,edge)
-  }else{
-   const tall=k===2?10:7;
-   rect(-6,-tall,12,2*tall,ink);rect(-4,0,8,tall-2,steel);
-   if(k===1){
-    outlined(accent,0,-10,7,-2,0,6,-7,-2);poly(edge,0,-7,0,3,-4,-2)
-   }else{
-    oval(0,-3,7+n,7+n,ink);oval(0,-3,5+n,5+n,'#5694ab');
-    oval(-1.5,-5,2,2,'#dfefea');rect(-3,tall-3,6,2,accent)
-   }
-  }
-  if(n){
-   rect(-10,-3,3,6,ink);rect(7,-3,3,6,ink);
-   if(n===2){line(-4,-2,4,-2,edge,1.5);line(0,-6,0,2,edge,1.5)}
-  }
+  drawOptic(k,rank)
  }else if(index===1){
   const w=10+n;
   outlined('#445768',-w,-5,w,-5,w,4,w-3,7,3-w,7,-w,4);
@@ -3966,15 +3990,15 @@ function drawModule(k,index,rank){
  }
  c.restore()
 }
+// Seat each optic on the receiver or the bridge, clear of the side assemblies.
+const opticMountY=[[-2,-9,-15],[-6,-14,-18],[-4,-10,-12],[5,4,1]];
 function drawKit(k,level,modules){
- // Keep optics and feeds against the shell, leaving its silhouette and core clear.
  for(let i=0;i<2;i++){
   const mask=modules[i];if(!mask)continue;
   const rank=moduleRank(mask);
   c.save();
-  if(i===0)c.translate(-11-2*level,k===3?7:2);
-  else c.translate(0,k===3?17:14);
-  const scale=(i===0?.49:.56)+(moduleCount(mask)-1)*.04;
+  c.translate(0,i===0?opticMountY[k][level-1]:k===3?17:14);
+  const scale=(i===0&&k===3?.46:.56)+(moduleCount(mask)-1)*.04;
   c.scale(scale,scale);
   drawModule(k,i,rank);
   c.restore()
