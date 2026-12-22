@@ -16,7 +16,14 @@ const campaignStore=orhunTrial?{
 };
 function newCampaign(){
  const prefix='kh-run-'+Date.now()+'-';
- try{localStorage.setItem('kh-active-campaign',prefix)}catch{return false}
+ // Seed the new save before changing the active pointer. Earned coins stay in the old run.
+ try{
+  if(storeWallet.paid||storeWallet.plated||storeWallet.receipts.length){
+   localStorage.setItem(prefix+armoryKey,JSON.stringify({balance:storeWallet.paid,picks:[],
+    finish:storeWallet.plated?bronze:'locked',storeWallet}))
+  }
+  localStorage.setItem('kh-active-campaign',prefix)
+ }catch{return false}
  campaignPrefix=prefix;
  sessionStars.length=0;levels=loadLevels();firstTactics.fill(0);
  invested.fill(0);weaponPicks=loadWeaponPicks();
@@ -451,13 +458,17 @@ function validPicks(k,row,limit,battle=false){
 const armoryKey='kh-armory-v1',prices=[60,100,150];
 const rewardFor=(id,stars)=>45+id*2+5*stars;
 const rankCosts=[0,60,100];
-// Finish ownership belongs to the same campaign and is saved atomically with Akçe.
-const bronzePrice=25;
+const bronzeBonus=15;
+const storeItems={
+ kh_bronze:{usd:'1.99'},kh_akce_300:{amount:300,usd:'0.99'},
+ kh_akce_1000:{amount:1000,usd:'2.99'},kh_akce_2000:{amount:2000,usd:'4.99'}
+};
+let storeWallet={paid:0,plated:false,receipts:[]};
 let bronze='locked';
 function switchBronze(){
- const cost=bronze==='locked'?bronzePrice:0;
+ if(bronze==='locked')return false;
  const finish=bronze==='on'?'off':'on';
- return commitArmory(akce-cost,weaponPicks,invested,racks,finish)
+ return commitArmory(akce,weaponPicks,invested,racks,finish)
 }
 let akce=0,invested=[0,0,0,0];
 const newRack=()=>({rank:1,floor:1,slots:[],free:0});
@@ -506,10 +517,25 @@ function nextPart(k,key){
  for(let rank=1;rank<=racks[k].rank;rank++)if(nextRankPart(k,rank)===key)return rank;
  return 0
 }
-function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks,finish=bronze){
+function commitArmory(balance,picks=weaponPicks,spent=invested,gear=racks,finish=bronze,wallet=storeWallet){
  if(!Number.isSafeInteger(balance)||balance<0)return false;
- try{campaignStore.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear,finish}))}catch{return false}
+ // Spend earned currency first. A credited transaction and its receipt must persist together.
+ const next={...wallet,paid:Math.min(wallet.paid,balance)};
+ try{campaignStore.setItem(armoryKey,JSON.stringify({balance,picks,spent,gear,finish,storeWallet:next}))}catch{return false}
+ storeWallet=next;
  bronze=finish;akce=balance;weaponPicks=picks;invested=spent;racks=gear;return true
+}
+function applyPlayOrder(id,receipt,quantity){
+ if(orhunTrial||!Object.hasOwn(storeItems,id))return false;
+ if(id==='kh_bronze'){
+  if(storeWallet.plated)return true;
+  return commitArmory(akce,weaponPicks,invested,racks,'on',{...storeWallet,plated:true})
+ }
+ if(!/^[a-f0-9]{64}$/.test(receipt)||!Number.isSafeInteger(quantity)||quantity<1)return false;
+ if(storeWallet.receipts.includes(receipt))return true;
+ const credit=storeItems[id].amount*quantity;
+ return commitArmory(akce+credit,weaponPicks,invested,racks,bronze,
+  {...storeWallet,paid:storeWallet.paid+credit,receipts:[...storeWallet.receipts,receipt]})
 }
 function buyWeaponStep(k,rank,key=null){
  const rack=racks[k];
@@ -571,6 +597,9 @@ function loadWeaponPicks(){
  try{data=JSON.parse(campaignStore.getItem(armoryKey))}catch{}
  if(!data||!Number.isSafeInteger(data.balance)||data.balance<0||!Array.isArray(data.picks))data=null;
  akce=data?.balance||0;
+ const wallet=data?.storeWallet;
+ storeWallet={paid:Number.isSafeInteger(wallet?.paid)?Math.min(akce,Math.max(0,wallet.paid)):0,
+  plated:wallet?.plated===true,receipts:Array.isArray(wallet?.receipts)?wallet.receipts:[]};
  bronze=['on','off'].includes(data?.finish)?data.finish:'locked';
  if(!data)try{saved=JSON.parse(campaignStore.getItem(weaponKey)??campaignStore.getItem('kh-weapon-trees-v1'))}catch{}
  const cap=data?12:legacyCapacity(starsTotal());

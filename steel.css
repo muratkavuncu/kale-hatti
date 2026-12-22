@@ -1006,31 +1006,53 @@ html:not([lang=tr]) #playArea #game #cards .sealed b:before{content:'M'}
 }
 
 #playArea #market{
- width:min(88cqw,145cqh,660px);padding:clamp(9px,2.6cqh,22px);
+ width:min(94cqw,178cqh,770px);max-height:calc(100cqh - 4px);padding:clamp(9px,2.6cqh,22px);
  background:var(--steel);color:#f9f3dd
 }
-#market form{display:flex;align-items:center;gap:14px;margin:0 0 2cqh}
+#market form,#videoOffer{display:flex;align-items:center;gap:1.6cqw;margin:0 0 1.5cqh}
 #playArea #market h3{font-size:clamp(17px,5.3cqh,32px);margin:0}
 #marketBalance{margin-left:auto;display:flex;font-size:clamp(14px,3.5cqh,21px)}
 #playArea #market form button{font:700 28px/1 Arial;width:44px;height:44px;padding:0;background:#803935;border:2px solid #231718}
-#market .stock{display:grid;grid-template-columns:1fr 1fr;gap:2cqh}
-#market .stock>div{
- display:grid;justify-items:center;align-content:center;gap:1.3cqh;padding:2cqh 5px;
- border:2px solid #14191c;border-radius:12px;background:linear-gradient(140deg,#394a53,#1d272e);
+#market .stock{display:grid;grid-template-columns:38% 1fr;gap:2cqh}
+#market .bronzeCard,#packs>div,#videoOffer{
+ border:2px solid #14191c;border-radius:12px;background:linear-gradient(145deg,#414d54,#242e37);
  box-shadow:inset 0 1px #859394,inset 0 -4px #0002
 }
-#market .stock>div:last-child{background:linear-gradient(145deg,#494749,#292729)}
-#market .stock :is(canvas,svg:not(.ico)){width:auto;height:min(27cqh,148px);max-height:none;box-shadow:none;border:0;cursor:default}
-#market .stock h4{margin:0;font-size:clamp(14px,3.6cqh,22px)}
-#market .stock small{color:#d3d5d3;font-size:clamp(13px,2.4cqh,15px);text-align:center;line-height:1.1;min-height:2.2em}
-#playArea #market .stock button{width:94%;min-height:44px;display:flex;gap:.5em;padding:0;justify-content:center;align-items:center;font-size:clamp(13px,3.1cqh,20px)}
-#playArea #market .stock button:disabled{background:#363635;box-shadow:inset 0 1px 4px #171616;color:#ceccbf}
-#playArea #market .stock button span+span{color:#b9b6af;font-size:13px}
-@container(max-height:315px){
- #market .stock :is(canvas,svg:not(.ico)){height:19cqh}
- #market .stock>div{gap:2px;padding:4px}
+#market .bronzeCard{
+ display:grid;place-items:center;grid-template-rows:auto minmax(0,1fr) auto auto auto;
+ background:radial-gradient(ellipse at 50% 30%,#77503a,#372e29 78%);padding:1.4cqh 5px;gap:.5cqh
 }
-
+#market h4,#packs strong{font-size:clamp(14px,3.6cqh,22px);margin:0}
+#market #finishPreview{width:auto;height:clamp(49px,22cqh,134px);max-height:none;box-shadow:none;border:0;cursor:default}
+#playArea #bronzeBuff{color:#a7edb5;font-size:clamp(14px,3.8cqh,23px)}
+#market small,#storeStatus{color:#d3d5d3;font-size:clamp(13px,2.4cqh,15px);text-align:center;line-height:1.1}
+#storeStatus{display:block;margin-top:1.6cqh}
+#packs{display:grid;grid-template-rows:repeat(3,1fr);gap:1cqh}
+#packs>div{display:grid;grid-template-columns:20% 1fr 42%;gap:1%;align-items:center;padding:0 2%}
+#packs svg{width:100%;max-height:14cqh;filter:drop-shadow(0 3px 2px #0e1524a6)}
+#playArea #market .flat{min-height:44px;padding:0 .25em;font-size:clamp(13px,3.4cqh,20px);overflow-wrap:anywhere;text-transform:none}
+#playArea #market .flat:enabled{background:linear-gradient(#356484,#21455f);box-shadow:inset 0 2px #6193af,inset 0 -3px #162e41;border-radius:8px}
+#playArea #market #getBronze{width:92%;margin-top:1cqh}
+#playArea #market .flat:disabled{background:#363635;box-shadow:inset 0 1px 4px #171616;color:#ceccbf}
+#videoOffer{padding:1cqh 2%;margin:1.4cqh 0 0;background:linear-gradient(140deg,#384d46,#253530)}
+#videoOffer svg{width:8%;max-height:11cqh}
+#videoOffer small{flex:1;color:#c2f4d8}
+#videoOffer button{width:25%}
+@container(max-height:340px){
+ #playArea #market{padding:8px}
+ #market .bronzeCard{gap:0;padding:2px 4px}
+ #market #finishPreview{height:16cqh}
+ #videoOffer{padding:0 1%}
+ #market form,#storeStatus,#videoOffer{margin:0}
+ #playArea #market #getBronze{margin-top:0}
+}
+@container(max-height:289px){
+ #playArea #market{width:95cqw;padding:6px}
+ #market:has(#videoOffer:not([hidden])) .stock{grid-template-columns:42% 1fr}
+ #market:has(#videoOffer:not([hidden])) #finishPreview{height:32px}
+ #market:has(#videoOffer:not([hidden])) #storeStatus{position:absolute;top:12px;left:22%;width:39%}
+ #market:has(#videoOffer:not([hidden])) #packs{gap:0}
+}
 /* Orhun has a full-height, horizontally scrollable 30 × 10 game field. */
 #playArea #game[data-valley]:not([data-overview]) #field{
  width:max(300cqh,106cqw);height:max(100cqh,calc(106cqw / 3));max-width:none;touch-action:none

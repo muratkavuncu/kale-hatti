@@ -684,9 +684,10 @@ function stats(t,family=towerKit(t.type,t.level).bonuses,baseRange=false){
  const a=types[t.type],perks={power:0,radius:0,rate:2*levels[3],flight:0,duration:0,chill:0,blast:0,burst:0};
  applyStats(perks,t.type,family,false);
  applyStats(perks,t.type,t.picks,true);
+ const power=Math.round((Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1]))+perks.power)*(t.boost?1+boostPercent/100:1));
  return {
   delay:a[4]/(1+perks.rate/100),burst:72-perks.burst,
-  power:Math.round((Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1]))+perks.power)*(t.boost?1+boostPercent/100:1)),
+  basePower:power,power:bronze==='on'?power*(100+bronzeBonus)/100:power,
   radius:Math.round((a[5]+5*levels[2]+12*(t.level-1)+perks.radius)*(!baseRange&&biomeIs('storm')?.85:1)),
   cost:Math.round(a[2]*t.level*.8),
   blast:blastRadius+perks.blast,duration:frostDuration+perks.duration,
@@ -1096,7 +1097,10 @@ function launchVolley(p,target,power,info=stats(p)){
   const aim=i===1&&second?second:target;
   const size=dist(p,aim);
   const side=kind===3?(i?1:-1)*(swap?-1:1):0;
-  const damage=Math.floor(power*(i+1)/n)-Math.floor(power*i/n);
+  // Split the original volley first so each individual round receives the full bonus.
+  const base=info.power===power?info.basePower??power:power;
+  const share=Math.floor(base*(i+1)/n)-Math.floor(base*i/n);
+  const damage=base===power?share:Math.round(share*100*power/base)/100;
   shots.push({kind,level:p.level,fromX:p.x,fromY:p.y,target:aim,side,heading,round:i,damage,
     blast:info.blast,chill:info.slowFactor,slowTime:info.duration,burst:info.burst,
     duration:travel*(.78+.22*size/types[kind][5])/info.flight,age:-i*(kind===3?.055:info.burst/1000)})
@@ -1302,7 +1306,7 @@ function advanceShots(dt){
   if(e.h<=0||s.age<s.duration)continue;
   if(e.id!=null){
    if(!wave)continue;
-   e.h=Math.max(0,e.h-s.damage);
+   e.h=Math.max(0,Math.round((e.h-s.damage)*100)/100);
    if(e.h&&(!s.round||s.kind===3))effect(e.form==='rock'?'casing':'wood',e.x);
    if(!e.h){
     const chest=e.form==='chest';
@@ -2929,9 +2933,9 @@ function loadResources(health,paid,version){
  }
  for(const r of breakables){
   const saved=health?.[r.id],prior=version===3?chestStrength:version===2?12:4;
-  const h=Number.isInteger(saved)?Math.round(saved*chestStrength/prior):NaN;
+  const h=version===3?saved:Number.isInteger(saved)?Math.round(saved*chestStrength/prior):NaN;
   if(r.form==='chest'&&Number.isInteger(paid?.[r.id]))r.paid=Math.min(r.reward,Math.max(0,paid[r.id]));
-  if(Number.isInteger(h)&&h>=0&&h<=r.max)r.h=h
+  if(Number.isFinite(h)&&h>=0&&h<=r.max)r.h=h
  }
 }
 function clearFocus(){
