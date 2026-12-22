@@ -550,7 +550,6 @@ function finish(win){
  if(over)return;
  let payout=0;
  salvo=null;over=true;active=false;nextWaveIn=0;let stars=win?1+(hp>=8)+(hp===15):0;
- const gained=Math.max(0,stars-best());
  const unlock=win&&!demo&&!best()&&map<3&&!weaponOpen(map+1);
  if(win&&!demo){
   payout=rewardFor(map,stars);
@@ -562,7 +561,9 @@ function finish(win){
  $('title').textContent=win?'Cephe korundu!':'Kale düştü';
  if(!win)$('score').innerHTML=chip('wave',wave+'/'+waveCount());
  if(win){
-  $('score').innerHTML='<div class="awards">'+[0,1,2].map(i=>typeof missionStar==='function'?missionStar(i<stars):'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('')+'</div>'+chip('heart',hp)+(gained&&!demo?' +'+gained+' ★':'')+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
+  const medals=[0,1,2].map(i=>typeof missionStar==='function'?missionStar(i<stars):'<span class="'+(i<stars?'earned':'empty')+'">★</span>').join('');
+  $('score').innerHTML='<div class="awards" role="img" aria-label="Kazanılan yıldız '+stars+' / 3">'+medals+'</div>'+
+   chip('heart',hp)+(payout>0?' '+chip('akce','+'+payout+' Akçe'):payout<0?' Kaydedilemedi':'')
  }
  if(unlock&&typeof weaponReveal==='function')$('score').innerHTML+=weaponReveal(map+1);
  if(!win)setIcon($('next'),'retry','Tekrar oyna');
