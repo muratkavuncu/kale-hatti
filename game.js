@@ -1336,7 +1336,7 @@ function splitRocketPose(s,u,start,gap){
  const v=1-u,ax=v*x+u*cx,ay=v*y+u*cy,bx=v*cx+u*s.target.x,by=v*cy+u*s.target.y;
  return {x:v*ax+u*bx,y:v*ay+u*by,angle:Math.atan2(by-ay,bx-ax)}
 }
-function rocketGap(tier){return 9+tier}
+function rocketGap(tier){return [9,10,13][tier]}
 function projectilePose(s,u){
  const {target:e,kind:k,side=0,level=1}=s;
  const dx=e.x-s.fromX,dy=e.y-s.fromY;
@@ -3572,10 +3572,12 @@ function drawFallenHealth(){
  }
 }
 // Each outline describes half of the rotating body, from front to rear.
+// Right half of the rotating hull. The loader, cooling fins and trunnions
+// occupy the space beside the narrower central hull at the higher ranks.
 const shells=[
- [[13,-5,18,0,18,12,11,19],[12,-9,21,-2,21,11,12,19],[9,-13,17,-9,17,-5,23,-2,23,12,12,18]],
- [[16,-10,16,5,8,14],[17,-11,21,-4,16,10,8,17],[15,-14,22,-8,19,8,10,14,0,18]],
- [[11,-6,18,1,18,12,11,18],[14,-9,21,-2,21,12,14,19],[16,-12,24,-3,24,9,15,18]]
+ [[13,-5,18,0,18,12,11,19],[8,-10,14,-5,14,11,9,19],[8,-16,14,-8,14,11,8,20]],
+ [[16,-10,16,5,8,14],[10,-10,15,-3,13,10,5,17],[9,-13,17,-6,15,9,0,20]],
+ [[11,-6,18,1,18,12,11,18],[12,-9,17,-2,17,9,10,19],[12,-11,17,-5,17,12,10,20]]
 ];
 const shellTones=[
  ['#19af74','#1bb37b','#20b983'],['#4b89b3','#468db9','#4292bd'],
@@ -3592,10 +3594,12 @@ function moduleRank(mask){
 function moduleCount(mask){
  return (mask&1)+((mask>>1)&1)+((mask>>2)&1)
 }
+// Local coordinates shared by the launcher, discharge, projectiles and thumbnails.
+const barrelLength=[[31,35,39],[23,28,33],[26,31,36],[24,30,36]];
 function towerTip(k,tier,mask=0){
  // The last column extends the actual barrel. Extra stages lengthen the same part.
  const extra=mask?3+2*moduleRank(mask)+moduleCount(mask):0;
- return [-31-2*tier,tier?-24-2*tier:-23,-26-3*tier,-24-3*tier][k]-extra
+ return -barrelLength[k][tier]-extra
 }
 function muzzlePart(k,rank,tier=rank-1){
  const ink='#122131',light='#bfd0d8',steel='#6b8193';
@@ -3646,31 +3650,45 @@ function barbarosMissile(tier){
  if(tier)rect(-2.4,-4,4.8,1.6,'#515b89');
  if(tier===2)rect(-2.4,-1,4.8,1.4,'#8868c0')
 }
-function barbarosLauncher(tier,tip,extension,shot){
- const gap=rocketGap(tier),w=18+tier*2,back=16+tier;
+function barbarosLauncher(tier,tip,extension,shot,travel){
+ const gap=rocketGap(tier),w=[18,21,24][tier],back=16+tier;
  const paint=shellTones[3][tier],rim=['#af9ade','#b9a3ed','#d0b5fb'][tier];
  // Recessed turntable, stepped rear armour and a raised spine between the rails.
  oval(2,4,w+1,17+tier,'#0b14278c');
  armorPlate(0,4,2*w,2*back-4,6+tier,'#473379','#8871b9');
- const top=-10-tier*3;
+ const top=[-10,-13,-16][tier];
  armorPlate(0,(top+back)/2,2*w-2,back-top,6,paint,rim);
  poly('#513982',1-w,6,7-w,10,w-7,10,w-1,6,w-2,10,w-7,back-1,7-w,back-1,2-w,10);
  poly('#ac90ec',2-w,5,8-w,9,w-8,9,w-2,5,w-7,12,7-w,12);
- // Angled cheek plates catch the light above the darker base.
- for(const d of [-1,1]){
-  const x=gap+6,outer=w-1+tier;
-  poly('#261e42',d*x,top,d*outer,top+4,d*outer,7,d*x,11);
-  poly(d<0?rim:paint,d*x,top+2,d*(outer-1),top+5,d*(outer-1),6,d*x,9);
-  if(tier===2)for(const y of [-5,-1,3])rect(d*20-1.5,y,3,1.6,'#392757')
- }
+ // A paired cradle at II becomes two independently armoured pods at III.
  if(tier){
-  armorPlate(0,1,8+tier,21+tier*4,3,'#7961aa',rim);
-  rect(-2,-4,4,8,'#453666');rect(-1.5,-4,3,5,'#76dcea')
+  for(const side of [-1,1]){
+   const x=side*(gap+travel);
+   if(tier===2){
+    armorPlate(x,0,22,38,5,'#534282','#9a85ca');
+    armorPlate(side*(21+travel),-5,8,26,3,paint,rim);
+    rect(side*(21+travel)-2,-9,4,8,'#4b396f')
+   }else{
+    armorPlate(x,0,23,32,6,paint,rim);
+    armorPlate(x+side*9,-2,8,17,3,'#7660a9',rim)
+   }
+  }
+  if(tier===2){
+   armorPlate(0,-3,14,32,5,'#664699','#bba5db');
+   armorPlate(0,-7,10,15,3,'#314960','#b7cbde');
+   rect(-2.6,-11,5.2,8,'#71dbe5');
+  }else{
+   armorPlate(0,1,8,22,3,'#7961aa',rim);
+   rect(-1.5,-6,3,8,'#86dce5')
+  }
+ }else{
+  for(const d of [-1,1])poly('#261e42',d*15,top,d*17,top+4,d*17,7,d*15,11)
  }
  // Grooved steel launch beds. The extension carries the actual missile forward.
  for(const d of [-1,1]){
   const x=d*gap,y=tip+9,h=8-y;
-  armorPlate(x,(8+y)/2,14,h,3,'#7774a1','#d3d1ed');
+  armorPlate(x,(8+y)/2,tier===2?16:14,h,3,'#7774a1','#d3d1ed');
+  if(tier===2)for(const edge of [-1,1])rect(x+edge*6-1,y+3,2,h-8,'#b498e7');
   rect(x-4,y+3,8,h-6,'#232a43');
   rect(x-2,y+3,1.5,h-6,'#505674');
   for(let i=0;i<tier;i++)rect(x-3,3-i*4,6,1.6,'#8e85be')
@@ -3715,11 +3733,55 @@ function drawDischarge(k,level,age,side,tip){
  }
  c.restore()
 }
-function towerShell(k,level,metal,tip,extension){
+// Mechanical upgrades turn and recoil with the receiver, inside the existing mount.
+function rankHardware(kind,tier,travel){
+ const heavy=tier===2;
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(travel,0);
+  if(kind===0){
+   if(heavy){
+    // A cylindrical feed drum on either side, linked into the breech.
+    armorPlate(17,1,16,25,5,'#17634e','#7abdaf');
+    armorPlate(18,-1,13,18,3,'#2a9c74','#90dbb8');
+    rect(14,-5,3,9,'#195541');
+    rect(18,-5,3,9,'#205e4d');
+    rect(13,7,10,3,'#87a1a2')
+   }else{
+    armorPlate(17,4,12,21,4,'#426677','#adc5c8');
+    rect(16,-1,3,9,'#142f39');rect(16,0,3,5,'#68d5a1')
+   }
+  }else if(kind===1){
+   // Swept heat sinks grow into a wide ice fork.
+   if(heavy){
+    outlined('#30659b',9,10,12,-6,23,-21,24,-4,18,8,9,15);
+    poly('#85d6e9',14,1,22,-17,21,-5,16,5,11,10);
+    poly('#d9f7ff',14,1,22,-17,18,-5);
+    poly('#1e4878',18,9,21,7,26,0,23,11,12,15)
+   }else{
+    outlined('#326d9a',9,10,13,-8,21,-13,22,0,17,10);
+    poly('#84c6db',14,-3,20,-10,20,0,15,7)
+   }
+  }else if(kind===2){
+   if(heavy){
+    // Two recoil cylinders clasp the one heavy cannon barrel.
+    armorPlate(16,-9,9,25,3,'#536779','#aebdc3');
+    rect(14,-18,4,10,'#9bafb4');
+    armorPlate(19,3,13,24,4,'#9d362d','#f69b75');
+    rect(17,-4,5,13,'#622f30');
+    rect(18,-2,3,8,'#e0784e')
+   }else{
+    armorPlate(17,-2,12,23,4,'#a9372a','#ff9b76');
+    rect(18,-7,2.5,10,'#71302a')
+   }
+  }
+  c.restore()
+ }
+}
+function towerShell(k,level,metal,tip,extension,travel){
  const tier=level-1,dark='#122131',tone=shellTones[k][tier];
  const half=shells[k][tier],shape=[...half];
  for(let i=half.length-2;i>=0;i-=2)if(half[i])shape.push(-half[i],half[i+1]);
- // Keep the rotating silhouette and muzzle anchors identical at every elevation.
+ // Offset the hull shadow in the same local coordinates as the weapon.
  c.save();c.translate(1.5,3.5);poly('#081926a6',...shape);
  if(k===1)for(const x of [-7-tier,7+tier])rect(x-5,tip,11,-tip,'#07132870');
  else{const w=k===0?4:11+tier;rect(-w,tip,2*w,-tip,'#07132870')}
@@ -3730,9 +3792,19 @@ function towerShell(k,level,metal,tip,extension){
   if(!extension){rect(-5,tip,10,6,dark);rect(-3,tip+2,6,2,metal)}
   const w=6+tier,y=tip+15-tier*2;
   rect(-w,y,w*2,-y,dark);rect(2-w,y+2,2*w-4,-y-2,'#49657a');
-  for(let i=0;i<tier;i++)rect(2-w,y+3+i*4,2*w-4,2,metal)
+  if(tier){
+   rect(3-w,y+2,3,-y-2,metal);
+   rect(3,y+2,2,-y-2,'#294453');
+   if(tier===2){
+    for(const side of [-1,1]){
+     rect(side*5-1,tip+6,2,10,'#41575f');
+     rect(side*5-1,tip+6,1,10,'#a2bbbf')
+    }
+    rect(-9,y,18,5,dark);rect(-7,y+1,14,2,'#92adb9')
+   }
+  }
  }else if(k===2){
-  const w=11+tier;
+  const w=[11,12,14][tier];
   rect(-w,tip,2*w,-tip,dark);
   rect(3-w,tip+4,2*w-6,-tip-4,'#53657b');
   rect(3-w,tip+4,4,-tip-4,'#94aebd');rect(w-6,tip+4,3,-tip-4,'#334559');
@@ -3741,17 +3813,33 @@ function towerShell(k,level,metal,tip,extension){
    rect(-w,tip+2,2*w,5,metal);
    rect(3-w,tip+1,2*w-6,4,'#202736')
   }
-  if(tier)rect(-w,tip+11,2*w,3,dark);
-  if(tier===2)rect(3-w,tip+15,2*w-6,2,'#ffa379')
+  if(tier){
+   const band=tip+12;
+   rect(-w,band,w*2,4,dark);
+   rect(3-w,band,2*w-6,2,tier===2?'#e79064':metal);
+   if(tier===2){
+    armorPlate(0,band+8,30,11,3,'#823630','#f0805c');
+    rect(-8,band+7,16,2,'#50282b')
+   }
+  }
  }else if(k===1){
   for(const x of [-7-tier,7+tier]){
    rect(x-6,tip,12,-tip+2,dark);
    rect(x-3,tip+3,6,-tip-3,['#7193a8','#54819c','#386888'][tier]);
    rect(x-3,tip+3,2,-tip-3,'#bbe0ee');
-   if(tier&&!extension)rect(x-3,tip+3,6,level+1,metal)
+   if(tier){
+    rect(x-3,tip+4,6,-tip-8,'#439bbe');
+    rect(x-2,tip+4,2.7,-tip-8,'#aef4ff');
+    if(!extension){
+     armorPlate(x,tip+4,14,9,3,'#3f75a0','#a3d8e9');
+     rect(x-4,tip+2,8,3,'#a5f4ff')
+    }
+    if(tier===2)rect(x-5,tip+11,10,3,dark)
+   }
   }
  }
  c.lineJoin='round';
+ if(tier)rankHardware(k,tier,travel);
  outlined(tone,...shape);
  c.save();c.clip();
  // A single inset roof, with a bright leading bevel and a deeper rear face.
@@ -3783,29 +3871,41 @@ function towerBase(radius,plated=bronze==='on'){
  oval(1,3,radius-9,radius-9,'#172a37');oval(-1,0,radius-10,radius-10,plated?'#9a6b49':'#506574')
 }
 function towerCore(k,level,color){
- const tier=level-1,ink='#102132';
- c.save();c.translate(0,[7,2,5,12][k]);
+ const heavy=level===3,ink='#112635';
  if(k===0){
-  const w=6+tier*2;
-  poly(ink,3-w,-6,w-3,-6,w,1,0,6,-w,1);
-  poly(color,5-w,-3,w-5,-3,w-3,0,0,3,3-w,0)
+  // Armoured hatch over the feed. Tier III has a raised central cooling spine.
+  if(heavy){
+   armorPlate(0,-3,19,26,5,'#197a60','#7ad6b0');
+   for(let i=0;i<3;i++)rect(-5,-10+5*i,10,2.8,'#113d3e');
+   poly(color,-6,4,0,6,6,4,0,10)
+  }else{
+   armorPlate(0,3,19,15,4,'#1e785c','#8ce1ba');
+   rect(-5,0,10,4,ink);rect(-4,0,8,2,color)
+  }
  }else if(k===1){
-  const r=6+2*tier;
+  const r=heavy?12:8;
+  c.save();c.translate(0,heavy?0:2);
   poly(ink,0,-r-2,r,0,0,r+2,-r,0);
-  poly(color,0,-r+1,r-3,0,0,r-1,3-r,0);
-  poly('#d2edf3',0,1-r,0,r-1,3-r,0);
-  if(level===3)poly('#328dd3',0,-4,3,0,0,4,-3,0)
+  poly('#5dc0e1',0,-r+1,r-3,0,0,r-1,3-r,0);
+  poly('#caf1ff',0,1-r,0,r-1,3-r,0);
+  if(heavy){
+   poly('#287bb8',3-r,0,0,4,r-3,0,0,r-1);
+   poly('#f1ffff',0,-6,4,0,0,5,-4,0)
+  }
+  c.restore()
  }else if(k===2){
-  const r=6+tier*2;
-  poly(ink,-r,0,-r*.5,-r*.85,r*.5,-r*.85,r,0,r*.5,r*.85,-r*.5,r*.85);
-  oval(0,0,r-3,r-3,'#9b3029');oval(-1,-1,r-4,r-4,color);
-  oval(-2,-2,1+tier*.5,1+tier*.5,'#f1ded4')
+  if(heavy){
+   armorPlate(0,2,26,20,6,'#a33c30','#ec906f');
+   oval(0,2,8,8,ink);oval(0,2,5.8,5.8,'#ec8055');oval(-1,1,3.6,3.6,'#ffca86');
+  }else{
+   oval(0,3,8,8,ink);oval(0,3,5.6,5.6,'#943530');
+   oval(-.6,2,4.6,4.6,color);oval(-2,.5,2,2,'#f4c2a3')
+  }
  }else{
-  const w=6+2*tier;
-  poly(ink,-w,-3,w,-3,w-4,4,4-w,4);
-  rect(3-w,-1,2*w-6,2,color)
+  const w=heavy?10:7;
+  poly(ink,-w,9,w,9,w-3,15,3-w,15);
+  rect(3-w,10.5,2*w-6,2,color)
  }
- c.restore()
 }
 // A single component drawing is shared by its research tile and the rotating turret.
 const partNames=[
@@ -3980,8 +4080,11 @@ function turret(k,level,x,y,angle,pad,preview=null){
   }
  }
  const extension=modules?.[2]??0,tip=towerTip(k,level-1,extension);
- if(k===3)barbarosLauncher(level-1,tip,extension,shot);
- else towerShell(k,level,metal,tip,extension);
+ // Seat the new side assemblies without moving the muzzle, aim or rank badge.
+ const since=pad&&!reduced?time-rankUpAt.get(pad):Infinity;
+ const travel=since>=0&&since<.3?5*(1-since/.3)**2:0;
+ if(k===3)barbarosLauncher(level-1,tip,extension,shot,travel);
+ else towerShell(k,level,metal,tip,extension,travel);
  if(level>1)towerCore(k,level,color);
  if(modules)drawKit(k,level,modules);
  if(age>=0&&age<.16)drawDischarge(k,level,age,shot.side,tip);
