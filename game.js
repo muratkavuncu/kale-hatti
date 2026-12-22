@@ -4089,10 +4089,11 @@ function paintTower(k,level,x,y,angle=0,focus=false,pad=null,preview=null){
  turret(k,level,x,y,angle,pad,preview)
  if(pad)fieldRank(pad,level,x,y)
 }
+const previewGun=[.84,.98,1.11];
 function turret(k,level,x,y,angle,pad,preview=null){
  const modules=pad?towerKit(k,level).modules:preview;
  const color=towerLights[k],metal=['','#a5bccb','#aac1cf','#b3c9d5'][level];
- const size=pad?fieldGun[level-1]:level===1?.84:level===2?.98:1.11;
+ const size=(pad?fieldGun:previewGun)[level-1];
  c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
  const shot=pad&&!reduced?firing.get(pad):null;
  const age=shot?time-shot.at:Infinity;
@@ -4122,11 +4123,14 @@ function emblem(k,isUnit=false,level=1,modules=null){
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=isUnit?112:224;
   c=icon.getContext('2d');
-  if(isUnit)c.translate(56,56);else c.translate(112,[114,120,130][level-1]);
+  // Treat the longest fitted barrel as the frame limit, even before it is selected.
+  const pivot=modules?130:[114,120,130][level-1];
+  if(isUnit)c.translate(56,56);else c.translate(112,pivot);
   if(isUnit){const zoom=boss(k)?1.61:infantry(k)?2.33:airborne(k)?2.05:1.93;c.scale(zoom,zoom);unitArt(k,0,0,-Math.PI/4)}
   else{
-   const size=[3,2.72,2.42][level-1],tip=-towerTip(k,level-1,modules?.[2]||0);
-   const scale=Math.min(size,([114,120,130][level-1]-5)/tip);
+   const size=[3,2.72,2.42][level-1],mask=modules?(1<<level)-1:0;
+   const tip=-towerTip(k,level-1,mask)*previewGun[level-1];
+   const scale=Math.min(size,(pivot-5)/tip);
    c.scale(scale,scale);paintTower(k,level,0,0,0,false,false,modules)
   }
   c=old;emblems.set(key,icon.toDataURL())
