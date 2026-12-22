@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=01f8b40880">
+<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=c18fbf0fbe">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -109,10 +109,18 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 <dialog id="market" aria-labelledby="marketTitle">
  <form method="dialog"><h3 id="marketTitle">Market</h3><strong id="marketBalance"></strong><button aria-label="Kapat">×</button></form>
  <div class="stock">
-  <div class="bronzeCard">
-   <h4>Bronz kaplama</h4><canvas id="finishPreview" width="200" height="180" aria-hidden="true"></canvas>
-   <strong id="bronzeBuff"></strong><small>Tüm kuleler · Kalıcı</small>
-   <button id="getBronze" data-sku="kh_bronze" class="flat blue" disabled></button>
+  <div class="coatings" role="group" aria-describedby="finishNote">
+   <div class="finishCard">
+    <h4>Bronz kaplama</h4><canvas id="finishPreview" width="200" height="180" aria-hidden="true"></canvas>
+    <strong id="bronzeBuff"></strong>
+    <button id="getBronze" data-sku="kh_bronze" class="flat blue" disabled></button>
+   </div>
+   <div class="finishCard goldCard">
+    <h4 id="goldTitle">Altın kaplama</h4><canvas id="goldPreview" width="200" height="180" aria-hidden="true"></canvas>
+    <strong id="goldBuff"></strong>
+    <button id="getGold" data-sku="kh_gold" class="flat blue" disabled></button>
+   </div>
+   <small id="finishNote">Tüm kuleler · Kalıcı · Tek kaplama</small>
   </div>
   <div id="packs"></div>
  </div>
@@ -258,4 +266,4 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=127914ab1e"></script><script src="audio-bank.js?v=146d14fdb3"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=815bce85b2"></script><script src="game.js?v=651dfc2a5b"></script><script src="language.js?v=7ef52e9123"></script></html>
+</div><script src="campaign.js?v=af5668feda"></script><script src="audio-bank.js?v=146d14fdb3"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=bd38045a32"></script><script src="game.js?v=67b7c9cb6e"></script><script src="language.js?v=c2b4803765"></script></html>

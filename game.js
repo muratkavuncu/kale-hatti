@@ -687,7 +687,7 @@ function stats(t,family=towerKit(t.type,t.level).bonuses,baseRange=false){
  const power=Math.round((Math.round(a[3]*1.72**(t.level-1)*(1+.05*levels[1]))+perks.power)*(t.boost?1+boostPercent/100:1));
  return {
   delay:a[4]/(1+perks.rate/100),burst:72-perks.burst,
-  basePower:power,power:bronze==='on'?power*(100+bronzeBonus)/100:power,
+  basePower:power,power:power*(100+(storeItems[activeFinish()]?.bonus||0))/100,
   radius:Math.round((a[5]+5*levels[2]+12*(t.level-1)+perks.radius)*(!baseRange&&biomeIs('storm')?.85:1)),
   cost:Math.round(a[2]*t.level*.8),
   blast:blastRadius+perks.blast,duration:frostDuration+perks.duration,
@@ -3863,17 +3863,25 @@ function towerShell(k,level,metal,tip,extension,travel){
  }
 }
 const towerLights=['#64d6ae','#82cde6','#ef8b70','#c096e4'];
-function towerBase(radius,plated=bronze==='on'){
+const mountMetals={
+ kh_bronze:['#fff1c4','#d49a5c','#82432c','#603727','#9a6b49'],
+ kh_gold:['#fffbd0','#ffce52','#b46514','#744116','#bf8b2d'],
+ steel:['#edf5ed','#9eb4bf','#435769','#415466','#506574']
+};
+function towerBase(radius,finish=activeFinish()){
  // Grow the footprint while keeping the rim width and shading constant.
  oval(0,3,radius+2,radius+1,'#10231e66');
  oval(0,1.7,radius,radius,'#0c1927');
  const steel=c.createRadialGradient(-radius*.42,-radius*.56,1,0,0,radius);
- steel.addColorStop(0,plated?'#fff1c4':'#edf5ed');steel.addColorStop(.56,plated?'#d49a5c':'#9eb4bf');steel.addColorStop(1,plated?'#82432c':'#435769');
- oval(0,0,radius-2.5,radius-2.5,plated?'#603727':'#415466');
+ const metal=mountMetals[finish]||mountMetals.steel;
+ steel.addColorStop(0,metal[0]);steel.addColorStop(.56,metal[1]);steel.addColorStop(1,metal[2]);
+ oval(0,0,radius-2.5,radius-2.5,metal[3]);
  oval(0,-1,radius-3,radius-3,steel);
+ if(finish==='kh_gold')ring(0,0,radius-2.5,'#ffe69a',1);
  oval(0,0,radius-5,radius-5,'#1b2c3e');
  oval(0,1.6,radius-6,radius-6,'#344a58');
- oval(1,3,radius-9,radius-9,'#172a37');oval(-1,0,radius-10,radius-10,plated?'#9a6b49':'#506574')
+ oval(1,3,radius-9,radius-9,'#172a37');oval(-1,0,radius-10,radius-10,metal[4]);
+ if(finish==='kh_gold')ring(0,0,radius-8,'#f0b54b',1.6)
 }
 function towerCore(k,level,color){
  const heavy=level===3,ink='#112635';
@@ -4123,7 +4131,7 @@ function turret(k,level,x,y,angle,pad,preview=null){
 const emblems=new Map();
 function emblem(k,isUnit=false,level=1,modules=null){
  if(!atlas)return '';
- const key=isUnit?'unit'+k:'tower'+bronze+level+'-'+k+(modules?'-'+modules.join('.'):'');
+ const key=isUnit?'unit'+k:'tower'+activeFinish()+level+'-'+k+(modules?'-'+modules.join('.'):'');
  if(!emblems.has(key)){
   const old=c,icon=document.createElement('canvas');icon.width=icon.height=isUnit?112:224;
   c=icon.getContext('2d');

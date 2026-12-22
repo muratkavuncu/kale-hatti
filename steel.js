@@ -512,31 +512,39 @@ function setupSteel(){
  function explain(title,text){
   info.querySelector('h3').textContent=title;info.querySelector('p').innerHTML=text;info.showModal()
  }
- const market=$('market'),buyFinish=$('getBronze');
+ const market=$('market');
  const play=window.KaleStore,storeStatus=$('storeStatus');
  let offers={},purchasing=false;
- $('bronzeBuff').textContent='+%'+bronzeBonus+' Hasar';
+ $('bronzeBuff').textContent='+%'+storeItems.kh_bronze.bonus+' Hasar';
+ $('goldBuff').textContent='+%'+storeItems.kh_gold.bonus+' Hasar';
  $('packs').innerHTML=Object.entries(storeItems).filter(([,p])=>p.amount).map(([id,p],i)=>
   '<div>'+akceStacks(i)+'<strong>'+p.amount+' Akçe</strong><button class="flat blue" data-sku="'+id+'" disabled></button></div>').join('');
  const itemButtons=market.querySelectorAll('[data-sku]');
+ const hasFinish=id=>id==='kh_bronze'?bronze!=='locked':id==='kh_gold'&&ownsGold();
  function showOffers(){
+  const goldSku=storeWallet.plated&&!ownsGold()?'kh_gold_upgrade':'kh_gold';
+  $('getGold').dataset.sku=goldSku;
+  $('goldTitle').textContent=storeItems[goldSku].label;
   for(const button of itemButtons){
-   const id=button.dataset.sku,item=storeItems[id],owned=button===buyFinish&&bronze!=='locked';
+   const id=button.dataset.sku,item=storeItems[id],owned=hasFinish(id),equipped=activeFinish()===id;
    button.disabled=purchasing||(!owned&&(!play||!offers[id]));
-   button.textContent=owned?(bronze==='on'?'Çıkar':'Kuşan'):play?(offers[id]||'—'):'$'+item.usd;
-   button.setAttribute('aria-label',(item.amount?item.amount+' Akçe':'Bronz kaplama')+' · '+button.textContent)
+   button.textContent=owned?(equipped?'Çıkar':'Kuşan'):play?(offers[id]||'—'):'$'+item.usd;
+   if(item.flag)button.parentElement.classList.toggle('equipped',equipped);
+   button.setAttribute('aria-label',(item.label||item.amount+' Akçe')+' · '+button.textContent)
   }
  }
  function drawMarket(){
   $('marketBalance').innerHTML=chip('akce',akce+' Akçe');
   showOffers();
   const previous=c;
-  c=$('finishPreview').getContext('2d');
-  c.save();
-  try{
-   c.clearRect(0,0,200,180);c.translate(100,99);c.scale(2.6,2.6);
-   towerBase(28,true);turret(0,2,0,0,.54,null)
-  }finally{c.restore();c=previous}
+  for(const [canvas,metal] of [['finishPreview','kh_bronze'],['goldPreview','kh_gold']]){
+   c=$(canvas).getContext('2d');
+   c.save();
+   try{
+    c.clearRect(0,0,200,180);c.translate(100,99);c.scale(2.6,2.6);
+    towerBase(28,metal);turret(0,2,0,0,.54,null)
+   }finally{c.restore();c=previous}
+  }
  }
  function updateStore(){
   syncWallet(starsTotal()-starsUsed());
@@ -551,11 +559,11 @@ function setupSteel(){
  };
  for(const button of itemButtons)button.onclick=()=>{
   if(button.disabled)return;
-  if(button===buyFinish&&bronze!=='locked'){
-   if(!switchBronze()){effect('deny');storeStatus.textContent='Kaydedilemedi';return}
-   updateStore();effect(bronze==='on'?'perk':'switch');return
-  }
   const id=button.dataset.sku;
+  if(hasFinish(id)){
+   if(!switchFinish(id)){effect('deny');storeStatus.textContent='Kaydedilemedi';return}
+   updateStore();effect(activeFinish()?'perk':'switch');return
+  }
   if(!play||!offers[id]||purchasing)return;
   purchasing=true;showOffers();storeStatus.textContent='Google Play…';
   play.postMessage('buy:'+id)
@@ -570,17 +578,18 @@ function setupSteel(){
     if(storeStatus.textContent==='Google Play…')storeStatus.textContent=Object.keys(offers).length?'Google Play':'Mağaza kullanılamıyor'
    }else if(msg.type==='grant'){
     purchasing=false;
-    const prior=akce,old=bronze;
+    const prior=akce,old=activeFinish();
     if(!applyPlayOrder(msg.id,msg.receipt,msg.quantity)){
      storeStatus.textContent='Kaydedilemedi';showOffers();return
     }
-    if(msg.id!=='kh_bronze')play.postMessage('saved:'+msg.receipt);
-    if(prior!==akce||old!==bronze){
-     updateStore();storeStatus.textContent=akce>prior?'+'+(akce-prior)+' Akçe':'Bronz kaplama';
+    if(storeItems[msg.id].amount)play.postMessage('saved:'+msg.receipt);
+    if(prior!==akce||old!==activeFinish()){
+     updateStore();storeStatus.textContent=akce>prior?'+'+(akce-prior)+' Akçe':storeItems[activeFinish()].label;
      if(market.open)effect('perk')
     }
    }else if(msg.type==='unowned'){
-    if(storeWallet.plated&&commitArmory(akce,weaponPicks,invested,racks,'locked',{...storeWallet,plated:false}))updateStore()
+    const id=msg.id||'kh_bronze';
+    if(storeWallet[storeItems[id]?.flag]&&setFinishOwnership(id,false))updateStore()
    }else if(msg.type==='status'){
     purchasing=false;
     if(msg.state==='unavailable')offers={};
