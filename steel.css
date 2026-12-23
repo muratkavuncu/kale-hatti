@@ -1038,23 +1038,37 @@ html:not([lang=tr]) #playArea #game #cards .sealed b:before{content:'M'}
 #playArea #market .flat:enabled{background:linear-gradient(#356484,#21455f);box-shadow:inset 0 2px #6193af,inset 0 -3px #162e41;border-radius:8px}
 #playArea #market .finishCard button{width:96%;margin-top:1cqh}
 #playArea #market .flat:disabled{background:#363635;box-shadow:inset 0 1px 4px #171616;color:#ceccbf}
-#videoOffer{padding:1cqh 2%;margin:1.4cqh 0 0;background:linear-gradient(140deg,#384d46,#253530)}
-#videoOffer svg{width:8%;max-height:11cqh}
+#market .marketExtras{display:flex;gap:1.5cqh;margin-top:1.4cqh}
+#adFreeOffer,#market #videoOffer{
+ display:flex;align-items:center;flex:1;gap:1cqh;padding:.85cqh 1%;margin:0;
+ border:2px solid #14191c;border-radius:12px;box-shadow:inset 0 1px #859394,inset 0 -4px #0002
+}
+#adFreeOffer{background:linear-gradient(145deg,#465569,#273347)}
+#market #adFreeOffer.equipped{border-color:#91dbb1}
+#playArea #market #adFreeOffer.equipped button{color:#a7edb5}
+#market #videoOffer{background:linear-gradient(140deg,#384d46,#253530)}
+#market .marketExtras svg{width:min(5cqw,10cqh,44px);flex:none}
+#adFreeOffer small{display:block;margin-top:2px;text-align:left;color:#bfe1f7}
+#playArea #market .marketExtras button{width:clamp(74px,12cqw,128px);margin-left:auto}
+#market .marketExtras:not(:has(#videoOffer:not([hidden]))) #adFreeOffer>div{display:flex;align-items:center;gap:2cqw}
 #videoOffer small{flex:1;color:#c2f4d8}
-#videoOffer button{width:25%}
+#market #videoOffer h4{display:none}
 @container(max-height:340px){
  #playArea #market{padding:8px}
  #market .finishCard{gap:0;padding:2px}
  #market .finishCard canvas{height:16cqh}
- #videoOffer{padding:0 1%}
+ #market .marketExtras{margin-top:.7cqh}
+ #market #videoOffer,#adFreeOffer{padding:0 1%}
+ #market #videoOffer{flex:.8}
  #market form,#storeStatus,#videoOffer{margin:0}
  #playArea #market .finishCard button{margin-top:0}
 }
 @container(max-height:289px){
  #playArea #market{width:95cqw;padding:6px}
- #market:has(#videoOffer:not([hidden])) .finishCard canvas{height:32px}
- #market:has(#videoOffer:not([hidden])) #storeStatus{position:absolute;top:12px;left:22%;width:39%}
- #market:has(#videoOffer:not([hidden])) #packs{gap:0}
+ #market .finishCard canvas{height:32px}
+ #market #storeStatus{position:absolute;top:12px;left:22%;width:39%}
+ #market #packs{gap:0}
+ #market .marketExtras{margin-top:0}
 }
 /* Orhun has a full-height, horizontally scrollable 30 × 10 game field. */
 #playArea #game[data-valley]:not([data-overview]) #field{

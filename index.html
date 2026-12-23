@@ -21,7 +21,7 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
 .vol{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#83e6dc}.vol input{width:108px;accent-color:#55d5c2;min-height:32px;cursor:pointer}.vol span{min-width:36px}
 @container (max-width:600px){.vol input{width:90px}.vol{margin-left:auto}#home header>div{margin-left:auto}#home header .vol{flex-basis:calc(100% - 105px);justify-content:flex-end}#game footer>div{flex-basis:100%}}
 #ranks{max-width:305px;align-self:center;cursor:default;box-shadow:none;border-radius:10px}#ranks[hidden]{display:none}</style>
-<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=c18fbf0fbe">
+<link rel="stylesheet" href="menu.css?v=d16eabe41b"><link rel="stylesheet" href="steel.css?v=6d11b0006d">
 <div id="playArea"><output id="receipt" aria-live="polite"></output>
 <div id="titleScreen" role="main" aria-label="Kale Hattı">
  <img class="battleBackdrop" src="kale-acilis.png?v=f5941fe6f8" fetchpriority="high" alt="">
@@ -124,7 +124,19 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
   </div>
   <div id="packs"></div>
  </div>
- <div id="videoOffer" hidden><svg viewBox="0 0 100 90" aria-hidden="true"></svg><h4>Ödüllü reklam</h4><small></small><button class="flat"></button></div>
+ <div class="marketExtras">
+  <div id="adFreeOffer">
+   <svg viewBox="0 0 48 44" aria-hidden="true" stroke-linejoin="round">
+    <rect x="3" y="6" width="42" height="32" rx="6" fill="#233746" stroke="#111a24" stroke-width="3"/>
+    <rect x="7" y="10" width="34" height="24" rx="3" fill="#456478"/>
+    <path d="M19 13 33 22 19 31Z" fill="#def3ff"/>
+    <path d="M8 39 40 5" stroke="#29191a" stroke-width="8"/><path d="M8 39 40 5" stroke="#ff8371" stroke-width="4"/>
+   </svg>
+   <div><h4>Reklamsız oyun</h4><small id="adFreeDetail"></small></div>
+   <button class="flat blue" data-sku="kh_ad_free" id="getAdFree" aria-describedby="adFreeDetail" disabled></button>
+  </div>
+  <div id="videoOffer" hidden><svg viewBox="0 0 100 90" aria-hidden="true"></svg><h4>Ödüllü reklam</h4><small></small><button class="flat"></button></div>
+ </div>
  <output id="storeStatus" role="status"></output>
 </dialog>
 <dialog id="information"><form method="dialog"><button aria-label="Kapat">×</button></form><h3></h3><p></p></dialog>
@@ -266,4 +278,4 @@ footer{margin-top:15px}footer small{margin-right:auto}#veil{position:absolute;in
  <p id="screenHint"></p>
  <form method="dialog"><button autofocus>Tamam</button></form>
 </dialog>
-</div><script src="campaign.js?v=af5668feda"></script><script src="audio-bank.js?v=146d14fdb3"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=bd38045a32"></script><script src="game.js?v=67b7c9cb6e"></script><script src="language.js?v=c2b4803765"></script></html>
+</div><script src="campaign.js?v=862b65183b"></script><script src="audio-bank.js?v=146d14fdb3"></script><script src="sound.js?v=6d85ab830b"></script><script src="steel.js?v=d5f1c5f55a"></script><script src="game.js?v=67b7c9cb6e"></script><script src="language.js?v=b2091a13b2"></script></html>

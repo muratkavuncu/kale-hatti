@@ -513,8 +513,10 @@ function setupSteel(){
   info.querySelector('h3').textContent=title;info.querySelector('p').innerHTML=text;info.showModal()
  }
  const market=$('market');
+ const ads=window.KaleAds;
  const play=window.KaleStore,storeStatus=$('storeStatus');
  let offers={},purchasing=false;
+ $('adFreeDetail').textContent='Her zaferde +'+storeItems.kh_ad_free.reward+' Akçe';
  $('bronzeBuff').textContent='+%'+storeItems.kh_bronze.bonus+' Hasar';
  $('goldBuff').textContent='+%'+storeItems.kh_gold.bonus+' Hasar';
  $('packs').innerHTML=Object.entries(storeItems).filter(([,p])=>p.amount).map(([id,p],i)=>
@@ -522,14 +524,16 @@ function setupSteel(){
  const itemButtons=market.querySelectorAll('[data-sku]');
  const hasFinish=id=>id==='kh_bronze'?bronze!=='locked':id==='kh_gold'&&ownsGold();
  function showOffers(){
+  $('videoOffer').hidden=!ads||storeWallet.adFree;
   const goldSku=storeWallet.plated&&!ownsGold()?'kh_gold_upgrade':'kh_gold';
   $('getGold').dataset.sku=goldSku;
   $('goldTitle').textContent=storeItems[goldSku].label;
   for(const button of itemButtons){
    const id=button.dataset.sku,item=storeItems[id],owned=hasFinish(id),equipped=activeFinish()===id;
-   button.disabled=purchasing||(!owned&&(!play||!offers[id]));
-   button.textContent=owned?(equipped?'Çıkar':'Kuşan'):play?(offers[id]||'—'):'$'+item.usd;
-   if(item.flag)button.parentElement.classList.toggle('equipped',equipped);
+   const permanent=id==='kh_ad_free'&&storeWallet.adFree;
+   button.disabled=permanent||purchasing||(!owned&&(!play||!offers[id]));
+   button.textContent=permanent?'✓ Etkin':owned?(equipped?'Çıkar':'Kuşan'):play?(offers[id]||'—'):'$'+item.usd;
+   if(item.flag)button.parentElement.classList.toggle('equipped',equipped||permanent);
    button.setAttribute('aria-label',(item.label||item.amount+' Akçe')+' · '+button.textContent)
   }
  }
@@ -548,6 +552,7 @@ function setupSteel(){
  }
  function updateStore(){
   syncWallet(starsTotal()-starsUsed());
+  if(home&&page===0)updateBrief();
   if(market.open)drawMarket();
   if(home&&page===1&&!workshop){armoryHeading();renderBranches();coachBench()}
   invalidate()
@@ -578,18 +583,18 @@ function setupSteel(){
     if(storeStatus.textContent==='Google Play…')storeStatus.textContent=Object.keys(offers).length?'Google Play':'Mağaza kullanılamıyor'
    }else if(msg.type==='grant'){
     purchasing=false;
-    const prior=akce,old=activeFinish();
+    const prior=akce,old=activeFinish(),wasAdFree=storeWallet.adFree;
     if(!applyPlayOrder(msg.id,msg.receipt,msg.quantity)){
      storeStatus.textContent='Kaydedilemedi';showOffers();return
     }
     if(storeItems[msg.id].amount)play.postMessage('saved:'+msg.receipt);
-    if(prior!==akce||old!==activeFinish()){
-     updateStore();storeStatus.textContent=akce>prior?'+'+(akce-prior)+' Akçe':storeItems[activeFinish()].label;
+    if(prior!==akce||old!==activeFinish()||wasAdFree!==storeWallet.adFree){
+     updateStore();storeStatus.textContent=akce>prior?'+'+(akce-prior)+' Akçe':storeItems[msg.id].label;
      if(market.open)effect('perk')
     }
    }else if(msg.type==='unowned'){
     const id=msg.id||'kh_bronze';
-    if(storeWallet[storeItems[id]?.flag]&&setFinishOwnership(id,false))updateStore()
+    if(storeWallet[storeItems[id]?.flag]&&setStoreOwnership(id,false))updateStore()
    }else if(msg.type==='status'){
     purchasing=false;
     if(msg.state==='unavailable')offers={};
@@ -601,10 +606,9 @@ function setupSteel(){
  }
  market.addEventListener('close',()=>effect('back'));
  // Only the bundled game has a native channel. No advertising scripts on the web.
- const ads=window.KaleAds;
  if(ads){
   const offer=$('videoOffer'),watch=offer.querySelector('button'),status=offer.querySelector('small');
-  offer.hidden=false;
+  offer.hidden=storeWallet.adFree;
   offer.querySelector('h4').textContent='Ödüllü reklam';
   offer.querySelector('svg').innerHTML='<rect x="9" y="13" width="82" height="60" rx="9" fill="#344b55" stroke="#151a1d" stroke-width="5"/><path d="M41 26 67 43 41 60Z" fill="#a8dfd3"/><path d="M17 77h66" stroke="#979085" stroke-width="5"/>';
   let waiting=false;
@@ -617,7 +621,7 @@ function setupSteel(){
   watch.classList.add('blue');
   offerState('+15 Akçe');
   watch.onclick=()=>{
-   if(waiting)return;
+   if(waiting||storeWallet.adFree||purchasing)return;
    waiting=true;offerState('+15 Akçe');ads.postMessage('watch')
   };
   ads.onmessage=event=>{
