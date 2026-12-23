@@ -18,7 +18,7 @@ function newCampaign(){
  const prefix='kh-run-'+Date.now()+'-';
  // Seed the new save before changing the active pointer. Earned coins stay in the old run.
  try{
-  if(storeWallet.paid||storeWallet.plated||storeWallet.gold||storeWallet.upgrade||storeWallet.adFree||storeWallet.receipts.length){
+  if(storeWallet.paid||storeWallet.plated||storeWallet.gold||storeWallet.upgrade||storeWallet.adFree||storeWallet.claimDay||storeWallet.receipts.length){
    localStorage.setItem(prefix+armoryKey,JSON.stringify({balance:storeWallet.paid,picks:[],
     finish:storeWallet.plated||storeWallet.gold?bronze:'locked',storeWallet:{...storeWallet,legacy:false}}))
   }
@@ -456,17 +456,30 @@ function validPicks(k,row,limit,battle=false){
  return picks
 }
 const armoryKey='kh-armory-v1',prices=[60,100,150];
-const rewardFor=(id,stars)=>45+id*2+5*stars+(storeWallet.adFree?storeItems.kh_ad_free.reward:0);
+const rewardFor=(id,stars)=>45+id*2+5*stars;
 const rankCosts=[0,60,100];
 const storeItems={
  kh_bronze:{usd:'1.99',flag:'plated',label:'Bronz kaplama',bonus:15},
  kh_gold:{usd:'2.99',flag:'gold',label:'Altın kaplama',bonus:22},
  kh_gold_upgrade:{usd:'1.00',flag:'upgrade',label:'Altına yükselt'},
- kh_ad_free:{usd:'1.00',flag:'adFree',label:'Reklamsız oyun',reward:15},
+ kh_ad_free:{usd:'1.00',flag:'adFree',label:'Reklamsız oyun',reward:15,limit:5},
  kh_akce_300:{amount:300,usd:'0.99'},
  kh_akce_1000:{amount:1000,usd:'2.99'},kh_akce_2000:{amount:2000,usd:'4.99'}
 };
-let storeWallet={paid:0,plated:false,gold:false,upgrade:false,goldOn:false,adFree:false,legacy:false,receipts:[]};
+let storeWallet={paid:0,plated:false,gold:false,upgrade:false,goldOn:false,adFree:false,claimDay:0,claims:0,legacy:false,receipts:[]};
+function dailyReward(now=new Date()){
+ const day=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+ const {limit,reward}=storeItems.kh_ad_free;
+ // A backwards clock change cannot refill the same day's allowance.
+ const used=day>storeWallet.claimDay?0:storeWallet.claims;
+ return {day:Math.max(day,storeWallet.claimDay),used,left:storeWallet.adFree?limit-used:0,reward,limit}
+}
+function collectDailyReward(){
+ const {day,used,left,reward}=dailyReward();
+ if(orhunTrial||left<=0)return false;
+ // A failed write must neither spend a claim nor grant currency.
+ return commitArmory(akce+reward,weaponPicks,invested,racks,bronze,{...storeWallet,claimDay:day,claims:used+1})
+}
 let bronze='locked';
 const ownsGold=(w=storeWallet)=>w.gold||(w.plated&&w.upgrade);
 const activeFinish=()=>storeWallet.goldOn?'kh_gold':bronze==='on'?'kh_bronze':'';
@@ -620,6 +633,8 @@ function loadWeaponPicks(){
  bronze=['on','off'].includes(data?.finish)?data.finish:'locked';
  storeWallet={paid:Number.isSafeInteger(wallet?.paid)?Math.min(akce,Math.max(0,wallet.paid)):0,
   plated:wallet?.plated===true,gold:wallet?.gold===true,upgrade:wallet?.upgrade===true,adFree:wallet?.adFree===true,
+  claimDay:Number.isSafeInteger(wallet?.claimDay)?wallet.claimDay:0,
+  claims:Number.isInteger(wallet?.claims)?Math.min(storeItems.kh_ad_free.limit,Math.max(0,wallet.claims)):0,
   legacy:wallet?.legacy===true||(bronze!=='locked'&&!wallet?.plated&&!wallet?.gold),
   receipts:Array.isArray(wallet?.receipts)?wallet.receipts:[]};
  storeWallet.goldOn=ownsGold()&&wallet?.goldOn===true;
